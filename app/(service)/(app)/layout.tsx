@@ -2,7 +2,6 @@ import { type ReactNode, Suspense } from "react";
 
 import { headers } from "next/headers";
 
-import { MainDataPrefetch } from "@/app/providers/main-data-prefetch";
 import { AppLoading } from "@/app/ui/app-loading";
 import { AppLoadingFallback, AppShown } from "@/app/ui/app-loading-fallback";
 import { AppRouteTransitions } from "@/app/ui/app-route-transitions";
@@ -34,7 +33,6 @@ async function AuthenticatedApp({ children }: { children: ReactNode }) {
 
   return (
     <RecordSearchProvider>
-      <MainDataPrefetch />
       <AppShown />
       <Toolbar memberId={member.id} />
       {/* 상세 화면의 고정 뒤로가기 버튼이 옮겨 오는 자리. 툴바 다음, 본문보다 앞에서 읽힌다. */}

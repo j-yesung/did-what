@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { createClient } from "@/shared/api/supabase/client";
 import { getPushEndpoint, unsubscribePush } from "@/shared/lib/push/get-push-endpoint";
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -8,7 +9,25 @@ const SERVICE_WORKER_PATH = "/sw.js";
 
 export const pushEndpointQueryOptions = queryOptions({
   queryKey: ["push-endpoint"],
-  queryFn: getPushEndpoint,
+  networkMode: "always",
+  queryFn: async ({ signal }) => {
+    if (!isPushSupported() || Notification.permission !== "granted") return null;
+
+    const endpoint = await getPushEndpoint();
+    if (!endpoint) return null;
+
+    const { data, error } = await createClient()
+      .from("push_subscriptions")
+      .select("endpoint")
+      .eq("endpoint", endpoint)
+      .abortSignal(signal)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data?.endpoint ?? null;
+  },
+  refetchOnWindowFocus: true,
+  staleTime: 0,
 });
 
 type PushKeys = {
