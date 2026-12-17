@@ -7,21 +7,23 @@ import { cn } from "@/shared/lib/utils";
 import { ListRow } from "@/shared/ui/list-row";
 
 type NotificationRowProps = {
-  notification: NotificationItem;
+  group: NotificationItem[];
   onOpen: (notification: NotificationItem) => void;
 };
 
-export function NotificationRow({ notification, onOpen }: NotificationRowProps) {
-  const unread = notification.read_at === null;
+export function NotificationRow({ group, onOpen }: NotificationRowProps) {
+  const [notification] = group;
+  const unread = group.some((item) => item.read_at === null);
   const deleted = notification.record_id === null;
   const commentNotification = notification.event_type === "comment_created";
   const commentDeleted = commentNotification && notification.comment_id === null;
   const href = getNotificationHref(notification);
   const message = commentNotification ? "댓글을 남겼어요" : "새 기록을 남겼어요";
+  const summary = `${notification.sender_name}님이 ${message}${group.length > 1 ? ` 외 ${group.length - 1}건` : ""}`;
 
   return (
     <ListRow
-      aria-label={`${unread ? "읽지 않은 알림, " : ""}${notification.sender_name}님이 ${message}, ${notification.record_title}, ${
+      aria-label={`${unread ? "읽지 않은 알림, " : ""}${summary}, ${notification.record_title}, ${
         deleted ? "삭제된 기록" : "기록 보기"
       }`}
       className="items-start py-4"
@@ -37,9 +39,7 @@ export function NotificationRow({ notification, onOpen }: NotificationRowProps) 
           className={cn("mt-2 size-1.5 shrink-0 rounded-full", unread ? "bg-primary" : "bg-transparent")}
         />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-foreground text-sm leading-5">
-            {notification.sender_name}님이 {message}
-          </span>
+          <span className="text-foreground text-sm leading-5">{summary}</span>
           <span
             className={cn(
               "line-clamp-2 text-base text-foreground leading-normal",

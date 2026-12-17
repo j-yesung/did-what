@@ -22,6 +22,7 @@ import { LoadMoreButton } from "@/shared/ui/load-more-button";
 import { Separator } from "@/shared/ui/separator";
 import { TextButton } from "@/shared/ui/text-button";
 
+import { groupNotifications } from "../model/group-notifications";
 import { NotificationRow } from "./notification-row";
 
 type NotificationListProps = {
@@ -45,7 +46,7 @@ export function NotificationList({ memberId }: NotificationListProps) {
    * 여기서는 돌아왔을 때 바로 읽은 모습이 보이도록 같은 기록의 알림을 캐시에서 먼저 바꾼다.
    */
   const markRecordRead = (notification: NotificationItem) => {
-    if (notification.read_at || !notification.record_id) return;
+    if (!notification.record_id) return;
 
     const readAt = new Date().toISOString();
     let readCount = 0;
@@ -74,7 +75,6 @@ export function NotificationList({ memberId }: NotificationListProps) {
 
   return (
     <PageShell className="gap-6">
-      <h1 className="sr-only">알림</h1>
       <PageHeader
         action={
           unreadCount > 0 ? (
@@ -91,6 +91,7 @@ export function NotificationList({ memberId }: NotificationListProps) {
           ) : undefined
         }
         back="/"
+        title="알림"
       />
 
       {listQuery.isPending ? null : listQuery.isError && !listQuery.data ? (
@@ -109,11 +110,16 @@ export function NotificationList({ memberId }: NotificationListProps) {
         </Empty>
       ) : (
         <section aria-label={`불러온 알림 ${notifications.length}개`} className="-mx-5">
-          {notifications.map((notification, index) => (
-            <Fragment key={notification.id}>
-              <NotificationRow notification={notification} onOpen={markRecordRead} />
-              {index < notifications.length - 1 ? <Separator /> : null}
-            </Fragment>
+          {Array.from(groupNotifications(notifications), ([label, groups]) => (
+            <section className="mb-5" key={label}>
+              <h2 className="px-5 font-semibold text-muted-foreground text-sm">{label}</h2>
+              {groups.map((group, index) => (
+                <Fragment key={group[0].id}>
+                  <NotificationRow group={group} onOpen={markRecordRead} />
+                  {index < groups.length - 1 ? <Separator /> : null}
+                </Fragment>
+              ))}
+            </section>
           ))}
           {listQuery.hasNextPage ? (
             <LoadMoreButton
