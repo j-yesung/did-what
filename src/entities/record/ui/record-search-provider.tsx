@@ -14,6 +14,8 @@ import {
 
 import { usePathname, useSearchParams } from "next/navigation";
 
+import { useDebouncedSearch } from "@/shared/lib/use-debounced-search";
+
 import { parseRecordFilters, readRecordQuery } from "../model/list/record-filters";
 import {
   applyRecordSearch,
@@ -40,16 +42,19 @@ const useSearchState = () => {
   const [collapsed, setCollapsed] = useState(false);
   const open = active && !collapsed;
   const [draft, setDraft] = useState(query);
+  const nextQuery = parseRecordFilters({ q: draft }).query;
   const [synced, setSynced] = useState({ pathname, query });
   if (synced.pathname !== pathname || synced.query !== query) {
     setSynced({ pathname, query });
-    setDraft(query);
+    if (synced.pathname !== pathname || nextQuery !== query) setDraft(query);
   }
   const [width, setWidth] = useState<number | string>("100cqw");
   const rowRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const nextQuery = parseRecordFilters({ q: draft }).query;
+  useDebouncedSearch(open && !params?.has("recordDetail") ? nextQuery : query, query, (value) => {
+    applyRecordSearch(window.history, search, value);
+  });
   useEffect(() => {
     if (!open && document.activeElement === inputRef.current) triggerRef.current?.focus({ preventScroll: true });
   }, [open]);
@@ -81,7 +86,6 @@ const useSearchState = () => {
   }, [open, collapseSearch]);
   const clearDraft = () => {
     setDraft("");
-    applyRecordSearch(window.history, search, "");
     inputRef.current?.focus({ preventScroll: true });
   };
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -89,7 +93,7 @@ const useSearchState = () => {
     if (event.key === "Escape") return closeSearch();
     if (event.key !== "Enter") return;
     event.preventDefault();
-    applyRecordSearch(window.history, search, nextQuery);
+    if (nextQuery !== query) applyRecordSearch(window.history, search, nextQuery);
   };
   return {
     query,

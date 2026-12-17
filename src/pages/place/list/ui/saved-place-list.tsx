@@ -13,6 +13,7 @@ import {
   placesQueryOptions,
   type SavedPlaceRow,
 } from "@/entities/place";
+import { useDebouncedSearch } from "@/shared/lib/use-debounced-search";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { buttonVariants } from "@/shared/ui/button";
@@ -65,7 +66,9 @@ function SavedPlaceListItem({ onDetailPrefetch, place }: SavedPlaceListItemProps
 }
 
 export function SavedPlaceList() {
+  const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
+  useDebouncedSearch(draft, query, setQuery);
   const router = useRouter();
   const queryClient = useQueryClient();
   const placesQuery = useQuery(placesQueryOptions);
@@ -90,9 +93,12 @@ export function SavedPlaceList() {
       <SearchField
         aria-label="저장한 장소 검색"
         maxLength={100}
-        onValueChange={setQuery}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) setQuery(draft);
+        }}
+        onValueChange={setDraft}
         placeholder="저장한 장소 이름 또는 주소"
-        value={query}
+        value={draft}
       />
       {placesQuery.isPending ? null : placesQuery.isError ? (
         <LoadErrorAlert
