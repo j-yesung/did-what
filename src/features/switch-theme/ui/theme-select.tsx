@@ -52,12 +52,7 @@ export function ThemeSelect({ value }: ThemeSelectProps) {
                   />
                 }
               >
-                <span className="flex flex-col gap-0.5">
-                  <span className={cn("text-[15px]", selected ? "font-bold" : "font-normal")}>{option.label}</span>
-                  {option.value === "system" ? (
-                    <span className="text-muted-foreground text-xs">기기 설정에 맞춰요</span>
-                  ) : null}
-                </span>
+                <span className={cn("text-[15px]", selected ? "font-bold" : "font-normal")}>{option.label}</span>
               </ListRow>
             </li>
           );
