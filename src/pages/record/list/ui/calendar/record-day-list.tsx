@@ -26,7 +26,7 @@ export function RecordDayList({ anniversaryNames, date, records }: RecordDayList
   return (
     <section
       aria-label="선택한 날의 기록"
-      className="mt-1 min-h-0 flex-1 overflow-y-auto overscroll-contain border-t pt-3"
+      className="mt-1 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain border-t pt-3"
     >
       <header className="flex items-center justify-between gap-3 pb-2 pl-1">
         <h3 className="font-bold text-lg leading-7">{DAY_TITLE.format(parseISO(date))}</h3>
@@ -36,7 +36,7 @@ export function RecordDayList({ anniversaryNames, date, records }: RecordDayList
       </header>
 
       {anniversaryNames && anniversaryNames.length > 0 && (
-        <p className="px-1 pb-2 font-semibold text-accent-text text-sm">
+        <p className="wrap-anywhere px-1 pb-2 font-semibold text-accent-text text-sm">
           <span className="sr-only">기념일: </span>
           {anniversaryNames.join(" · ")}
         </p>
