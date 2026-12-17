@@ -54,7 +54,7 @@ export function DemoAppFrame({ children, member }: { children: ReactNode; member
       <Toolbar memberId={member.id} />
       <PageBackSlot />
       {children}
-      <BottomNavigation />
+      <BottomNavigation initialLoading={<AppLoading />} />
       <RecordRouteSheet member={member} />
     </RecordSearchProvider>
   );
