@@ -144,7 +144,7 @@ function BottomSheetContent({
           <BottomSheetPrimitive.Content
             data-slot="bottom-sheet-content"
             className={cn(
-              "flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] has-data-[slot=bottom-sheet-glass]:rounded-none group-data-nested-drawer-open/bottom-sheet-popup:opacity-0 group-data-nested-drawer-swiping/bottom-sheet-popup:opacity-100 motion-reduce:transition-none",
+              "flex min-h-0 flex-1 flex-col overflow-clip overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] has-data-[slot=bottom-sheet-glass]:rounded-none group-data-nested-drawer-open/bottom-sheet-popup:opacity-0 group-data-nested-drawer-swiping/bottom-sheet-popup:opacity-100 motion-reduce:transition-none",
             )}
           >
             {children}
@@ -167,16 +167,18 @@ const GLASS_BLUR_LAYERS = [
 function BottomSheetHeader({
   children,
   className,
+  closeSide = "right",
   glass = false,
   ...props
-}: React.ComponentProps<"div"> & { glass?: boolean | "below" }) {
+}: React.ComponentProps<"div"> & { closeSide?: "left" | "right"; glass?: boolean | "below" }) {
   const below = glass === "below";
   return (
     <div
       data-slot="bottom-sheet-header"
       className={cn(
         "flex shrink-0 flex-col gap-0.5 px-5 pt-4 pb-0 group-data-[swipe-axis=y]/bottom-sheet-popup:text-center md:text-left",
-        glass && "sticky top-0 z-10",
+        glass ? "sticky top-0 z-10" : "relative",
+        glass !== true && "[&>[data-slot=bottom-sheet-title]]:pr-11",
         below && "bg-surface",
         className,
       )}
@@ -199,6 +201,10 @@ function BottomSheetHeader({
           />
         </span>
       ) : null}
+      <BottomSheetCloseButton
+        label="닫기"
+        className={cn(glass === true ? "top-7" : "top-2", closeSide === "left" && "right-auto left-5")}
+      />
       {children}
     </div>
   );

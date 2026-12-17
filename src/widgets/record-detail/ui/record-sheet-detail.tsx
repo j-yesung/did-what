@@ -71,7 +71,7 @@ export function RecordSheetDetail({
             : "pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]",
         )}
       >
-        <BottomSheet.Header className="pt-7 text-left" glass>
+        <BottomSheet.Header className="pt-7 text-left" closeSide="left" glass>
           <BottomSheet.Title className="sr-only">{record?.activity ?? "기록 상세"}</BottomSheet.Title>
         </BottomSheet.Header>
         <div aria-hidden="true" className="h-(--toolbar-height)" />

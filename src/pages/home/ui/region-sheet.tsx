@@ -79,7 +79,7 @@ function RegionSheetBody({ records, region }: { records: HomeRecord[]; region: R
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <BottomSheet.Title className="font-bold text-2xl tracking-[-0.04em]">{region.name}</BottomSheet.Title>
+            <BottomSheet.Title className="pr-11 font-bold text-2xl tracking-[-0.04em]">{region.name}</BottomSheet.Title>
             {map && (
               <>
                 <BottomSheet.Description className="mt-1 text-left text-[13px]">
@@ -176,9 +176,11 @@ function RegionList({ records, regions }: { records: HomeRecord[]; regions: Regi
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(--spacing(6)+env(safe-area-inset-bottom))]">
       <BottomSheet.Header className="pt-7" glass>
-        <BottomSheet.Title className="sr-only">우리가 다녀온 곳</BottomSheet.Title>
+        <BottomSheet.Title className="flex h-11 items-center pr-11 font-bold text-xl">
+          우리가 다녀온 곳
+        </BottomSheet.Title>
       </BottomSheet.Header>
-      <ul className="px-5 pt-10">
+      <ul className="px-5 pt-3">
         {sorted.map(({ code, name, records }) => {
           const map = maps.find((item) => item.code === code);
           return (
