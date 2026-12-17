@@ -3,10 +3,12 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
 
 import { anniversariesQueryOptions } from "@/entities/anniversary/api/anniversaries";
 import { getAnniversaryNamesForDate } from "@/entities/anniversary/model/anniversary";
 import {
+  parseRecordView,
   type RecordView,
   readSavedRecordView,
 } from "@/features/record/switch-record-view/model/record-view-preference";
@@ -26,6 +28,9 @@ export function RecordsScreen({ paramsView, savedView }: RecordsScreenProps) {
     (date: string) => getAnniversaryNamesForDate(anniversaries ?? [], date),
     [anniversaries],
   );
+  const view = parseRecordView(useSearchParams()?.get("view"));
   const currentSavedView = useSyncExternalStore(subscribeNothing, readSavedRecordView, () => savedView);
-  return <RecordsContent anniversaryNamesForDate={namesForDate} view={paramsView ?? currentSavedView ?? "list"} />;
+  return (
+    <RecordsContent anniversaryNamesForDate={namesForDate} view={view ?? paramsView ?? currentSavedView ?? "list"} />
+  );
 }
