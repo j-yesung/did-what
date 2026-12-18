@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
 import { RecordCard, RecordDateGroups, toRegionLocations } from "@/entities/record";
 import { createRegionActivityMaps, RegionMiniMap } from "@/entities/region";
@@ -21,30 +21,20 @@ import styles from "./regions.module.css";
 
 const renderRecord = (record: HomeRecord) => <RecordCard record={record} />;
 
-function VisitProgress({ large = false, map }: { large?: boolean; map: RegionActivityMap }) {
-  return (
-    <>
-      <span className={cn("block text-muted-foreground", large ? "mt-1 text-[13px]" : "mt-0.5 text-[12px]")}>
-        {map.totalCount}곳 중 <strong className="font-semibold text-foreground">{map.visitedCount}곳</strong> 다녀왔어요
-      </span>
-      <span
-        aria-hidden="true"
-        className={cn("block overflow-hidden rounded-full bg-muted", large ? "mt-2 h-1.5" : "mt-1.5 h-1")}
-      >
-        <i
-          className="block h-full rounded-full bg-primary"
-          style={{ width: `${(map.visitedCount / map.totalCount) * 100}%` }}
-        />
-      </span>
-    </>
-  );
-}
-
-export function RegionsContent({ records, code }: { records: HomeRecord[]; code?: RegionCode }) {
+export function RegionsContent({ code, records }: { code?: RegionCode; records: HomeRecord[] }) {
   const regions = useMemo(() => summarizeRegions(records), [records]);
   const region = regions.find((item) => item.code === code);
   if (region) return <RegionDetail key={region.code} records={records} region={region} />;
   return <RegionList records={records} regions={regions} />;
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-[12px] text-muted-foreground">{label}</dt>
+      <dd className="font-semibold text-[15px]">{children}</dd>
+    </div>
+  );
 }
 
 function RegionDetail({ records, region }: { records: HomeRecord[]; region: RegionSummary }) {
@@ -56,28 +46,34 @@ function RegionDetail({ records, region }: { records: HomeRecord[]; region: Regi
   const entries = getSubregions(region.records, region.code);
   const subregions = countSubregions(entries);
   const visible = subregion ? entries.filter(({ subregions }) => subregions.includes(subregion)) : entries;
+  const [top, second] = subregions;
+  const favorite = entries.length > 1 && top && top[1] > (second?.[1] ?? 0) ? top[0] : null;
 
   return (
     <OverscrollBack fallbackHref="/">
       <PageShell>
         <PageHeader back="/" title={region.name} />
         <section>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-5">
             {map && (
-              <div className="aspect-14/13 w-28 shrink-0">
+              <div className="aspect-14/13 w-24 shrink-0">
                 <RegionMiniMap className={styles.miniMap} label={`${region.name} 미니 지도`} map={map} />
               </div>
             )}
-            <div className="min-w-0 flex-1">
-              <p className="font-bold text-xl">기록 {entries.length}건</p>
-              {map && <VisitProgress large map={map} />}
-            </div>
+            {entries.length > 0 ? (
+              <dl className="grid min-w-0 flex-1 gap-2">
+                <Fact label="기록">{entries.length}건</Fact>
+                {favorite && <Fact label="가장 많이 간 곳">{favorite}</Fact>}
+              </dl>
+            ) : (
+              <p className="min-w-0 flex-1 text-muted-foreground text-sm">아직 함께 온 적 없어요</p>
+            )}
           </div>
           {subregions.length > 1 && (
             <div aria-label="시·군·구" className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
-              {[[null, entries.length] as const, ...subregions].map(([name, count]) => (
+              {[null, ...subregions.map(([name]) => name)].map((name) => (
                 <Chip aria-pressed={subregion === name} key={name ?? "all"} onClick={() => setSubregion(name)}>
-                  {name ?? "전체"} <span className="tabular-nums">{count}건</span>
+                  {name ?? "전체"}
                 </Chip>
               ))}
             </div>
@@ -109,56 +105,64 @@ function RegionDetail({ records, region }: { records: HomeRecord[]; region: Regi
   );
 }
 
+function RegionRow({ map, region }: { map?: RegionActivityMap; region: RegionSummary }) {
+  const visited = region.records.length > 0 && map;
+  return (
+    <li>
+      <ListRow
+        className="rounded-xl px-0 py-2.5 font-normal text-foreground after:-inset-x-2"
+        nativeButton={false}
+        render={<PressLink href={`/regions/${region.code}`} />}
+        right={
+          visited && (
+            <span className="font-semibold text-[13px] text-muted-foreground tabular-nums">
+              {map.visitedCount}/{map.totalCount}곳
+            </span>
+          )
+        }
+      >
+        <span className="flex items-center gap-3.5">
+          <span className={cn("aspect-14/13 w-16 shrink-0", !visited && "opacity-60")}>
+            {map && <RegionMiniMap className={cn(styles.miniMap, "size-full")} map={map} />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className={cn("block font-bold text-[15px] tracking-[-0.02em]", !visited && "text-muted-foreground")}>
+              {region.name}
+            </span>
+            {visited && (
+              <span aria-hidden="true" className="mt-1.5 block h-1 overflow-hidden rounded-full bg-muted">
+                <i
+                  className="block h-full rounded-full bg-primary"
+                  style={{ width: `${(map.visitedCount / map.totalCount) * 100}%` }}
+                />
+              </span>
+            )}
+          </span>
+        </span>
+      </ListRow>
+    </li>
+  );
+}
+
 function RegionList({ records, regions }: { records: HomeRecord[]; regions: RegionSummary[] }) {
   const maps = useMemo(() => createRegionActivityMaps(toRegionLocations(records)), [records]);
-  const sorted = regions.toSorted((a, b) => b.records.length - a.records.length);
+  const visited = regions.filter(({ records }) => records.length).sort((a, b) => b.records.length - a.records.length);
+  const unvisited = regions.filter(({ records }) => !records.length);
+  const toRow = (region: RegionSummary) => (
+    <RegionRow key={region.code} map={maps.find(({ code }) => code === region.code)} region={region} />
+  );
 
   return (
     <OverscrollBack fallbackHref="/">
       <PageShell>
         <PageHeader back="/" title="함께 다녀온 곳" />
-        <ul>
-          {sorted.map(({ code, name, records }) => {
-            const map = maps.find((item) => item.code === code);
-            return (
-              <li key={code}>
-                <ListRow
-                  className="rounded-xl px-0 py-2.5 font-normal text-foreground after:-inset-x-2"
-                  nativeButton={false}
-                  render={<PressLink href={`/regions/${code}`} />}
-                  right={
-                    records.length > 0 && (
-                      <span className="font-semibold text-[13px] text-muted-foreground tabular-nums">
-                        기록 {records.length}건
-                      </span>
-                    )
-                  }
-                >
-                  <span className="flex items-center gap-3.5">
-                    <span className={cn("aspect-14/13 w-16 shrink-0", !records.length && "opacity-60")}>
-                      {map && <RegionMiniMap className={cn(styles.miniMap, "size-full")} map={map} />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          "block font-bold text-[15px] tracking-[-0.02em]",
-                          !records.length && "text-muted-foreground",
-                        )}
-                      >
-                        {name}
-                      </span>
-                      {records.length > 0 && map ? (
-                        <VisitProgress map={map} />
-                      ) : (
-                        <span className="mt-0.5 block text-[12px] text-muted-foreground">아직 없어요</span>
-                      )}
-                    </span>
-                  </span>
-                </ListRow>
-              </li>
-            );
-          })}
-        </ul>
+        {visited.length > 0 && <ul>{visited.map(toRow)}</ul>}
+        {unvisited.length > 0 && (
+          <section>
+            <h2 className="mb-1 font-semibold text-muted-foreground text-sm">아직 안 가본 곳</h2>
+            <ul>{unvisited.map(toRow)}</ul>
+          </section>
+        )}
       </PageShell>
     </OverscrollBack>
   );
