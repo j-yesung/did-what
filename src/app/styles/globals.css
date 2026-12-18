@@ -53,14 +53,12 @@
   --warm-neutral-400: #c8bbb2;
   --warm-neutral-800: #23201f;
 
-  --orange-100: #ffecaa;
-  --orange-200: #ffd678;
   --orange-300: #ffb84d;
-  --orange-400: #ff9e2c;
-  --orange-500: #e07800;
-  --orange-600: #c96a00;
-  --orange-700: #a35400;
-  --orange-ember: #aa6e28;
+  --brand-blue-100: #c9e2ff;
+  --brand-blue-200: #90c2ff;
+  --brand-blue-300: #64a8ff;
+  --brand-blue-500: #3182f6;
+  --brand-blue-700: #1b64da;
 
   --red-300: #ff8a80;
   --red-500: #e5484d;
@@ -89,7 +87,7 @@
   --fill-segmented-active: var(--neutral-0);
   --text-segmented: var(--text-secondary);
   --text-segmented-active: var(--neutral-900);
-  --fill-brand: var(--orange-500);
+  --fill-brand: var(--brand-blue-700);
   --fill-brand-weak: color-mix(in srgb, var(--fill-brand) 12%, transparent);
   --fill-danger: var(--red-600);
   --fill-dark-weak: rgb(17 19 20 / 0.06);
@@ -104,8 +102,8 @@
   --text-danger: var(--red-600);
   --text-success: var(--green-400);
   --text-warning: var(--orange-300);
-  --text-accent: var(--orange-700);
-  --text-on-brand: var(--neutral-900);
+  --text-accent: var(--brand-blue-700);
+  --text-on-brand: var(--neutral-0);
   --text-on-danger: var(--neutral-0);
   --text-on-dark: var(--neutral-0);
   --fill-toast: var(--neutral-750);
@@ -130,10 +128,11 @@
   --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.1);
 
   --map-line: var(--neutral-400);
-  --map-glow: var(--orange-600);
-  --map-gold: var(--orange-500);
-  --map-amber: var(--orange-400);
-  --map-ember: var(--orange-100);
+  --map-level-1: var(--brand-blue-200);
+  --map-level-2: var(--brand-blue-300);
+  --map-level-3: var(--brand-blue-500);
+  --map-level-4: var(--brand-blue-700);
+  --map-glow: var(--brand-blue-500);
   --map-halo: 0.4;
 }
 
@@ -160,7 +159,7 @@
   --bookmark: var(--text-primary);
   --border: var(--border-default);
   --input: var(--neutral-200);
-  --ring: var(--orange-400);
+  --ring: var(--brand-blue-300);
   --surface: var(--fill-surface);
   --radius: 0.875rem;
   color-scheme: light;
@@ -280,7 +279,8 @@
   --fill-segmented-active: var(--mono-600);
   --text-segmented: var(--mono-400);
   --text-segmented-active: var(--mono-50);
-  --fill-brand: var(--orange-400);
+  --fill-brand: var(--brand-blue-300);
+  --text-on-brand: var(--neutral-900);
   --fill-danger: var(--red-500);
   --fill-dark-weak: rgb(244 246 244 / 0.1);
   --fill-dimmed: rgb(0 0 0 / 0.56);
@@ -292,7 +292,7 @@
   --text-secondary: var(--mono-400);
   --text-dark-weak: var(--neutral-300);
   --text-danger: var(--red-300);
-  --text-accent: var(--orange-400);
+  --text-accent: var(--brand-blue-300);
   --border-default: rgb(244 246 244 / 0.08);
   --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.28);
   --shadow-bottom-sheet: 0 -2px 24px rgb(0 0 0 / 0.36);
@@ -324,9 +324,11 @@
   --place-attraction: var(--sky-300);
 
   --map-line: var(--neutral-400);
-  --map-glow: var(--orange-100);
-  --map-gold: var(--orange-200);
-  --map-ember: var(--orange-ember);
+  --map-level-1: color-mix(in srgb, var(--brand-blue-700) 65%, var(--fill-base));
+  --map-level-2: var(--brand-blue-700);
+  --map-level-3: var(--brand-blue-500);
+  --map-level-4: var(--brand-blue-300);
+  --map-glow: var(--brand-blue-100);
   --map-halo: 1;
 }
 
@@ -343,7 +345,8 @@
     --fill-segmented-active: var(--mono-600);
     --text-segmented: var(--mono-400);
     --text-segmented-active: var(--mono-50);
-    --fill-brand: var(--orange-400);
+    --fill-brand: var(--brand-blue-300);
+    --text-on-brand: var(--neutral-900);
     --fill-danger: var(--red-500);
     --fill-dark-weak: rgb(244 246 244 / 0.1);
     --fill-dimmed: rgb(0 0 0 / 0.56);
@@ -355,7 +358,7 @@
     --text-secondary: var(--mono-400);
     --text-dark-weak: var(--neutral-300);
     --text-danger: var(--red-300);
-    --text-accent: var(--orange-400);
+    --text-accent: var(--brand-blue-300);
     --border-default: rgb(244 246 244 / 0.08);
     --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.28);
     --shadow-bottom-sheet: 0 -2px 24px rgb(0 0 0 / 0.36);
@@ -387,9 +390,11 @@
     --place-attraction: var(--sky-300);
 
     --map-line: var(--neutral-400);
-    --map-glow: var(--orange-100);
-    --map-gold: var(--orange-200);
-    --map-ember: var(--orange-ember);
+    --map-level-1: color-mix(in srgb, var(--brand-blue-700) 65%, var(--fill-base));
+    --map-level-2: var(--brand-blue-700);
+    --map-level-3: var(--brand-blue-500);
+    --map-level-4: var(--brand-blue-300);
+    --map-glow: var(--brand-blue-100);
     --map-halo: 1;
   }
 }
@@ -612,7 +617,7 @@ body:has([data-record-search="open"]) .hide-during-record-search {
   --surface: var(--warm-neutral-800);
   --foreground: var(--warm-neutral-50);
   --muted-foreground: var(--warm-neutral-400);
-  --text-accent: var(--orange-300);
+  --text-accent: var(--brand-blue-200);
 }
 
 /** 바탕과 반대 톤의 카드. 라이트에서는 검은 카드, 다크에서는 흰 카드가 되도록 안쪽 색 변수만 바꾼다. */
