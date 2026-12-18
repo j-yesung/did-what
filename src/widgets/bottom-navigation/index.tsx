@@ -50,7 +50,12 @@ export function BottomNavigation({ initialLoading }: { initialLoading: ReactNode
     href,
     value: href,
     label,
-    icon: <TabIcon aria-hidden="true" weight="fill" />,
+    icon: (
+      <>
+        <TabIcon aria-hidden="true" data-tab-icon="line" weight="thin" />
+        <TabIcon aria-hidden="true" data-tab-icon="fill" weight="fill" />
+      </>
+    ),
   }));
 
   return (
