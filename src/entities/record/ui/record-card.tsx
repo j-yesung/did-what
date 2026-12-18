@@ -33,7 +33,7 @@ export function RecordCard({
   return (
     <article className={cn("min-w-0", className)}>
       <Button
-        className={cn(RECORD_CARD_BUTTON_CLASS, "rounded-2xl", PRESS_FEEDBACK, "text-foreground")}
+        className={cn(RECORD_CARD_BUTTON_CLASS, "rounded-lg", PRESS_FEEDBACK, "text-foreground")}
         fullWidth
         nativeButton={Boolean(onOpen)}
         onFocus={() => prefetchRecordDetail(queryClient, record.id)}

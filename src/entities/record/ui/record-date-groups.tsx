@@ -25,10 +25,10 @@ export function RecordDateGroups<T extends { id: string; recorded_at: string }>(
               {date.slice(0, 4)}년
             </p>
           )}
-          <h2 className="font-semibold text-[12px] text-muted-foreground">
+          <h2 className="font-medium text-[12px] text-muted-foreground/75">
             <time dateTime={date}>{formatRecordTimelineDate(date)}</time>
           </h2>
-          <ul>
+          <ul className="-mt-0.5">
             {records.map((record) => (
               <li key={record.id}>{renderRecord(record)}</li>
             ))}

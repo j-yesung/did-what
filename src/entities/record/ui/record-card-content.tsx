@@ -10,7 +10,7 @@ import type { RecordSummary } from "../model/types";
 import { RECORD_CATEGORY_ICON } from "./category-icon";
 
 export const RECORD_CARD_BUTTON_CLASS =
-  "h-auto min-h-11 min-w-0 justify-start whitespace-normal rounded-md px-0 py-2 text-left font-normal after:-inset-x-2 after:inset-y-0 [&>span]:block [&>span]:w-full";
+  "h-auto min-h-11 min-w-0 justify-start whitespace-normal rounded-md px-0 py-3 text-left font-normal after:-inset-x-2 after:inset-y-0 [&>span]:block [&>span]:w-full";
 
 export type RecordCardContentOptions = {
   hiddenCategory?: RecordCategory | "";
