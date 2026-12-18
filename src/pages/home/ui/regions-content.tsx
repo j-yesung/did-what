@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { RecordCard, RecordDateGroups, toRegionLocations } from "@/entities/record";
 import { createRegionActivityMaps, RegionMiniMap } from "@/entities/region";
+import type { RegionActivityMap } from "@/entities/region/model/korea-map";
 import type { RegionCode } from "@/entities/region/model/region";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -19,6 +20,25 @@ import type { HomeRecord, RegionSummary } from "../model/types";
 import styles from "./regions.module.css";
 
 const renderRecord = (record: HomeRecord) => <RecordCard record={record} />;
+
+function VisitProgress({ large = false, map }: { large?: boolean; map: RegionActivityMap }) {
+  return (
+    <>
+      <span className={cn("block text-muted-foreground", large ? "mt-1 text-[13px]" : "mt-0.5 text-[12px]")}>
+        {map.totalCount}곳 중 <strong className="font-semibold text-foreground">{map.visitedCount}곳</strong> 다녀왔어요
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn("block overflow-hidden rounded-full bg-muted", large ? "mt-2 h-1.5" : "mt-1.5 h-1")}
+      >
+        <i
+          className="block h-full rounded-full bg-primary"
+          style={{ width: `${(map.visitedCount / map.totalCount) * 100}%` }}
+        />
+      </span>
+    </>
+  );
+}
 
 export function RegionsContent({ records, code }: { records: HomeRecord[]; code?: RegionCode }) {
   const regions = useMemo(() => summarizeRegions(records), [records]);
@@ -50,20 +70,7 @@ function RegionDetail({ records, region }: { records: HomeRecord[]; region: Regi
             )}
             <div className="min-w-0 flex-1">
               <p className="font-bold text-xl">기록 {entries.length}건</p>
-              {map && (
-                <>
-                  <p className="mt-1 text-left text-[13px]">
-                    {map.totalCount}곳 중{" "}
-                    <strong className="font-semibold text-foreground">{map.visitedCount}곳</strong> 다녀왔어요
-                  </p>
-                  <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-                    <i
-                      className="block h-full rounded-full bg-primary"
-                      style={{ width: `${(map.visitedCount / map.totalCount) * 100}%` }}
-                    />
-                  </div>
-                </>
-              )}
+              {map && <VisitProgress large map={map} />}
             </div>
           </div>
           {subregions.length > 1 && (
@@ -141,17 +148,7 @@ function RegionList({ records, regions }: { records: HomeRecord[]; regions: Regi
                         {name}
                       </span>
                       {records.length > 0 && map ? (
-                        <>
-                          <span className="mt-0.5 block text-[12px] text-muted-foreground">
-                            {map.totalCount}곳 중 {map.visitedCount}곳 다녀왔어요
-                          </span>
-                          <span aria-hidden="true" className="mt-1.5 block h-1 overflow-hidden rounded-full bg-muted">
-                            <i
-                              className="block h-full rounded-full bg-primary"
-                              style={{ width: `${(map.visitedCount / map.totalCount) * 100}%` }}
-                            />
-                          </span>
-                        </>
+                        <VisitProgress map={map} />
                       ) : (
                         <span className="mt-0.5 block text-[12px] text-muted-foreground">아직 없어요</span>
                       )}

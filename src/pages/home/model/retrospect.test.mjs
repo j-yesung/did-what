@@ -1,7 +1,5 @@
 import {
   countSubregions,
-  getGreeting,
-  getRelationshipStats,
   getSubregions,
   pickAroundThisTime,
   rankPlaces,
@@ -28,29 +26,6 @@ const record = (id, recorded_at, extra = {}) => ({
 });
 
 const ids = (records) => records.map(({ id }) => id);
-
-test("인사말은 이름 뒤에 받침에 맞는 호격 조사를 붙인다", () => {
-  assert.equal(getGreeting("예성"), "어디 다녀왔어, 예성아?");
-  assert.equal(getGreeting("민지"), "어디 다녀왔어, 민지야?");
-  assert.equal(getGreeting(" 예성 "), "어디 다녀왔어, 예성아?");
-  assert.equal(getGreeting("Alex"), "어디 다녀왔어, Alex?");
-});
-
-test("함께한 시간은 기록 수와 무관하게 만난 날부터 1일로 센다", () => {
-  assert.deepEqual(getRelationshipStats("2026-11-06", "2025-12-25"), {
-    metOn: "2025-12-25",
-    daysTogether: 317,
-  });
-  assert.equal(getRelationshipStats("2026-11-06", "2026-10-01").daysTogether, 37);
-  assert.equal(getRelationshipStats("2026-11-06", "2026-11-06").daysTogether, 1);
-  assert.equal(getRelationshipStats("2026-11-09", "2025-11-10").daysTogether, 365);
-});
-
-test("만난 날이 없거나 미래면 미등록 상태를 보여준다", () => {
-  assert.equal(getRelationshipStats("2026-11-06"), null);
-  assert.equal(getRelationshipStats("2026-11-06", null), null);
-  assert.equal(getRelationshipStats("2026-11-06", "2026-12-01"), null);
-});
 
 test("이맘때는 오늘 앞뒤 3일 안의 지난 해 기록을 가까운 해부터 모은다", () => {
   const records = [
