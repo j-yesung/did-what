@@ -2,8 +2,6 @@
 
 import { useMemo, useState } from "react";
 
-import { MapPinIcon } from "@phosphor-icons/react";
-
 import { RecordCard, RecordDateGroups, toRegionLocations } from "@/entities/record";
 import { createRegionActivityMaps, RegionMiniMap } from "@/entities/region";
 import type { RegionActivityMap } from "@/entities/region/model/korea-map";
@@ -23,7 +21,7 @@ import { countSubregions, getSubregions, rankPlaces, summarizeRegions, toVisitPo
 import type { HomeRecord, RegionSummary } from "../model/types";
 import styles from "./regions.module.css";
 
-const renderRecord = (record: HomeRecord) => <RecordCard record={record} />;
+const renderRecord = (record: HomeRecord) => <RecordCard hideRegion record={record} />;
 
 export function RegionsContent({ code, records }: { code?: RegionCode; records: HomeRecord[] }) {
   const regions = useMemo(() => summarizeRegions(records), [records]);
@@ -89,18 +87,24 @@ function RegionDetail({ records, region }: { records: HomeRecord[]; region: Regi
         {places.length > 0 && (
           <section>
             <h2 className="mb-2 font-semibold text-muted-foreground text-sm">자주 간 장소</h2>
-            <ul className="-mx-5 flex gap-2.5 overflow-x-auto overflow-y-hidden px-5 [scrollbar-width:none]">
+            <ul className="grid grid-cols-3 gap-2">
               {places.map((place) => (
-                <li className="w-36 shrink-0" key={place.id}>
+                <li key={place.id}>
                   <PressLink
-                    className={cn("block rounded-2xl border p-3", PRESS_FEEDBACK, FOCUS_RING)}
+                    className={cn(
+                      "flex h-24 flex-col justify-between rounded-2xl bg-muted p-3",
+                      PRESS_FEEDBACK,
+                      FOCUS_RING,
+                    )}
                     href={`/places/${place.id}`}
                   >
-                    <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-accent-text">
-                      <MapPinIcon aria-hidden="true" weight="fill" />
+                    <span className="font-extrabold text-[20px] tabular-nums tracking-[-0.03em]">
+                      {place.count}
+                      <span className="ml-px font-semibold text-[13px] text-muted-foreground">번</span>
                     </span>
-                    <span className="mt-2.5 block truncate font-bold text-[15px]">{place.name}</span>
-                    <span className="block text-muted-foreground text-xs">{place.count}번 함께 갔어요</span>
+                    <span className="line-clamp-2 font-semibold text-[13px] leading-[1.3] tracking-[-0.02em]">
+                      {place.name}
+                    </span>
                   </PressLink>
                 </li>
               ))}
