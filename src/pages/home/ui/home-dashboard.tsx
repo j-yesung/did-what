@@ -34,7 +34,7 @@ export function HomeDashboard({ anniversaryCard, records, today }: HomeDashboard
         </header>
         {anniversaryCard}
         {records.length > 0 ? (
-          <RegionOverview regions={regions} />
+          <RegionOverview records={records} regions={regions} />
         ) : (
           <EmptyRecords
             description="첫 기록을 남기면 함께 다녀온 곳이 지도에 표시돼요."

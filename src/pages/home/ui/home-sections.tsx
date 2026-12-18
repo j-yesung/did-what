@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 
 import { CaretRightIcon } from "@phosphor-icons/react";
 
@@ -9,8 +9,8 @@ import { FOCUS_RING, PRESS_FEEDBACK } from "@/shared/lib/interaction";
 import { cn } from "@/shared/lib/utils";
 import { PressLink } from "@/shared/ui/press-link";
 
-import { countSubregions, getSubregions } from "../model/retrospect";
-import type { RegionSummary, ThisTime, TopPlace } from "../model/types";
+import { countSubregions, getSubregions, toVisitPoints } from "../model/retrospect";
+import type { HomeRecord, RegionSummary, ThisTime, TopPlace } from "../model/types";
 
 const PRESS_SURFACE = cn(PRESS_FEEDBACK, "after:hidden");
 
@@ -49,9 +49,9 @@ export function ThisTimeCard({ onOpen, thisTime }: { onOpen: () => void; thisTim
 
 const OVERVIEW_LIMIT = 5;
 
-export function RegionOverview({ regions }: { regions: RegionSummary[] }) {
+export function RegionOverview({ records, regions }: { records: HomeRecord[]; regions: RegionSummary[] }) {
+  const visits = useMemo(() => toVisitPoints(records), [records]);
   const visited = regions.filter(({ records }) => records.length).sort((a, b) => b.records.length - a.records.length);
-  const counts = new Map(visited.map(({ code, records }) => [code, records.length]));
   return (
     <>
       <div
@@ -59,7 +59,7 @@ export function RegionOverview({ regions }: { regions: RegionSummary[] }) {
         aria-label={`다녀온 곳 지도: ${visited.map(({ label }) => label).join(", ")}`}
         className="mx-auto w-full max-w-[min(360px,40svh)]"
       >
-        <DotLandMap counts={counts} />
+        <DotLandMap visits={visits} />
       </div>
       <section className="border-t px-1 pt-4">
         <div className="flex items-center justify-between">

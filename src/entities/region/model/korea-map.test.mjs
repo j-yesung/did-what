@@ -97,3 +97,17 @@ for (const regionMap of emptyRegions) {
     `${regionMap.name} 칸이 틀 안에 있다.`,
   );
 }
+
+const { createNationalActivityCells } = await import("./korea-map.ts");
+const seoulVisit = { latitude: 37.5665, longitude: 126.978 };
+const nationalCells = createNationalActivityCells([seoulVisit]);
+assert.ok(nationalCells.length > 500);
+assert.deepEqual(
+  nationalCells.filter(({ level }) => level > 0).map(({ regionCode, level }) => [regionCode, level]),
+  [["KR-11", 1]],
+  "전국 지도는 기록 위치와 가장 가까운 칸 하나만 칠합니다.",
+);
+assert.equal(
+  Math.max(...createNationalActivityCells(Array.from({ length: 7 }, () => seoulVisit)).map(({ level }) => level)),
+  4,
+);

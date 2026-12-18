@@ -69,6 +69,8 @@ export const NATIONAL_MAP_CELL_STYLE = {
   size: 7,
   pitch: 11,
   radius: 2,
+  width: 390,
+  height: 531,
 } as const;
 
 export const getActivityLevel = (count: number): ActivityLevel => {
@@ -119,30 +121,6 @@ const toPathData = (polygon: PolygonCoordinates, project: (position: Position) =
 
 const getBoundaryRegionCode = (value: string): RegionCode | null => {
   return getRegion(value)?.code ?? null;
-};
-
-export const createNationalPaths = () => {
-  const { pitch } = NATIONAL_MAP_CELL_STYLE;
-  const paths = new Map<RegionCode, string>();
-  for (const { properties, geometry } of BOUNDARIES) {
-    const code = getBoundaryRegionCode(properties.shapeISO);
-    if (!code) continue;
-    const bounds = getBounds([geometry]);
-    let path = paths.get(code) ?? "";
-    for (let y = 0; y < 531; y += pitch) {
-      const latitude = 38.68 - (y + pitch / 2 - 4) / 95;
-      if (latitude < bounds.minLatitude || latitude > bounds.maxLatitude) continue;
-      for (let x = 0; x < 390; x += pitch) {
-        const longitude = 125.36 + (x + pitch / 2) / 77;
-        if (longitude < bounds.minLongitude || longitude > bounds.maxLongitude) continue;
-        if (containsPoint(geometry, [longitude, latitude])) {
-          path += `M${x} ${y}h${pitch}v${pitch}h-${pitch}Z`;
-        }
-      }
-    }
-    paths.set(code, path);
-  }
-  return paths;
 };
 
 const getBounds = (geometries: Geometry[]) => {
@@ -249,7 +227,7 @@ const generateRegionCells = (regionCode: RegionCode): KoreaMapGrid & { path: str
   };
 };
 
-const mapRecordsToCells = (cells: KoreaMapCell[], records: RecordLocation[]) => {
+const mapRecordsToCells = (cells: KoreaMapCell[], records: readonly Omit<RecordLocation, "id">[]) => {
   if (cells.length === 0) return [];
 
   const counts = new Map<string, number>();
@@ -284,6 +262,31 @@ const once = <T>(create: () => T) => {
 };
 
 const getRegionMapGrids = once(() => new Map(REGIONS.map(({ code }) => [code, generateRegionCells(code)])));
+
+const getNationalCells = once(() => {
+  const { pitch, width, height } = NATIONAL_MAP_CELL_STYLE;
+  const cells: KoreaMapCell[] = [];
+  for (const { properties, geometry } of BOUNDARIES) {
+    const regionCode = getBoundaryRegionCode(properties.shapeISO);
+    if (!regionCode) continue;
+    const bounds = getBounds([geometry]);
+    for (let y = 0; y < height; y += pitch) {
+      const latitude = 38.68 - (y + pitch / 2 - 4) / 95;
+      if (latitude < bounds.minLatitude || latitude > bounds.maxLatitude) continue;
+      for (let x = 0; x < width; x += pitch) {
+        const longitude = 125.36 + (x + pitch / 2) / 77;
+        if (longitude < bounds.minLongitude || longitude > bounds.maxLongitude) continue;
+        if (containsPoint(geometry, [longitude, latitude])) {
+          cells.push({ id: `${x}:${y}`, x, y, latitude, longitude, count: 0, level: 0, regionCode });
+        }
+      }
+    }
+  }
+  return cells;
+});
+
+export const createNationalActivityCells = (records: readonly Omit<RecordLocation, "id">[]) =>
+  mapRecordsToCells(getNationalCells(), records);
 
 export const createRegionActivityMaps = (records: RegionRecordLocation[]): RegionActivityMap[] => {
   const recordsByRegion = new Map<RegionCode, RegionRecordLocation[]>(REGIONS.map(({ code }) => [code, []]));
