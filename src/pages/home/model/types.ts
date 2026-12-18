@@ -38,12 +38,6 @@ type HomeRecordField =
 
 export type HomeRecord = Pick<RecordSummary, HomeRecordField> & HomeRecordRelations;
 
-export type ThisTime = {
-  yearsAgo: number;
-  record: HomeRecord;
-  records: HomeRecord[];
-};
-
 export type RegionSummary = {
   code: RegionCode;
   label: string;

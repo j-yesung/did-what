@@ -1,32 +1,8 @@
 import { getRegionCode, REGIONS, type RegionCode } from "@/entities/region/model/region";
 
-import type { HomeRecord, RegionSummary, ThisTime, TopPlace } from "./types";
+import type { HomeRecord, RegionSummary, TopPlace } from "./types";
 
-const DAY = 86_400_000;
-const WINDOW_DAYS = 3;
 const TOP_PLACE_COUNT = 3;
-
-const toUtc = (date: string) => Date.parse(`${date}T00:00:00Z`);
-
-export const pickAroundThisTime = (records: readonly HomeRecord[], today: string): ThisTime | null => {
-  const [todayYear, month, day] = today.split("-").map(Number);
-  const matched: { yearsAgo: number; record: HomeRecord }[] = [];
-
-  for (const record of records) {
-    const recordYear = Number(record.recorded_at.slice(0, 4));
-    const time = toUtc(record.recorded_at);
-    for (const year of [recordYear, recordYear + 1]) {
-      const yearsAgo = todayYear - year;
-      if (yearsAgo < 1 || Math.abs(time - Date.UTC(year, month - 1, day)) > WINDOW_DAYS * DAY) continue;
-      matched.push({ yearsAgo, record });
-      break;
-    }
-  }
-  if (!matched.length) return null;
-
-  matched.sort((a, b) => a.yearsAgo - b.yearsAgo || b.record.recorded_at.localeCompare(a.record.recorded_at));
-  return { yearsAgo: matched[0].yearsAgo, record: matched[0].record, records: matched.map(({ record }) => record) };
-};
 
 export const summarizeRegions = (records: readonly HomeRecord[]): RegionSummary[] =>
   REGIONS.map(({ code, label, name }) => ({

@@ -73,9 +73,7 @@ export function DemoHomeScreen() {
   const records = useMemo(() => getDemoHomeRecords(state), [state]);
   const style = getAnniversaryCardStyle(searchParams?.get(ANNIVERSARY_CARD_STYLE_PARAM) ?? null);
 
-  return (
-    <HomeDashboard anniversaryCard={<DemoAnniversaryLink style={style} />} records={records} today={state.today} />
-  );
+  return <HomeDashboard anniversaryCard={<DemoAnniversaryLink style={style} />} records={records} />;
 }
 
 export function DemoAnniversariesScreen() {

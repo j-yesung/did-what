@@ -1,11 +1,4 @@
-import {
-  countSubregions,
-  getSubregions,
-  pickAroundThisTime,
-  rankPlaces,
-  summarizeRegions,
-  toVisitPoints,
-} from "./retrospect.ts";
+import { countSubregions, getSubregions, rankPlaces, summarizeRegions, toVisitPoints } from "./retrospect.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -26,29 +19,6 @@ const record = (id, recorded_at, extra = {}) => ({
 });
 
 const ids = (records) => records.map(({ id }) => id);
-
-test("이맘때는 오늘 앞뒤 3일 안의 지난 해 기록을 가까운 해부터 모은다", () => {
-  const records = [
-    record("d", "2026-11-06"),
-    record("e", "2025-11-10"),
-    record("a", "2025-11-09"),
-    record("b", "2025-11-03"),
-    record("c", "2024-11-06"),
-  ];
-  const picked = pickAroundThisTime(records, "2026-11-06");
-  assert.equal(picked.yearsAgo, 1);
-  assert.equal(picked.record.id, "a");
-  assert.deepEqual(ids(picked.records), ["a", "b", "c"]);
-  assert.equal(pickAroundThisTime([record("x", "2026-01-01")], "2026-11-06"), null);
-});
-
-test("이맘때는 연말과 연초를 넘어서도 짝을 맞춘다", () => {
-  const picked = pickAroundThisTime(
-    [record("x", "2025-12-30"), record("a", "2024-12-30"), record("b", "2025-01-02")],
-    "2026-01-01",
-  );
-  assert.deepEqual(ids(picked.records), ["b", "a"]);
-});
 
 const region = (region_code, region_name) => ({
   region_code,
