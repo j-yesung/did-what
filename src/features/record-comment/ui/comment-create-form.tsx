@@ -50,7 +50,7 @@ export function CommentCreateForm({
 
   return (
     <form
-      className="mt-7"
+      className="mt-5"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();

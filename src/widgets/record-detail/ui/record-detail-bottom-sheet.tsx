@@ -1,14 +1,12 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 
 import { BottomSheet, FULL_SHEET_HEIGHT } from "@/shared/ui/bottom-sheet";
 
 import { RecordSheetDetail } from "./record-sheet-detail";
 
 type RecordDetailBottomSheetProps = {
-  /** 시트 아래에 고정할 버튼. 댓글을 쓰는 동안에는 숨긴다. */
-  action?: ReactNode;
   member: { id: string; name: string };
   /** 삭제한 뒤 할 일. 넘기지 않으면 시트를 닫는다. */
   onDeleted?: () => void;
@@ -20,7 +18,6 @@ type RecordDetailBottomSheetProps = {
 };
 
 export function RecordDetailBottomSheet({
-  action,
   member,
   onDeleted,
   onMissing,
@@ -50,7 +47,6 @@ export function RecordDetailBottomSheet({
         >
           {recordId ? (
             <RecordSheetDetail
-              action={action}
               draft={draft}
               key={recordId}
               member={member}

@@ -13,12 +13,13 @@ import { Button } from "@/shared/ui/button";
 import { setPlaceSaved } from "../api/save-place";
 
 type PlaceSaveButtonProps = {
+  className?: string;
   placeId: string;
   placeName: string;
   saved: boolean;
 };
 
-export function PlaceSaveButton({ placeId, placeName, saved }: PlaceSaveButtonProps) {
+export function PlaceSaveButton({ className, placeId, placeName, saved }: PlaceSaveButtonProps) {
   const bookmarkRef = useRef<BookmarkIconHandle>(null);
   const [optimisticSaved, setOptimisticSaved] = useOptimistic(saved);
 
@@ -48,6 +49,7 @@ export function PlaceSaveButton({ placeId, placeName, saved }: PlaceSaveButtonPr
         "size-11 min-w-0 p-0 disabled:opacity-100",
         optimisticSaved ? "text-bookmark [&_svg]:fill-bookmark" : "text-muted-foreground [&_svg]:fill-transparent",
         "[&_svg]:size-6 [&_svg]:transition-colors [&_svg]:duration-200 [&_svg]:ease-[cubic-bezier(0.23,1,0.32,1)]",
+        className,
       )}
       disabled={toggle.isPending}
       onClick={handleToggle}
