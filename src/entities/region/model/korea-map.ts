@@ -121,7 +121,6 @@ const getBoundaryRegionCode = (value: string): RegionCode | null => {
   return getRegion(value)?.code ?? null;
 };
 
-// 셀 중심이 속한 시·도로 묶어 해안과 행정구역 경계에도 온전한 셀을 그린다.
 export const createNationalPaths = () => {
   const { pitch } = NATIONAL_MAP_CELL_STYLE;
   const paths = new Map<RegionCode, string>();

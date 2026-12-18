@@ -16,7 +16,6 @@ const createPageNavigation = (browser: Window) => {
   history.replaceState = (state, unused, url) => {
     const currentHref = browser.location.href;
     replaceState(state, unused, url);
-    // 라우터가 popstate 리스너보다 먼저 복원된 주소의 상태를 갱신할 수 있다.
     if (browser.location.href !== currentHref) traversal = false;
     else if (currentHref !== href) traversal = true;
     href = browser.location.href;

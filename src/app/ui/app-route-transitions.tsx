@@ -18,7 +18,6 @@ const DRILL_PHYSICS: PhysicsOptions = {
 const speedUp = ({ animation }: { animation: MultiAnimation<"in" | "out"> }) => {
   for (const track of ["in", "out"] as const) {
     const screenAnimation = animation.select(track);
-    // Ssgoi가 화면을 떼었다 다시 붙이면 내부 스크롤이 초기화된다.
     for (const { element } of screenAnimation.getMotionTracks()) restoreTransitionScroll(element);
     screenAnimation.set({ integrator: IntegratorProvider.from(DRILL_PHYSICS) });
   }
