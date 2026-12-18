@@ -11,8 +11,8 @@ import { EmptyRecords, RecordCreateButton, RecordTimelineItems } from "@/entitie
 import { recordCommentListQueryOptions } from "@/entities/record-comment";
 import { DeletePlaceConfirm } from "@/features/place/delete-place/ui/delete-place-confirm";
 import { BookmarkIcon } from "@/shared/ui/animated-icons";
+import { Button } from "@/shared/ui/button";
 import { FixedToolbar, PageHeader, PageShell } from "@/shared/ui/layouts";
-import { LiquidGlassButton } from "@/shared/ui/liquid-glass/button/liquid-glass-button";
 import { LoadErrorAlert } from "@/shared/ui/load-error-alert";
 import { OverscrollBack } from "@/shared/ui/overscroll-back";
 
@@ -61,7 +61,7 @@ export function PlaceDetailContent({ placeId }: PlaceDetailContentProps) {
             />
           ) : (
             <>
-              <section aria-labelledby="place-title" className="py-2 pl-1">
+              <section aria-labelledby="place-title" className="py-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h1 className="text-balance font-bold text-2xl tracking-[-0.04em]" id="place-title">
@@ -70,23 +70,25 @@ export function PlaceDetailContent({ placeId }: PlaceDetailContentProps) {
                     <p className="mt-1 text-muted-foreground text-sm">{place.address ?? "주소 정보 없음"}</p>
                   </div>
                   {place.saved_at ? (
-                    <LiquidGlassButton
+                    <Button
                       aria-label="장소 저장 해제"
-                      className="text-bookmark [&_svg]:fill-bookmark"
+                      className="-mt-1.5 -mr-3.5 size-11 min-w-0 shrink-0 p-0 text-bookmark [&_svg]:size-6 [&_svg]:fill-bookmark"
                       disabled={!recordsQuery.isSuccess}
                       onClick={() => setDeleteOpen(true)}
-                      shape="circle"
+                      size="medium"
                       title="장소 저장 해제"
+                      type="button"
+                      variant="ghost"
                     >
                       <BookmarkIcon isAnimated={false} />
-                    </LiquidGlassButton>
+                    </Button>
                   ) : null}
                 </div>
               </section>
 
               {recordsQuery.isPending ? null : records.length ? (
                 <section aria-labelledby="place-records-title" className="flex flex-col">
-                  <div className="mb-2 flex items-center justify-between gap-3 px-1">
+                  <div className="mb-2 flex items-center justify-between gap-3">
                     <h2 className="font-semibold text-base" id="place-records-title">
                       이곳의 기록
                     </h2>
