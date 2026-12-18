@@ -21,7 +21,6 @@ const createPageNavigation = (browser: Window) => {
     href = browser.location.href;
   };
 
-  // 라우터가 화면을 갱신하기 전에 뒤로/앞으로 이동을 기록한다. 기본 스와이프는 가로채지 않는다.
   browser.addEventListener(
     "popstate",
     () => {
@@ -38,7 +37,6 @@ const createPageNavigation = (browser: Window) => {
   };
 };
 
-/** PageShell과 내부 스크롤 복원이 같은 이동 상태를 공유한다. */
 export const getPageNavigation = (browser: Window) => {
   let navigation = navigations.get(browser);
   if (!navigation) {

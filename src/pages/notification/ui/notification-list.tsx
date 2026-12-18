@@ -41,10 +41,6 @@ export function NotificationList({ memberId }: NotificationListProps) {
     invalidate: [NOTIFICATIONS_QUERY_KEY],
   });
 
-  /**
-   * 알림을 누르면 기다리지 않고 바로 기록으로 간다. 읽음 처리는 기록 상세가 서버에 보내고,
-   * 여기서는 돌아왔을 때 바로 읽은 모습이 보이도록 같은 기록의 알림을 캐시에서 먼저 바꾼다.
-   */
   const markRecordRead = (notification: NotificationItem) => {
     if (!notification.record_id) return;
 

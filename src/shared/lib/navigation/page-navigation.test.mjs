@@ -54,7 +54,6 @@ test("뒤로/앞으로 이동에서는 등장 효과를 끄고 새 이동에서�
   browser.pop(detailState, "https://example.com/records/one");
   assert.equal(navigation.traversal, true);
 
-  // Next가 복원 직후 같은 URL의 내부 상태를 갱신해도 뒤로가기 판별은 유지한다.
   browser.history.replaceState({ __NA: true }, "", "/records/one");
   assert.equal(navigation.traversal, true);
 

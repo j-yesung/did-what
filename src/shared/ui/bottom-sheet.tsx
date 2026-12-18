@@ -20,7 +20,6 @@ const useBottomSheet = () => {
   }
   return context;
 };
-/** 키보드가 올라와도 상단 안전 영역 아래를 꽉 채우는 시트 높이. */
 export const FULL_SHEET_HEIGHT = "calc(100dvh - env(safe-area-inset-top) - 16px - var(--drawer-keyboard-inset, 0px))";
 
 function BottomSheetRoot({
@@ -51,10 +50,6 @@ function BottomSheetRoot({
 function BottomSheetTrigger({ ...props }: BottomSheetPrimitive.Trigger.Props) {
   return <BottomSheetPrimitive.Trigger data-slot="bottom-sheet-trigger" {...props} />;
 }
-/**
- * 소프트 키보드가 올라온 만큼 시트를 밀어 올린다. 키보드 높이는 --drawer-keyboard-inset으로 나온다.
- * 검색 입력이 든 시트는 이걸로 감싸야 입력칸이 키보드에 가리지 않는다.
- */
 function BottomSheetVirtualKeyboardProvider({ ...props }: BottomSheetPrimitive.VirtualKeyboardProvider.Props) {
   return <BottomSheetPrimitive.VirtualKeyboardProvider {...props} />;
 }
@@ -64,14 +59,6 @@ function BottomSheetPortal({ ...props }: BottomSheetPrimitive.Portal.Props) {
 function BottomSheetClose({ ...props }: BottomSheetPrimitive.Close.Props) {
   return <BottomSheetPrimitive.Close data-slot="bottom-sheet-close" {...props} />;
 }
-/**
- * 뒤를 가리되 색은 입히지 않는다. 바깥 탭으로 닫기와 뒤쪽 조작 차단은 그대로 두고 어둡게만 하지 않는다.
- * iOS 홈 화면 앱에서 노치 띠는 웹 뷰포트가 아니라 theme-color가 칠하고 그 전환은 시스템이 쥐고 있어서,
- * 뒤를 어둡게 하면 띠만 한 박자 늦게 따라온다. 대신 시트에 그림자를 줘서 층이 구분되게 했다.
- *
- * 위치는 fixed로 둔다. shadcn 원본은 iOS에서 absolute로 바꾸는데, 이 앱은 문서 자체가 스크롤돼서
- * 스크롤을 내린 뒤 시트를 열면 음영이 문서 맨 위에 그대로 남는다.
- */
 function BottomSheetOverlay({ className, ...props }: BottomSheetPrimitive.Backdrop.Props) {
   return (
     <BottomSheetPrimitive.Backdrop
@@ -117,20 +104,13 @@ function BottomSheetContent({
           data-swipe-axis="y"
           data-snap-points={hasSnapPoints ? "" : undefined}
           className={cn(
-            // Base.
             "group/bottom-sheet-popup transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] pointer-events-auto fixed z-50 flex h-(--bottom-sheet-content-height) max-h-(--bottom-sheet-content-max-height) min-h-0 w-full select-none flex-col rounded-t-3xl border border-x-0 border-b-0 bg-surface text-foreground text-sm shadow-(--shadow-bottom-sheet) outline-none transition-[transform,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [interpolate-size:allow-keywords] motion-reduce:transition-none",
-            // Nested.
             "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
-            // Bleed.
             "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-(--bleed) after:bg-(--bottom-sheet-bleed-background,var(--color-surface))",
-            // Sizing.
             "[--bottom-sheet-content-height:var(--drawer-height,auto)] [--bottom-sheet-content-max-height:75dvh] data-snap-points:[--bottom-sheet-content-height:100dvh]",
-            // Stack.
             "[--bleed:3rem] [--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
-            // Transitions.
             "data-ending-style:transform-(--closed-transform) data-starting-style:transform-(--closed-transform) data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*500ms)] data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*500ms)] data-ending-style:opacity-[0.9999] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*500ms)] data-nested-drawer-swiping:duration-0 data-swiping:duration-0",
             "[--bottom-sheet-bleed-background:var(--color-surface)] [--bottom-sheet-inset:0px]",
-            // Axis: y. 넓은 화면에서는 앱 본문 폭 안에서만 열리게 한다.
             "inset-x-0 mx-auto min-[700px]:max-w-(--app-width)",
             "data-nested-drawer-open:h-(--stack-height)",
             "bottom-0 origin-bottom [--closed-transform:translate3d(0,calc(100%+var(--bottom-sheet-inset,0px)+2px),0)] [--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
@@ -154,10 +134,6 @@ function BottomSheetContent({
     </BottomSheetPortal>
   );
 }
-/**
- * 위로 갈수록 블러가 겹쳐 쌓여 본문이 경계 없이 흐려진다.
- * 둥글게 잘리는 조상 안에서는 Chrome이 backdrop-filter의 마스크를 무시하므로 콘텐츠의 모서리 클리핑을 끈다.
- */
 const GLASS_BLUR_LAYERS = [
   "backdrop-blur-[2px] mask-[linear-gradient(to_bottom,black_30%,transparent)]",
   "backdrop-blur-[4px] mask-[linear-gradient(to_bottom,black_15%,transparent_70%)]",

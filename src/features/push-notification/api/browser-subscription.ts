@@ -42,12 +42,6 @@ export type EnablePushResult =
   | { status: "dismissed" }
   | { status: "unsupported" };
 
-/**
- * VAPID 공개키를 바이트 배열로 바꾼다.
- *
- * 스펙상 applicationServerKey에 base64url 문자열을 그대로 넣을 수 있지만 브라우저마다 지원이 갈린다.
- * 대상이 iOS 홈 화면 설치본이라 확실한 쪽인 BufferSource로 넘긴다.
- */
 const toApplicationServerKey = (base64Url: string) => {
   const padded = base64Url.padEnd(base64Url.length + ((4 - (base64Url.length % 4)) % 4), "=");
   const binary = atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
@@ -65,14 +59,9 @@ export const isPushSupported = () => {
   );
 };
 
-/** 권한 요청은 사용자 제스처 안에서만 뜨므로 버튼 클릭에서 곧장 부른다. */
 export const enablePush = async (): Promise<EnablePushResult> => {
   if (!isPushSupported()) return { status: "unsupported" };
 
-  /**
-   * 차단(denied)과 창을 그냥 닫은 것(default)은 다르다.
-   * 앞은 브라우저 설정에 들어가야 풀리고, 뒤는 다시 누르면 창이 또 뜬다.
-   */
   const permission = await Notification.requestPermission();
   if (permission === "denied") return { status: "denied" };
   if (permission !== "granted") return { status: "dismissed" };
@@ -93,5 +82,4 @@ export const enablePush = async (): Promise<EnablePushResult> => {
   return { keys: { auth, endpoint: subscription.endpoint, p256dh }, status: "granted" };
 };
 
-/** 브라우저 구독을 해지하고 서버에서 지울 endpoint를 돌려준다. */
 export const disablePush = async () => (isPushSupported() ? unsubscribePush() : null);
