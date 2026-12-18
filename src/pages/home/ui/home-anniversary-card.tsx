@@ -7,7 +7,6 @@ import { getFeaturedAnniversary } from "@/entities/anniversary/model/anniversary
 import { AnniversaryCard } from "@/entities/anniversary/ui/anniversary-card";
 import { FOCUS_RING, PRESS_FEEDBACK } from "@/shared/lib/interaction";
 import { cn } from "@/shared/lib/utils";
-import { ListRowTexts } from "@/shared/ui/list-row";
 import { LoadErrorAlert } from "@/shared/ui/load-error-alert";
 import { PressLink } from "@/shared/ui/press-link";
 
@@ -25,15 +24,10 @@ export function HomeAnniversaryCard({ today }: { today: string }) {
   }
 
   const featured = getFeaturedAnniversary(query.data, today);
+  if (!featured) return null;
   return (
-    <PressLink className={cn("block rounded-[22px]", PRESS_FEEDBACK, FOCUS_RING)} href="/anniversaries" prefetch>
-      {featured ? (
-        <AnniversaryCard {...featured} />
-      ) : (
-        <span className="block rounded-[22px] bg-muted px-5 py-4">
-          <ListRowTexts title="기념일 등록하기" />
-        </span>
-      )}
+    <PressLink className={cn("block rounded-2xl", PRESS_FEEDBACK, FOCUS_RING)} href="/anniversaries" prefetch>
+      <AnniversaryCard {...featured} />
       <span className="sr-only"> 기념일 관리 열기</span>
     </PressLink>
   );

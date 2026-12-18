@@ -6,7 +6,7 @@ export const toRecordSheetHref = (href: string, backgroundHref: string) => {
   if (!match) return null;
 
   const background = new URL(backgroundHref, "http://app.invalid");
-  const canKeepBackground = /^(\/|\/records|\/places(?:\/[^/]+)?|\/notifications|\/settings)$/.test(
+  const canKeepBackground = /^(\/|\/records|\/places(?:\/[^/]+)?|\/regions\/[^/]+|\/notifications|\/settings)$/.test(
     background.pathname,
   );
   if (!canKeepBackground) {

@@ -1,19 +1,16 @@
 "use client";
 
-import { type ReactNode, useMemo } from "react";
+import type { ReactNode } from "react";
 
 import { CaretRightIcon } from "@phosphor-icons/react";
 
-import type { RegionCode } from "@/entities/region/model/region";
 import { DotLandMap } from "@/entities/region/ui/dot-land";
 import { FOCUS_RING, PRESS_FEEDBACK } from "@/shared/lib/interaction";
 import { cn } from "@/shared/lib/utils";
-import { Button } from "@/shared/ui/button";
-import { ListHeader } from "@/shared/ui/list-header";
 import { PressLink } from "@/shared/ui/press-link";
 
-import { toVisitPoints } from "../model/retrospect";
-import type { HomeRecord, RegionSummary, RelationshipStats, ThisTime, TopPlace } from "../model/types";
+import { countSubregions, getSubregions } from "../model/retrospect";
+import type { RegionSummary, ThisTime, TopPlace } from "../model/types";
 
 const PRESS_SURFACE = cn(PRESS_FEEDBACK, "after:hidden");
 
@@ -22,46 +19,6 @@ function Section({ children, title }: { children: ReactNode; title: string }) {
     <section className="flex flex-col gap-2.5">
       <h2 className="px-1 font-bold text-[17px] tracking-[-0.03em]">{title}</h2>
       {children}
-    </section>
-  );
-}
-
-export function HomeGreeting({ greeting }: { greeting: string }) {
-  return (
-    <div className="pr-28">
-      <ListHeader title={greeting} />
-    </div>
-  );
-}
-
-export function TogetherCard({ stats }: { stats: RelationshipStats | null }) {
-  return (
-    <section aria-label="함께한 시간" className="flex min-h-29.5 flex-col items-start justify-center px-1">
-      {stats ? (
-        <>
-          <p className="font-bold text-[17px] tracking-[-0.03em]">우리가 만난 지</p>
-          <p className="mt-0.5 whitespace-nowrap font-extrabold leading-[1.2] tracking-[-0.04em]">
-            <span className="text-[42px] text-primary tabular-nums">{stats.daysTogether}</span>
-            <span className="ml-1 text-[27px]">일째</span>
-          </p>
-        </>
-      ) : (
-        <>
-          <h2 className="max-w-57.5 text-balance font-bold text-[22px] leading-[1.4] tracking-[-0.03em]">
-            우리가 만난 날은 언제인가요?
-          </h2>
-          <Button
-            className="mt-2 px-0 text-accent-text"
-            nativeButton={false}
-            render={<PressLink href="/settings#met-on" />}
-            size="medium"
-            variant="ghost"
-          >
-            우리가 만난 날 등록하기
-            <CaretRightIcon aria-hidden="true" data-icon="inline-end" weight="bold" />
-          </Button>
-        </>
-      )}
     </section>
   );
 }
@@ -91,50 +48,52 @@ export function ThisTimeCard({ onOpen, thisTime }: { onOpen: () => void; thisTim
 }
 
 const OVERVIEW_LIMIT = 5;
-const MAP_WIDTH = 160;
 
-type RegionOverviewProps = {
-  onOpen: (code: RegionCode) => void;
-  onOpenAll: () => void;
-  records: HomeRecord[];
-  regions: RegionSummary[];
-};
-
-export function RegionOverview({ onOpen, onOpenAll, records, regions }: RegionOverviewProps) {
-  const visits = useMemo(() => toVisitPoints(records), [records]);
-  const visited = regions
-    .filter(({ records }) => records.length > 0)
-    .sort((a, b) => b.records.length - a.records.length);
-
+export function RegionOverview({ regions }: { regions: RegionSummary[] }) {
+  const visited = regions.filter(({ records }) => records.length).sort((a, b) => b.records.length - a.records.length);
+  const counts = new Map(visited.map(({ code, records }) => [code, records.length]));
   return (
-    <Section title="우리가 다녀온 곳">
-      <div className="grid grid-cols-[minmax(0,10fr)_minmax(0,11fr)] items-center gap-5 px-1">
-        <DotLandMap
-          className="block h-auto w-full"
-          label={`다녀온 곳 지도, ${regions.length}곳 중 ${visited.length}곳`}
-          visits={visits}
-          width={MAP_WIDTH}
-        />
-        <ul>
-          {visited.slice(0, OVERVIEW_LIMIT).map(({ code, label, records }) => (
-            <li className="border-t first:border-t-0" key={code}>
-              <button
-                className={cn("flex w-full items-baseline justify-between py-2.5 text-left", PRESS_SURFACE, FOCUS_RING)}
-                onClick={() => onOpen(code)}
-                type="button"
-              >
-                <span className="font-bold text-[15px] tracking-[-0.02em]">{label}</span>
-                <span className="font-semibold text-[13px] text-muted-foreground tabular-nums">{records.length}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+    <>
+      <div
+        role="img"
+        aria-label={`다녀온 곳 지도: ${visited.map(({ label }) => label).join(", ")}`}
+        className="mx-auto w-full max-w-[min(360px,40svh)]"
+      >
+        <DotLandMap counts={counts} />
       </div>
-      <Button className="mt-2" fullWidth onClick={onOpenAll} size="large" variant="weak">
-        전체 {regions.length}곳 보기
-        <CaretRightIcon aria-hidden="true" data-icon="inline-end" weight="bold" />
-      </Button>
-    </Section>
+      <section className="border-t px-1 pt-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold text-[17px]">함께 다녀온 곳</h2>
+          <PressLink
+            href="/regions"
+            className={cn(
+              "flex min-h-11 items-center gap-1 font-semibold text-accent-text text-sm",
+              PRESS_SURFACE,
+              FOCUS_RING,
+            )}
+          >
+            전체 보기 <CaretRightIcon aria-hidden="true" weight="bold" />
+          </PressLink>
+        </div>
+        <ul>
+          {visited.slice(0, OVERVIEW_LIMIT).map(({ code, label, records }) => {
+            const names = countSubregions(getSubregions(records, code)).map(([name]) => name);
+            return (
+              <li key={code}>
+                <PressLink
+                  href={`/regions/${code}`}
+                  className={cn("flex min-h-12 w-full items-center gap-3 text-left", PRESS_SURFACE, FOCUS_RING)}
+                >
+                  <span className="font-bold">{label}</span>
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground text-sm">{names.join(" · ")}</span>
+                  <CaretRightIcon aria-hidden="true" className="text-muted-foreground" />
+                </PressLink>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
   );
 }
 
@@ -163,9 +122,7 @@ export function TopPlaces({ places }: { places: TopPlace[] }) {
               <span className="min-w-0 flex-1 truncate font-bold text-[16px] leading-[22px] tracking-[-0.03em]">
                 {place.name}
               </span>
-              <span className="shrink-0 font-semibold text-[13px] text-muted-foreground tabular-nums">
-                {place.count}번
-              </span>
+              <CaretRightIcon aria-hidden="true" className="text-muted-foreground" />
             </PressLink>
           </li>
         ))}

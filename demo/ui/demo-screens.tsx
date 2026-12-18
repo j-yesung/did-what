@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppLoading } from "@/app/ui/app-loading";
 import { AppNotFound } from "@/app/ui/app-not-found";
 import { RecordSearchProvider } from "@/entities/record/ui/record-search-provider";
-import { getRegion } from "@/entities/region/model/region";
+import { getRegion, type RegionCode } from "@/entities/region/model/region";
 import { LogoutButton } from "@/features/auth";
 import { CurrentMemberSetting, MemberSelect } from "@/features/member/select-member";
 import { MetOnSetting } from "@/features/met-on/ui/met-on-setting";
@@ -15,6 +15,7 @@ import { PushToggle } from "@/features/push-notification";
 import { toExistingRecordLocationPlace } from "@/features/record/select-record-location";
 import { ThemeSelect } from "@/features/switch-theme";
 import { HomeDashboard } from "@/pages/home/ui/home-dashboard";
+import { RegionsContent } from "@/pages/home/ui/regions-content";
 import { NotificationList } from "@/pages/notification/ui/notification-list";
 import { PlaceDetailContent } from "@/pages/place/detail/ui/place-detail-content";
 import { PlaceSearchBottomSheet } from "@/pages/place/list/ui/place-search-bottom-sheet";
@@ -60,20 +61,20 @@ export function DemoAppFrame({ children, member }: { children: ReactNode; member
   );
 }
 
-export function DemoHomeScreen({ member }: { member: Member }) {
+export function DemoRegionsScreen({ code }: { code?: RegionCode }) {
+  const state = useDemoState();
+  const records = useMemo(() => getDemoHomeRecords(state), [state]);
+  return <RegionsContent records={records} code={code} />;
+}
+
+export function DemoHomeScreen() {
   const state = useDemoState();
   const searchParams = useSearchParams();
   const records = useMemo(() => getDemoHomeRecords(state), [state]);
   const style = getAnniversaryCardStyle(searchParams?.get(ANNIVERSARY_CARD_STYLE_PARAM) ?? null);
 
   return (
-    <HomeDashboard
-      anniversaryCard={<DemoAnniversaryLink style={style} />}
-      member={member}
-      metOn={state.metOn}
-      records={records}
-      today={state.today}
-    />
+    <HomeDashboard anniversaryCard={<DemoAnniversaryLink style={style} />} records={records} today={state.today} />
   );
 }
 
@@ -111,7 +112,7 @@ export function DemoRecordNewScreen() {
         ? state.places.find(({ id, region_name }) => id === placeId && region_name)
         : undefined;
     const returnHref = toDemoHref(
-      place ? `/places/${place.id}` : searchRegion ? `/?region=${searchRegion.code}` : calendarHref,
+      place ? `/places/${place.id}` : searchRegion ? `/regions/${searchRegion.code}` : calendarHref,
     );
 
     return {

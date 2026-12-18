@@ -62,7 +62,13 @@ const LONGITUDE_SCALE = Math.cos((36 * Math.PI) / 180);
 export const KOREA_MAP_CELL_STYLE = {
   size: CELL_SIZE,
   gap: CELL_GAP,
-  radius: 1.2,
+  radius: 0.85,
+} as const;
+
+export const NATIONAL_MAP_CELL_STYLE = {
+  size: 7,
+  pitch: 11,
+  radius: 2,
 } as const;
 
 export const getActivityLevel = (count: number): ActivityLevel => {
@@ -113,6 +119,31 @@ const toPathData = (polygon: PolygonCoordinates, project: (position: Position) =
 
 const getBoundaryRegionCode = (value: string): RegionCode | null => {
   return getRegion(value)?.code ?? null;
+};
+
+// 셀 중심이 속한 시·도로 묶어 해안과 행정구역 경계에도 온전한 셀을 그린다.
+export const createNationalPaths = () => {
+  const { pitch } = NATIONAL_MAP_CELL_STYLE;
+  const paths = new Map<RegionCode, string>();
+  for (const { properties, geometry } of BOUNDARIES) {
+    const code = getBoundaryRegionCode(properties.shapeISO);
+    if (!code) continue;
+    const bounds = getBounds([geometry]);
+    let path = paths.get(code) ?? "";
+    for (let y = 0; y < 531; y += pitch) {
+      const latitude = 38.68 - (y + pitch / 2 - 4) / 95;
+      if (latitude < bounds.minLatitude || latitude > bounds.maxLatitude) continue;
+      for (let x = 0; x < 390; x += pitch) {
+        const longitude = 125.36 + (x + pitch / 2) / 77;
+        if (longitude < bounds.minLongitude || longitude > bounds.maxLongitude) continue;
+        if (containsPoint(geometry, [longitude, latitude])) {
+          path += `M${x} ${y}h${pitch}v${pitch}h-${pitch}Z`;
+        }
+      }
+    }
+    paths.set(code, path);
+  }
+  return paths;
 };
 
 const getBounds = (geometries: Geometry[]) => {

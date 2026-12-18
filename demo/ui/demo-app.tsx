@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AppLoading } from "@/app/ui/app-loading";
 import { AppNotFound } from "@/app/ui/app-not-found";
 import { AppRouteTransitions } from "@/app/ui/app-route-transitions";
+import { getRegion, type RegionCode } from "@/entities/region/model/region";
 import { withReturnTo } from "@/shared/lib/navigation/return-to";
 
 import { getCurrentDemoMember } from "../lib/demo-actions";
@@ -25,12 +26,14 @@ import {
   DemoRecordEditScreen,
   DemoRecordNewScreen,
   DemoRecordsScreen,
+  DemoRegionsScreen,
   DemoSettingsScreen,
 } from "./demo-screens";
 
 type DemoRoute =
   | { group: "app"; name: "anniversaries" | "home" | "notifications" | "places" | "recordNew" | "records" | "settings" }
   | { group: "app"; id: string; name: "placeDetail" | "recordDetail" | "recordEdit" }
+  | { group: "app"; name: "regions"; code?: RegionCode }
   | { group: "member"; name: "memberSelect" }
   | { group: "none"; name: "notFound" };
 
@@ -38,6 +41,11 @@ export const matchDemoRoute = (pathname: string): DemoRoute => {
   const [first, second, third, ...rest] = pathname.split("/").filter(Boolean);
   if (rest.length) return { group: "none", name: "notFound" };
   if (!first) return { group: "app", name: "home" };
+  if (first === "regions" && !third) {
+    if (!second) return { group: "app", name: "regions" };
+    const region = getRegion(second);
+    if (region) return { group: "app", name: "regions", code: region.code };
+  }
   if (first === "anniversaries" && !second) return { group: "app", name: "anniversaries" };
   if (first === "records" && !second) return { group: "app", name: "records" };
   if (first === "records" && second === "new" && !third) return { group: "app", name: "recordNew" };
@@ -63,7 +71,10 @@ export function DemoApp() {
   const state = useDemoState();
   const search = searchParams?.toString() ?? "";
   const route = matchDemoRoute(pathname);
-  const redirect = getRedirect(route, state, `${pathname}${search ? `?${search}` : ""}`);
+  const legacyRegion = pathname === "/" && getRegion(searchParams?.get("region") ?? "");
+  const redirect =
+    getRedirect(route, state, `${pathname}${search ? `?${search}` : ""}`) ??
+    (legacyRegion ? `/regions/${legacyRegion.code}` : null);
   const member = getCurrentDemoMember(state);
   const navigationKey = useRef("");
   const historyKey = window.history.state?.[DEMO_NAVIGATION_KEY];
@@ -82,7 +93,9 @@ export function DemoApp() {
   const screen = (() => {
     switch (route.name) {
       case "home":
-        return <DemoHomeScreen member={memberProps} />;
+        return <DemoHomeScreen />;
+      case "regions":
+        return <DemoRegionsScreen code={route.code} />;
       case "anniversaries":
         return <DemoAnniversariesScreen />;
       case "records":

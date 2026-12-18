@@ -23,7 +23,7 @@ export async function RecordNewPage({ searchParams }: RecordNewPageProps) {
   const returnHref = defaultPlace
     ? `/places/${placeId}`
     : searchRegion
-      ? `/?region=${searchRegion.code}`
+      ? `/regions/${searchRegion.code}`
       : calendarHref;
 
   return (

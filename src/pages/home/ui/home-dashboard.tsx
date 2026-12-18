@@ -1,76 +1,55 @@
 "use client";
 
-import { type ReactNode, useCallback, useState } from "react";
-
-import dynamic from "next/dynamic";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 
 import { EmptyRecords } from "@/entities/record";
+import { useScrollRestoration } from "@/shared/lib/navigation/use-scroll-restoration";
 import { PageShell } from "@/shared/ui/layouts";
 
-import { openRegionSheet } from "../model/region-sheet-url";
-import {
-  getGreeting,
-  getRelationshipStats,
-  pickAroundThisTime,
-  rankPlaces,
-  summarizeRegions,
-} from "../model/retrospect";
+import { pickAroundThisTime, rankPlaces, summarizeRegions } from "../model/retrospect";
 import type { HomeRecord } from "../model/types";
-import { HomeGreeting, RegionOverview, ThisTimeCard, TogetherCard, TopPlaces } from "./home-sections";
+import { RegionOverview, ThisTimeCard, TopPlaces } from "./home-sections";
 import { RecordListSheet, type RecordListSheetState } from "./record-list-sheet";
-
-const RegionSheet = dynamic(() => import("./region-sheet").then((module) => module.RegionSheet), { ssr: false });
-const RegionListSheet = dynamic(() => import("./region-sheet").then((module) => module.RegionListSheet), {
-  ssr: false,
-});
 
 type HomeDashboardProps = {
   anniversaryCard: ReactNode;
-  member: { name: string };
-  metOn: string | null;
   records: HomeRecord[];
   today: string;
 };
 
-export function HomeDashboard({ anniversaryCard, member, metOn, records, today }: HomeDashboardProps) {
+export function HomeDashboard({ anniversaryCard, records, today }: HomeDashboardProps) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useScrollRestoration(scrollRef);
   const [sheet, setSheet] = useState<RecordListSheetState | null>(null);
   const closeSheet = useCallback(() => setSheet(null), []);
-  const [regionListOpen, setRegionListOpen] = useState(false);
-  const closeRegionList = useCallback(() => setRegionListOpen(false), []);
-
-  const stats = getRelationshipStats(today, metOn);
   const thisTime = pickAroundThisTime(records, today);
   const regions = summarizeRegions(records);
   const places = rankPlaces(records);
 
   return (
-    <PageShell className="gap-5" withBottomNavigation>
-      <HomeGreeting greeting={getGreeting(member.name)} />
-      <TogetherCard stats={stats} />
-      {thisTime && (
-        <ThisTimeCard
-          onOpen={() => setSheet({ records: thisTime.records, title: "이맘때의 기록" })}
-          thisTime={thisTime}
-        />
-      )}
-      {anniversaryCard}
-      {records.length > 0 ? (
-        <RegionOverview
-          onOpen={openRegionSheet}
-          onOpenAll={() => setRegionListOpen(true)}
-          records={records}
-          regions={regions}
-        />
-      ) : (
-        <EmptyRecords
-          description="첫 기록을 남기면 함께한 시간과 다녀온 곳이 여기에 쌓여요."
-          title="아직 돌아볼 기록이 없어요"
-        />
-      )}
-      {places.length > 0 && <TopPlaces places={places} />}
-      <RecordListSheet onClose={closeSheet} sheet={sheet} />
-      <RegionListSheet onClose={closeRegionList} open={regionListOpen} records={records} regions={regions} />
-      <RegionSheet records={records} regions={regions} />
-    </PageShell>
+    <div className="h-(--screen-height) overflow-y-auto overscroll-contain" data-restore-scroll ref={scrollRef}>
+      <PageShell className="gap-5" withBottomNavigation>
+        <header className="h-(--toolbar-height)">
+          <h1 className="sr-only">홈</h1>
+        </header>
+        {anniversaryCard}
+        {records.length > 0 ? (
+          <RegionOverview regions={regions} />
+        ) : (
+          <EmptyRecords
+            description="첫 기록을 남기면 함께 다녀온 곳이 지도에 표시돼요."
+            title="아직 돌아볼 기록이 없어요"
+          />
+        )}
+        {thisTime && (
+          <ThisTimeCard
+            onOpen={() => setSheet({ records: thisTime.records, title: "이맘때의 기록" })}
+            thisTime={thisTime}
+          />
+        )}
+        {places.length > 0 && <TopPlaces places={places} />}
+        <RecordListSheet onClose={closeSheet} sheet={sheet} />
+      </PageShell>
+    </div>
   );
 }
