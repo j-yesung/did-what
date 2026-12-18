@@ -61,7 +61,7 @@ export function RegionOverview({ records, regions }: { records: HomeRecord[]; re
       >
         <DotLandMap visits={visits} />
       </div>
-      <section className="border-t px-1 pt-4">
+      <section className="px-1 pt-4">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-[17px]">함께 다녀온 곳</h2>
           <PressLink
