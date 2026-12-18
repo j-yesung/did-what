@@ -17,7 +17,7 @@ export function RecordDateGroups<T extends { id: string; recorded_at: string }>(
   const thisYear = getToday().slice(0, 4);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {groups.map(({ date, records }, index) => (
         <section key={date} aria-label={formatRecordTimelineDate(date)}>
           {date.slice(0, 4) !== thisYear && date.slice(0, 4) !== groups[index - 1]?.date.slice(0, 4) && (

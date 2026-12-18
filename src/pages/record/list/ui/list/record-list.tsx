@@ -104,7 +104,7 @@ export function RecordList({ emptyTitle, filters, onFiltersReset, searchLoading 
           {recordsQuery.hasNextPage ? "결과를 더 불러올 수 있어요." : `${records.length}개의 기록을 찾았어요.`}
         </p>
       ) : null}
-      <RecordTimelineItems records={records} onDetailPrefetch={prefetchComments} />
+      <RecordTimelineItems hiddenCategory={filters.category} records={records} onDetailPrefetch={prefetchComments} />
       {recordsQuery.hasNextPage ? (
         <LoadMoreButton
           error={recordsQuery.isFetchNextPageError ? "기록을 더 불러오지 못했어요." : undefined}
