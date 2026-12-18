@@ -2,7 +2,6 @@
 
 import type { Dispatch, SetStateAction } from "react";
 
-import { CountBadge } from "@/shared/ui/count-badge";
 import { LoadErrorAlert } from "@/shared/ui/load-error-alert";
 import { LoadMoreButton } from "@/shared/ui/load-more-button";
 import { Spinner } from "@/shared/ui/spinner";
@@ -40,11 +39,16 @@ export function RecordComments({ count, draft: initialDraft, member, onDraftChan
 
   return (
     <section aria-labelledby="record-comments-title">
-      <h3 className="relative w-fit font-extrabold text-[17px] tracking-[-0.03em]" id="record-comments-title">
+      <h3 className="font-bold text-[17px] tracking-[-0.03em]" id="record-comments-title">
         댓글
-        {total > 0 ? <CountBadge count={total} unit="개" /> : null}
+        {total > 0 ? (
+          <span className="ml-1.5 font-semibold text-[15px] text-muted-foreground tabular-nums">
+            {total}
+            <span className="sr-only">개</span>
+          </span>
+        ) : null}
       </h3>
-      <div className="mt-5 flex flex-col">
+      <div className="mt-4 flex flex-col">
         {isLoading ? <Spinner aria-label="댓글을 불러오는 중" /> : null}
         {isError ? <LoadErrorAlert title="댓글을 불러오지 못했어요" onRetry={retry} retrying={isRetrying} /> : null}
         {/* 오래된 것부터 보여주므로 더 오래된 댓글은 목록 위에서 불러온다. */}

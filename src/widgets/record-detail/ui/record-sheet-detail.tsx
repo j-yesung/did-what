@@ -1,6 +1,6 @@
 "use client";
 
-import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useState } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 
 import { DotsThreeVerticalIcon, NotePencilIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
@@ -8,7 +8,6 @@ import { useQuery } from "@tanstack/react-query";
 import { RecordDetailHeader, recordDetailQueryOptions } from "@/entities/record";
 import { DeleteRecordConfirm } from "@/features/record/delete-record/ui/delete-record-confirm";
 import { RecordComments } from "@/features/record-comment/ui/record-comments";
-import { cn } from "@/shared/lib/utils";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { LiquidGlassMenu } from "@/shared/ui/liquid-glass/menu/liquid-glass-menu";
 import { LoadErrorAlert } from "@/shared/ui/load-error-alert";
@@ -17,7 +16,6 @@ import { Spinner } from "@/shared/ui/spinner";
 import { RecordDetailSections } from "./record-detail-sections";
 
 type RecordSheetDetailProps = {
-  action?: ReactNode;
   draft: string;
   member: { id: string; name: string };
   onDeleted: () => void;
@@ -27,7 +25,6 @@ type RecordSheetDetailProps = {
 };
 
 export function RecordSheetDetail({
-  action,
   draft,
   member,
   onDeleted,
@@ -45,7 +42,7 @@ export function RecordSheetDetail({
   }, [recordQuery.isSuccess, recordQuery.isFetching, record, onMissing]);
 
   return (
-    <div className="group/sheet-detail relative flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <div className="pointer-events-none absolute inset-x-5 top-7 z-20 flex items-center justify-end [&>*]:pointer-events-auto">
         {record ? (
           <LiquidGlassMenu
@@ -63,19 +60,11 @@ export function RecordSheetDetail({
           />
         ) : null}
       </div>
-      <div
-        className={cn(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain",
-          action
-            ? "pb-[calc(--spacing(26)+env(safe-area-inset-bottom))]"
-            : "pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]",
-        )}
-      >
-        <BottomSheet.Header className="pt-7 text-left" closeSide="left" glass>
-          <BottomSheet.Title className="sr-only">{record?.activity ?? "기록 상세"}</BottomSheet.Title>
-        </BottomSheet.Header>
-        <div aria-hidden="true" className="h-(--toolbar-height)" />
-        <div className="px-6 pt-6">
+      <BottomSheet.Header className="absolute inset-x-0 top-0 pt-7 text-left" closeSide="left" glass>
+        <BottomSheet.Title className="sr-only">{record?.activity ?? "기록 상세"}</BottomSheet.Title>
+      </BottomSheet.Header>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-[calc(--spacing(5)+env(safe-area-inset-bottom))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex grow flex-col px-6 pt-[calc(--spacing(13)+var(--toolbar-height))]">
           {recordQuery.isSuccess && !record ? (
             <LoadErrorAlert icon={<NotePencilIcon aria-hidden="true" />} title="기록을 찾을 수 없어요" />
           ) : recordQuery.isError ? (
@@ -86,7 +75,7 @@ export function RecordSheetDetail({
               title="기록을 불러오지 못했어요"
             />
           ) : record ? (
-            <div className="flex flex-col gap-11">
+            <div className="flex grow flex-col gap-6 [&>*+*]:-mx-6 [&>*+*]:border-muted [&>*+*]:border-t-10 [&>*+*]:px-6 [&>*+*]:pt-6 [&>*:last-child]:mt-auto">
               <RecordDetailHeader record={record} titleId="sheet-record-activity-title" />
               <RecordDetailSections memo={record.memo} places={record.record_places} />
               <RecordComments
@@ -104,11 +93,6 @@ export function RecordSheetDetail({
           )}
         </div>
       </div>
-      {action ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-[linear-gradient(transparent,var(--color-surface)_32px)] px-5 pt-8 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] group-has-[textarea:focus]/sheet-detail:hidden [&>*]:pointer-events-auto">
-          {action}
-        </div>
-      ) : null}
       <DeleteRecordConfirm
         activity={record?.activity ?? ""}
         onClose={() => setDeleteOpen(false)}

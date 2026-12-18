@@ -1,13 +1,13 @@
 import { Fragment } from "react";
 
-import { MapPinIcon } from "@phosphor-icons/react/dist/ssr";
+import { cn } from "@/shared/lib/utils";
 
 import { getRecordPeriodDays } from "../model/date/record-period";
-import { normalizeRecordCategories } from "../model/options/category";
+import { getRecordCategoryLabel, normalizeRecordCategories } from "../model/options/category";
 import { getRecordWeatherLabel, normalizeRecordWeather } from "../model/options/weather";
 import { formatRecordRegionLabels } from "../model/region/record-region";
 import type { RecordSummary } from "../model/types";
-import { RecordCategoryBadge } from "./record-badges";
+import { RECORD_CATEGORY_ICON } from "./category-icon";
 import { WeatherIcon } from "./weather-icon";
 
 type RecordDetailHeaderProps = {
@@ -26,57 +26,56 @@ type RecordDetailHeaderProps = {
   titleId?: string;
 };
 
+const ROW = "flex items-start justify-between gap-6 py-1.5";
+const LABEL = "shrink-0 text-muted-foreground";
+const VALUE = "min-w-0 break-keep text-right font-medium";
+
 export function RecordDetailHeader({ record, titleId }: RecordDetailHeaderProps) {
   const weather = normalizeRecordWeather(record.weather);
   const region = formatRecordRegionLabels(record, Number.POSITIVE_INFINITY);
-  const categories = normalizeRecordCategories(record.category);
+  const category = normalizeRecordCategories(record.category).find((value) => value !== "date");
 
   return (
     <header className="min-w-0">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
-        <p className="whitespace-nowrap font-bold text-[15px] tabular-nums tracking-[-0.01em]">
-          {getRecordPeriodDays(record.recorded_at, record.recorded_until).map((day, index) => (
-            <Fragment key={day.date}>
-              {index > 0 ? <span className="mx-1.5 font-medium text-muted-foreground">–</span> : null}
-              <time dateTime={day.date}>
-                {day.label}
-                <span className="ml-1.5 font-semibold text-muted-foreground text-sm">{day.weekday}</span>
-              </time>
-            </Fragment>
-          ))}
-        </p>
-        <p className="flex min-w-0 items-center gap-1 font-semibold text-foreground/80 text-sm">
-          {region ? (
-            <>
-              <MapPinIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 break-keep">
-                <span className="sr-only">지역 </span>
-                {region}
-              </span>
-              <span aria-hidden="true" className="mx-1.5 h-3 w-px shrink-0 bg-input" />
-            </>
-          ) : null}
-          <WeatherIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" weather={weather} />
-          <span className="whitespace-nowrap">
-            <span className="sr-only">날씨 </span>
-            {getRecordWeatherLabel(weather)}
-          </span>
-        </p>
-      </div>
-      <h2
-        className="mt-3.5 text-balance break-keep font-extrabold text-[20px] leading-[1.22] tracking-[-0.045em]"
-        id={titleId}
-      >
+      <h2 className="text-balance break-keep font-bold text-[22px] leading-[1.35] tracking-[-0.035em]" id={titleId}>
         {record.activity}
       </h2>
-      {categories.length > 0 ? (
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          <RecordCategoryBadge
-            category={categories}
-            className="h-6.5 rounded-full px-2.5 py-0 font-bold text-[13px] tracking-[-0.01em]"
-          />
+      <dl className="mt-4 text-[15px] tracking-[-0.01em]">
+        <div className={ROW}>
+          <dt className={LABEL}>날짜</dt>
+          <dd className={cn(VALUE, "tabular-nums")}>
+            {getRecordPeriodDays(record.recorded_at, record.recorded_until).map((day, index) => (
+              <Fragment key={day.date}>
+                {index > 0 ? " – " : null}
+                <time className="whitespace-nowrap" dateTime={day.date}>
+                  {day.label} ({day.weekday})
+                </time>
+              </Fragment>
+            ))}
+          </dd>
         </div>
-      ) : null}
+        {region ? (
+          <div className={ROW}>
+            <dt className={LABEL}>지역</dt>
+            <dd className={VALUE}>{region}</dd>
+          </div>
+        ) : null}
+        <div className={ROW}>
+          <dt className={LABEL}>날씨</dt>
+          <dd className={cn(VALUE, "flex items-center gap-1")}>
+            <WeatherIcon aria-hidden="true" className="size-4.5 shrink-0 text-muted-foreground" weather={weather} />
+            {getRecordWeatherLabel(weather)}
+          </dd>
+        </div>
+        {category ? (
+          <div className={ROW}>
+            <dt className={LABEL}>카테고리</dt>
+            <dd className={cn(VALUE, "font-semibold", RECORD_CATEGORY_ICON[category].color)}>
+              {getRecordCategoryLabel(category)}
+            </dd>
+          </div>
+        ) : null}
+      </dl>
     </header>
   );
 }

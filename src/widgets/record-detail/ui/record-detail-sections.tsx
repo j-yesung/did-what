@@ -2,11 +2,9 @@ import type { ComponentProps } from "react";
 
 import { PlaceIconTile } from "@/entities/place";
 import { PlaceSaveButton } from "@/features/place/save-place";
-import { cn } from "@/shared/lib/utils";
-import { CountBadge } from "@/shared/ui/count-badge";
 
-const SECTION_TITLE = "relative w-fit font-extrabold text-[17px] tracking-[-0.03em]";
-const QUOTE = "h-4.5 select-none font-extrabold text-[40px] text-input leading-[0.6]";
+const RECORD_SECTION_TITLE = "font-bold text-[17px] tracking-[-0.03em]";
+const RECORD_SECTION_COUNT = "ml-1.5 font-semibold text-[15px] text-muted-foreground tabular-nums";
 
 type RecordDetailSectionsProps = {
   memo: string | null;
@@ -25,49 +23,40 @@ export function RecordDetailSections({ memo, places }: RecordDetailSectionsProps
     <>
       {places.length > 0 ? (
         <section aria-labelledby="sheet-record-places-title">
-          <h3 className={SECTION_TITLE} id="sheet-record-places-title">
+          <h3 className={RECORD_SECTION_TITLE} id="sheet-record-places-title">
             방문 장소
-            <CountBadge count={places.length} unit="곳" />
+            <span className={RECORD_SECTION_COUNT}>
+              {places.length}
+              <span className="sr-only">곳</span>
+            </span>
           </h3>
-          <ol className="mt-5 flex flex-col">
+          <ul className="mt-1">
             {places.map(({ place }) => (
-              <li
-                className="relative flex items-center gap-3.5 pb-6 not-last:after:absolute not-last:after:top-12 not-last:after:bottom-1 not-last:after:left-[21.5px] not-last:after:w-px not-last:after:bg-input last:pb-0"
-                key={place.id}
-              >
-                <PlaceIconTile place={place} />
+              <li className="flex items-start gap-3 py-3" key={place.id}>
+                <PlaceIconTile className="size-10 rounded-[14px]" place={place} />
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold text-[17px] tracking-[-0.02em]">{place.name}</p>
+                  <p className="truncate font-semibold text-base tracking-[-0.02em]">{place.name}</p>
                   {place.address ? (
-                    <p className="mt-0.5 truncate text-muted-foreground text-xs">{place.address}</p>
+                    <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{place.address}</p>
                   ) : null}
                 </div>
-                <PlaceSaveButton placeId={place.id} placeName={place.name} saved={Boolean(place.saved_at)} />
+                <PlaceSaveButton
+                  className="-mt-2.5 -mr-2.5 shrink-0"
+                  placeId={place.id}
+                  placeName={place.name}
+                  saved={Boolean(place.saved_at)}
+                />
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
       ) : null}
       {memo ? (
         <section aria-labelledby="sheet-record-memo-title">
-          <h3 className={SECTION_TITLE} id="sheet-record-memo-title">
-            우리 뭐했지
+          <h3 className={RECORD_SECTION_TITLE} id="sheet-record-memo-title">
+            메모
           </h3>
-          <div className="mt-5">
-            <p aria-hidden="true" className={QUOTE}>
-              “
-            </p>
-            <div className="mt-2.5 flex flex-col gap-1.5 text-[15px] leading-[1.7] tracking-[-0.01em]">
-              {memo.split("\n").map((line, index) => (
-                <p className="min-h-lh whitespace-pre-wrap" key={`sheet-record-${index}`}>
-                  {line}
-                </p>
-              ))}
-            </div>
-            <p aria-hidden="true" className={cn(QUOTE, "mt-1 text-right")}>
-              <span className="inline-block rotate-180">“</span>
-            </p>
-          </div>
+          <p className="mt-3 whitespace-pre-wrap text-[15px] leading-[1.65] tracking-[-0.01em]">{memo}</p>
         </section>
       ) : null}
     </>
