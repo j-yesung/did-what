@@ -1,5 +1,5 @@
 import { sortPrimaryRecordRegions } from "@/entities/record/model/region/record-region";
-import { pickAroundThisTime, summarizeRegions } from "@/pages/home/model/retrospect";
+import { summarizeRegions } from "@/pages/home/model/retrospect";
 
 import { toAppHref, toDemoHref, toDemoRecordSheetHref, toSafeAppPath } from "../lib/demo-href.ts";
 import { readDemoCommand, toCommandMessage } from "../lib/messages.ts";
@@ -404,14 +404,13 @@ test("카테고리는 그 카테고리 필터에서 조회되고 수정 후 미�
   );
 });
 
-test("홈 대시보드는 샘플로 1년 전 이맘때와 다녀온 지역을 채운다", () => {
+test("홈 대시보드는 샘플로 다녀온 지역을 채운다", () => {
   const state = createSeedState(TODAY);
   const records = getDemoHomeRecords(state);
   assert.equal(records.length, state.records.length);
   assert.ok(records.every((record, index) => index === 0 || records[index - 1].recorded_at >= record.recorded_at));
   assert.ok(records.every(({ record_regions }) => record_regions.every(({ region_latitude }) => region_latitude)));
 
-  assert.ok(pickAroundThisTime(records, TODAY));
   assert.ok(summarizeRegions(records).filter(({ records }) => records.length).length >= 4);
 });
 

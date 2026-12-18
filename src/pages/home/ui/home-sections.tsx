@@ -10,7 +10,7 @@ import { cn } from "@/shared/lib/utils";
 import { PressLink } from "@/shared/ui/press-link";
 
 import { countSubregions, getSubregions, toVisitPoints } from "../model/retrospect";
-import type { HomeRecord, RegionSummary, ThisTime, TopPlace } from "../model/types";
+import type { HomeRecord, RegionSummary, TopPlace } from "../model/types";
 
 const PRESS_SURFACE = cn(PRESS_FEEDBACK, "after:hidden");
 
@@ -20,30 +20,6 @@ function Section({ children, title }: { children: ReactNode; title: string }) {
       <h2 className="px-1 font-bold text-[17px] tracking-[-0.03em]">{title}</h2>
       {children}
     </section>
-  );
-}
-
-export function ThisTimeCard({ onOpen, thisTime }: { onOpen: () => void; thisTime: ThisTime }) {
-  const more = thisTime.records.length - 1;
-
-  return (
-    <button
-      className={cn(
-        "surface-inverse flex w-full items-center gap-3 rounded-[22px] bg-surface px-4.5 py-3.5 text-left text-foreground",
-        PRESS_SURFACE,
-        FOCUS_RING,
-      )}
-      onClick={onOpen}
-      type="button"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block text-[12px] text-muted-foreground">{thisTime.yearsAgo}년 전 이맘때</span>
-        <span className="mt-0.5 block truncate font-bold text-[15px]">
-          {thisTime.record.activity}
-          {more > 0 && <span className="ml-1.5 font-semibold text-muted-foreground">외 {more}건</span>}
-        </span>
-      </span>
-    </button>
   );
 }
 
@@ -61,7 +37,7 @@ export function RegionOverview({ records, regions }: { records: HomeRecord[]; re
       >
         <DotLandMap visits={visits} />
       </div>
-      <section className="border-t px-1 pt-4">
+      <section className="px-1 pt-4">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-[17px]">함께 다녀온 곳</h2>
           <PressLink
