@@ -20,6 +20,7 @@ import { DemoAnniversaryCard } from "./demo-anniversary-card";
 export function DemoAnniversaryLink({ style }: { style: DemoAnniversaryCardStyle }) {
   const { anniversaries, today } = useDemoState();
   const featured = getFeaturedAnniversary(anniversaries, today);
+  if (!featured) return null;
   return (
     <PressLink
       className={cn("block rounded-[22px]", PRESS_FEEDBACK, FOCUS_RING)}

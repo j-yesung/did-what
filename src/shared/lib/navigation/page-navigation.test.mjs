@@ -28,6 +28,19 @@ function createBrowser() {
   return browser;
 }
 
+test("popstate 전에 라우터가 복원된 주소의 상태를 갱신해도 뒤로 이동을 감지한다", () => {
+  const browser = createBrowser();
+  const navigation = getPageNavigation(browser);
+  const previousHref = browser.location.href;
+  browser.history.pushState({}, "", "/regions");
+  browser.location.href = previousHref;
+  assert.equal(navigation.traversal, true);
+  browser.history.replaceState({}, "", previousHref);
+  assert.equal(navigation.traversal, true);
+  browser.history.replaceState({}, "", "/settings");
+  assert.equal(navigation.traversal, false);
+});
+
 test("뒤로/앞으로 이동에서는 등장 효과를 끄고 새 이동에서는 다시 허용한다", () => {
   const browser = createBrowser();
   const navigation = getPageNavigation(browser);
@@ -41,7 +54,6 @@ test("뒤로/앞으로 이동에서는 등장 효과를 끄고 새 이동에서�
   browser.pop(detailState, "https://example.com/records/one");
   assert.equal(navigation.traversal, true);
 
-  // Next가 복원 직후 같은 URL의 내부 상태를 갱신해도 뒤로가기 판별은 유지한다.
   browser.history.replaceState({ __NA: true }, "", "/records/one");
   assert.equal(navigation.traversal, true);
 

@@ -3,10 +3,6 @@
 @import "shadcn/tailwind.css";
 @import "@ncdai/react-wheel-picker/style.css" layer(components);
 
-/**
- * 문서와 스킬 파일은 클래스 스캔 대상에서 뺀다.
- * 예시로 적어 둔 클래스 이름까지 실제 CSS로 만들어져 배포본에 섞인다.
- */
 @source not "../../../docs";
 @source not "../../../.agents";
 
@@ -53,14 +49,12 @@
   --warm-neutral-400: #c8bbb2;
   --warm-neutral-800: #23201f;
 
-  --orange-100: #ffecaa;
-  --orange-200: #ffd678;
   --orange-300: #ffb84d;
-  --orange-400: #ff9e2c;
-  --orange-500: #e07800;
-  --orange-600: #c96a00;
-  --orange-700: #a35400;
-  --orange-ember: #aa6e28;
+  --brand-blue-100: #c9e2ff;
+  --brand-blue-200: #90c2ff;
+  --brand-blue-300: #64a8ff;
+  --brand-blue-500: #3182f6;
+  --brand-blue-700: #1b64da;
 
   --red-300: #ff8a80;
   --red-500: #e5484d;
@@ -80,7 +74,6 @@
   --brown-400: #c8955f;
   --brown-600: #8b5a2b;
 
-  /* Semantic — 화면과 컴포넌트는 여기까지만 참조한다. */
   --fill-base: var(--neutral-0);
   --fill-surface: var(--neutral-0);
   --fill-elevated: var(--neutral-0);
@@ -89,7 +82,7 @@
   --fill-segmented-active: var(--neutral-0);
   --text-segmented: var(--text-secondary);
   --text-segmented-active: var(--neutral-900);
-  --fill-brand: var(--orange-500);
+  --fill-brand: var(--brand-blue-700);
   --fill-brand-weak: color-mix(in srgb, var(--fill-brand) 12%, transparent);
   --fill-danger: var(--red-600);
   --fill-dark-weak: rgb(17 19 20 / 0.06);
@@ -104,8 +97,8 @@
   --text-danger: var(--red-600);
   --text-success: var(--green-400);
   --text-warning: var(--orange-300);
-  --text-accent: var(--orange-700);
-  --text-on-brand: var(--neutral-900);
+  --text-accent: var(--brand-blue-700);
+  --text-on-brand: var(--neutral-0);
   --text-on-danger: var(--neutral-0);
   --text-on-dark: var(--neutral-0);
   --fill-toast: var(--neutral-750);
@@ -122,7 +115,7 @@
   --tab-bar-glass: rgb(255 255 255 / 0.6);
   --navigation-solid: rgb(248 248 250);
   --navigation-label: rgb(60 60 67 / 0.88);
-  --navigation-selected: var(--text-accent);
+  --navigation-selected: var(--neutral-750);
   --navigation-selection: rgb(0 0 0 / 0.12);
   --navigation-edge: rgb(0 0 0 / 0.12);
   --navigation-lens: rgb(255 255 255 / 0.03);
@@ -130,18 +123,15 @@
   --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.1);
 
   --map-line: var(--neutral-400);
-  --map-glow: var(--orange-600);
-  --map-gold: var(--orange-500);
-  --map-amber: var(--orange-400);
-  --map-ember: var(--orange-100);
+  --map-level-1: var(--brand-blue-200);
+  --map-level-2: var(--brand-blue-300);
+  --map-level-3: var(--brand-blue-500);
+  --map-level-4: var(--brand-blue-700);
+  --map-glow: var(--brand-blue-500);
   --map-halo: 0.4;
 }
 
 :root {
-  /**
-   * shadcn 컴포넌트가 참조하는 이름. 값을 직접 갖지 않고 시맨틱 토큰을 가리킨다.
-   * 덕분에 컴포넌트를 고치지 않고도 팔레트를 통째로 바꿀 수 있다.
-   */
   --background: var(--fill-base);
   --foreground: var(--text-primary);
   --card: var(--fill-surface);
@@ -160,36 +150,26 @@
   --bookmark: var(--text-primary);
   --border: var(--border-default);
   --input: var(--neutral-200);
-  --ring: var(--orange-400);
+  --ring: var(--brand-blue-300);
   --surface: var(--fill-surface);
   --radius: 0.875rem;
   color-scheme: light;
 
-  /* 본문 최대 폭. 모바일 화면 기준으로 잡고 넓은 화면에서도 이 폭을 유지한다. */
   --app-width: 430px;
 
-  /* 플로팅 내비게이션과 콘텐츠 사이의 안전 여백. iOS 홈 인디케이터 영역도 포함한다. */
   --nav-height: max(64px, 4rem);
   --nav-bottom-gap: 8px;
   --nav-bottom-offset: max(var(--nav-bottom-gap), env(safe-area-inset-bottom));
   --nav-content-gap: 16px;
   --nav-clearance: calc(var(--nav-height) + var(--nav-bottom-offset) + var(--nav-content-gap));
 
-  /**
-   * 화면 전체 높이. 상태 표시줄 밑까지 콘텐츠를 올리면 iOS 홈 화면 앱은 svh에서 그 높이를 빼 둔다.
-   * 그대로 쓰면 화면을 채우는 뼈대가 그만큼 짧아져 아래에 빈 띠가 남으니 다시 더한다.
-   * 빼 두지 않는 Safari에서는 상단 안전 영역이 0이라 svh와 같다.
-   */
   --screen-height: calc(100svh + env(safe-area-inset-top));
 
-  /* 상단 툴바 버튼의 지름. */
   --toolbar-height: 44px;
 
-  /* 화면 위 여백과 블록 사이 간격. 툴바가 같은 높이에 뜬다. */
   --page-top: calc(24px + env(safe-area-inset-top));
   --page-gap: 20px;
 
-  /* 기록 카테고리. 달력 제목 띠의 옅은 배경은 이 값을 섞어 만든다. */
   --category-daily: var(--green-600);
   --category-date: var(--pink-600);
   --category-travel: var(--blue-600);
@@ -264,14 +244,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/**
- * 다크 값. Base 팔레트는 그대로 두고 시맨틱 토큰이 가리키는 단계만 바꾼다.
- * 명시 선택(.dark)과 시스템 설정 두 경로가 모두 필요해 같은 선언을 두 번 쓴다.
- */
 :root.dark {
   color-scheme: dark;
 
-  /* 배경과 카드 */
   --fill-base: var(--mono-900);
   --fill-surface: var(--mono-800);
   --fill-elevated: var(--mono-750);
@@ -280,19 +255,19 @@
   --fill-segmented-active: var(--mono-600);
   --text-segmented: var(--mono-400);
   --text-segmented-active: var(--mono-50);
-  --fill-brand: var(--orange-400);
+  --fill-brand: var(--brand-blue-300);
+  --text-on-brand: var(--neutral-900);
   --fill-danger: var(--red-500);
   --fill-dark-weak: rgb(244 246 244 / 0.1);
   --fill-dimmed: rgb(0 0 0 / 0.56);
   --fill-nav-glass: rgb(255 255 255 / 0.09);
   --fill-toast: var(--mono-600);
 
-  /* 어두운 배경 위에서 읽히려면 뒤집어야 하는 값들 */
   --text-primary: var(--mono-50);
   --text-secondary: var(--mono-400);
   --text-dark-weak: var(--neutral-300);
   --text-danger: var(--red-300);
-  --text-accent: var(--orange-400);
+  --text-accent: var(--brand-blue-300);
   --border-default: rgb(244 246 244 / 0.08);
   --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.28);
   --shadow-bottom-sheet: 0 -2px 24px rgb(0 0 0 / 0.36);
@@ -303,7 +278,7 @@
   --tab-bar-glass: rgb(46 46 49 / 0.62);
   --navigation-solid: rgb(21 21 23);
   --navigation-label: rgb(235 235 245 / 0.86);
-  --navigation-selected: var(--text-accent);
+  --navigation-selected: var(--neutral-0);
   --navigation-selection: rgb(255 255 255 / 0.12);
   --navigation-edge: rgb(255 255 255 / 0.18);
   --navigation-lens: rgb(255 255 255 / 0.055);
@@ -312,7 +287,6 @@
 
   --input: var(--mono-600);
 
-  /* 카테고리는 한 단계 밝은 쪽을 가리킨다. */
   --category-daily: var(--green-400);
   --category-date: var(--pink-300);
   --category-travel: var(--blue-400);
@@ -324,9 +298,11 @@
   --place-attraction: var(--sky-300);
 
   --map-line: var(--neutral-400);
-  --map-glow: var(--orange-100);
-  --map-gold: var(--orange-200);
-  --map-ember: var(--orange-ember);
+  --map-level-1: color-mix(in srgb, var(--brand-blue-700) 65%, var(--fill-base));
+  --map-level-2: var(--brand-blue-700);
+  --map-level-3: var(--brand-blue-500);
+  --map-level-4: var(--brand-blue-300);
+  --map-glow: var(--brand-blue-100);
   --map-halo: 1;
 }
 
@@ -334,7 +310,6 @@
   :root:not(.light) {
     color-scheme: dark;
 
-    /* 배경과 카드 */
     --fill-base: var(--mono-900);
     --fill-surface: var(--mono-800);
     --fill-elevated: var(--mono-750);
@@ -343,19 +318,19 @@
     --fill-segmented-active: var(--mono-600);
     --text-segmented: var(--mono-400);
     --text-segmented-active: var(--mono-50);
-    --fill-brand: var(--orange-400);
+    --fill-brand: var(--brand-blue-300);
+    --text-on-brand: var(--neutral-900);
     --fill-danger: var(--red-500);
     --fill-dark-weak: rgb(244 246 244 / 0.1);
     --fill-dimmed: rgb(0 0 0 / 0.56);
     --fill-nav-glass: rgb(255 255 255 / 0.09);
     --fill-toast: var(--mono-600);
 
-    /* 어두운 배경 위에서 읽히려면 뒤집어야 하는 값들 */
     --text-primary: var(--mono-50);
     --text-secondary: var(--mono-400);
     --text-dark-weak: var(--neutral-300);
     --text-danger: var(--red-300);
-    --text-accent: var(--orange-400);
+    --text-accent: var(--brand-blue-300);
     --border-default: rgb(244 246 244 / 0.08);
     --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.28);
     --shadow-bottom-sheet: 0 -2px 24px rgb(0 0 0 / 0.36);
@@ -366,7 +341,7 @@
     --tab-bar-glass: rgb(46 46 49 / 0.62);
     --navigation-solid: rgb(21 21 23);
     --navigation-label: rgb(235 235 245 / 0.86);
-    --navigation-selected: var(--text-accent);
+    --navigation-selected: var(--neutral-0);
     --navigation-selection: rgb(255 255 255 / 0.12);
     --navigation-edge: rgb(255 255 255 / 0.18);
     --navigation-lens: rgb(255 255 255 / 0.055);
@@ -375,7 +350,6 @@
 
     --input: var(--mono-600);
 
-    /* 카테고리는 한 단계 밝은 쪽을 가리킨다. */
     --category-daily: var(--green-400);
     --category-date: var(--pink-300);
     --category-travel: var(--blue-400);
@@ -387,9 +361,11 @@
     --place-attraction: var(--sky-300);
 
     --map-line: var(--neutral-400);
-    --map-glow: var(--orange-100);
-    --map-gold: var(--orange-200);
-    --map-ember: var(--orange-ember);
+    --map-level-1: color-mix(in srgb, var(--brand-blue-700) 65%, var(--fill-base));
+    --map-level-2: var(--brand-blue-700);
+    --map-level-3: var(--brand-blue-500);
+    --map-level-4: var(--brand-blue-300);
+    --map-glow: var(--brand-blue-100);
     --map-halo: 1;
   }
 }
@@ -400,7 +376,6 @@
     @apply border-border outline-ring/50;
   }
 
-  /* 네이티브 앱처럼 쓰므로 링크를 길게 눌러도 iOS 미리보기·공유 시트가 뜨지 않게 한다. */
   a {
     -webkit-touch-callout: none;
     -webkit-user-drag: none;
@@ -410,24 +385,15 @@
     background: var(--background);
     overflow-x: clip;
     scrollbar-gutter: stable;
-    /**
-     * 안쪽 스크롤 영역이 끝에 닿았을 때 문서까지 딸려 스크롤되는 것만 막는다.
-     * none은 iOS 고무줄 반동까지 없애 스크롤이 벽에 부딪히듯 멈춰서, 반동은 남기는 contain을 쓴다.
-     */
     overscroll-behavior-y: contain;
     @apply font-sans;
   }
 
-  /* 달력은 문서 스크롤과 고무줄 반동을 막아 화면을 고정한다. */
   html:has([data-screen="calendar"]) {
     overscroll-behavior-y: none;
   }
 
   body {
-    /**
-     * 화면 뼈대(PageShell)가 쓰는 단위와 같아야 한다.
-     * vh는 툴바가 접힌 높이(lvh)라 svh보다 커서, 콘텐츠가 짧아도 그 차이만큼 스크롤이 생긴다.
-     */
     min-height: var(--screen-height);
     margin: 0;
     background: var(--background);
@@ -435,7 +401,6 @@
     text-rendering: optimizeLegibility;
     -webkit-user-select: none;
     user-select: none;
-    /** 한글은 어절 단위로만 줄을 넘긴다. 한 어절이 줄보다 길 때만 강제로 자른다. */
     word-break: keep-all;
     overflow-wrap: break-word;
   }
@@ -451,10 +416,6 @@
     user-select: text;
   }
 
-  /**
-   * 안내 문구 공통. 문장 사이 줄바꿈(\n)을 살리고, 두 줄 이상이면 줄 길이를 고르게 맞춘다.
-   * JSX 텍스트의 줄바꿈은 컴파일 때 공백으로 합쳐지므로 코드 포매팅에는 영향받지 않는다.
-   */
   [data-slot="alert-description"],
   [data-slot="confirm-dialog-description"],
   [data-slot="empty-description"],
@@ -464,7 +425,6 @@
     white-space: pre-line;
   }
 
-  /** 버튼 안 아이콘 공통 규칙. 크기는 size variant가 덮는다. */
   [data-slot="button"] svg,
   [data-slot="text-button"] svg {
     pointer-events: none;
@@ -488,10 +448,6 @@
     font: inherit;
   }
 
-  /**
-   * iOS는 날짜 입력의 네이티브 값 상자를 요소 너비에 맞춰 줄이지 않아 오른쪽으로 넘친다.
-   * 기본 꾸밈을 끄고 값이 왼쪽부터 자기 자리만 쓰게 고정한다. 데스크톱 달력 버튼은 그대로 남는다.
-   */
   input[type="date"] {
     -webkit-appearance: none;
     appearance: none;
@@ -514,7 +470,6 @@
   }
 }
 
-/* 터치와 고대비 모드는 네이티브 표시를 유지하고, 숨길 때도 스크롤바 폭은 유지한다. */
 @layer base {
   @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
     * {
@@ -583,7 +538,6 @@
   }
 }
 
-/** 상세 화면은 오른쪽에서 들어와 상위 화면 위에 쌓이는 계층을 보여준다. */
 @keyframes screen-content-enter {
   from {
     opacity: 0;
@@ -612,10 +566,9 @@ body:has([data-record-search="open"]) .hide-during-record-search {
   --surface: var(--warm-neutral-800);
   --foreground: var(--warm-neutral-50);
   --muted-foreground: var(--warm-neutral-400);
-  --text-accent: var(--orange-300);
+  --text-accent: var(--brand-blue-200);
 }
 
-/** 바탕과 반대 톤의 카드. 라이트에서는 검은 카드, 다크에서는 흰 카드가 되도록 안쪽 색 변수만 바꾼다. */
 .surface-inverse {
   color-scheme: dark;
   --surface: var(--mono-800);

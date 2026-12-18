@@ -8,22 +8,33 @@ import { useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 
 import { DRILL_ROUTES, isDrill, isDrillPath } from "@/app/model/drill-routes";
+import { restoreTransitionScroll } from "@/shared/lib/navigation/use-scroll-restoration";
 import { cn } from "@/shared/lib/utils";
 
-const DRILL_PHYSICS: PhysicsOptions = {
+const FORWARD_PHYSICS: PhysicsOptions = {
+  spring: { stiffness: 380, damping: 36, restDelta: 0.005, restSpeed: 0.05 },
+};
+
+const BACKWARD_PHYSICS: PhysicsOptions = {
   spring: { stiffness: 500, damping: 37, restDelta: 0.005, restSpeed: 0.05 },
 };
 
-const speedUp = ({ animation }: { animation: MultiAnimation<"in" | "out"> }) => {
-  for (const track of ["in", "out"] as const) {
-    animation.select(track).set({ integrator: IntegratorProvider.from(DRILL_PHYSICS) });
-  }
-};
+const withPhysics =
+  (physics: PhysicsOptions) =>
+  ({ animation }: { animation: MultiAnimation<"in" | "out"> }) => {
+    for (const track of ["in", "out"] as const) {
+      const screenAnimation = animation.select(track);
+      for (const { element } of screenAnimation.getMotionTracks()) restoreTransitionScroll(element);
+      screenAnimation.set({ integrator: IntegratorProvider.from(physics) });
+    }
+  };
 
 const config: SsgoiConfig = {
   transitions: DRILL_ROUTES.map((route) => ({
     ...route,
-    transition: drill(undefined, { override: { backward: speedUp, forward: speedUp } }),
+    transition: drill(undefined, {
+      override: { backward: withPhysics(BACKWARD_PHYSICS), forward: withPhysics(FORWARD_PHYSICS) },
+    }),
   })),
 };
 const reducedMotionConfig: SsgoiConfig = { transitions: [] };

@@ -16,7 +16,6 @@ type ThemeSelectProps = {
 };
 
 export function ThemeSelect({ value }: ThemeSelectProps) {
-  // 선택값의 출처는 html 클래스다. 서버 렌더에서만 쿠키 값을 쓴다.
   const selectedTheme = useSyncExternalStore(subscribeTheme, getAppliedTheme, () => value);
   const persistTheme = useDemoOverride(saveTheme);
   const checkRefs = useRef<Partial<Record<Theme, CheckIconHandle | null>>>({});
@@ -52,12 +51,7 @@ export function ThemeSelect({ value }: ThemeSelectProps) {
                   />
                 }
               >
-                <span className="flex flex-col gap-0.5">
-                  <span className={cn("text-[15px]", selected ? "font-bold" : "font-normal")}>{option.label}</span>
-                  {option.value === "system" ? (
-                    <span className="text-muted-foreground text-xs">기기 설정에 맞춰요</span>
-                  ) : null}
-                </span>
+                <span className={cn("text-[15px]", selected ? "font-bold" : "font-normal")}>{option.label}</span>
               </ListRow>
             </li>
           );

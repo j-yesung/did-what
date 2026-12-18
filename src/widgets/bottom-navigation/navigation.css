@@ -109,6 +109,20 @@
   flex-shrink: 0;
 }
 
+.bottom-navigation-glisse .lg-tab [data-tab-icon="fill"],
+.bottom-navigation-glisse .lg-tab-copy [data-tab-icon="line"],
+.bottom-navigation-static a:not([aria-current="page"]) [data-tab-icon="fill"],
+.bottom-navigation-static a[aria-current="page"] [data-tab-icon="line"] {
+  display: none;
+}
+
+[data-tab-icon="line"] {
+  stroke: currentColor;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .bottom-navigation-static {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

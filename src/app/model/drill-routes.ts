@@ -2,7 +2,9 @@ const TOOLBAR_PATHS = ["/", "/records", "/places", "/settings"];
 
 export const DRILL_ROUTES = [
   { from: ["/"], to: "/anniversaries" },
-  { from: [...TOOLBAR_PATHS, "/places/*"], to: "/records/new" },
+  { from: ["/"], to: "/regions" },
+  { from: ["/", "/regions"], to: "/regions/*" },
+  { from: [...TOOLBAR_PATHS, "/places/*", "/regions/*"], to: "/records/new" },
   { from: TOOLBAR_PATHS, to: "/notifications" },
   { from: ["/", "/places"], to: "/places/*" },
 ];

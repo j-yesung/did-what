@@ -9,21 +9,16 @@ type AnniversaryCardProps = {
 };
 
 export function AnniversaryCard({ date, dday, name }: AnniversaryCardProps) {
-  const className = "surface-anniversary flex items-start gap-3 rounded-[22px] bg-surface px-5 py-5 text-foreground";
-  const content = (
-    <>
-      <span className="grid min-w-0 flex-1 gap-0.75">
-        <span className="truncate font-bold text-[15px]">{name}</span>
-        <time className="text-[12px] text-muted-foreground" dateTime={date}>
-          {formatMonthDay(date)}
-        </time>
-      </span>
-      <span className="shrink-0 whitespace-nowrap font-extrabold text-[22px] text-accent-text tabular-nums leading-[1.15] tracking-[-0.04em]">
+  return (
+    <span className="flex min-h-12 items-center gap-2 rounded-2xl bg-primary/10 px-3.5 text-foreground">
+      <span className="shrink-0 font-extrabold text-accent-text tabular-nums">
         {dday === 0 ? "D-DAY" : `D-${dday}`}
       </span>
-      <CaretRightIcon aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground" />
-    </>
+      <span className="min-w-0 flex-1 truncate font-bold text-[15px]">{name}</span>
+      <time className="shrink-0 text-[13px] text-muted-foreground" dateTime={date}>
+        {formatMonthDay(date)}
+      </time>
+      <CaretRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-accent-text" />
+    </span>
   );
-
-  return <span className={className}>{content}</span>;
 }

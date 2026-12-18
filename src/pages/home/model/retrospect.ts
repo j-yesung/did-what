@@ -1,24 +1,12 @@
 import { getRegionCode, REGIONS, type RegionCode } from "@/entities/region/model/region";
-import { countDaysSince } from "@/shared/lib/date/count-days";
-import { callName } from "@/shared/lib/text/call-name";
 
-import type { HomeRecord, RegionSummary, RelationshipStats, ThisTime, TopPlace } from "./types";
+import type { HomeRecord, RegionSummary, ThisTime, TopPlace } from "./types";
 
 const DAY = 86_400_000;
 const WINDOW_DAYS = 3;
 const TOP_PLACE_COUNT = 3;
 
 const toUtc = (date: string) => Date.parse(`${date}T00:00:00Z`);
-
-export const getGreeting = (name: string) => `어디 다녀왔어, ${callName(name)}?`;
-
-export const getRelationshipStats = (today: string, metOn: string | null = null): RelationshipStats | null => {
-  if (!metOn || metOn > today) return null;
-  return {
-    metOn,
-    daysTogether: countDaysSince(metOn, today),
-  };
-};
 
 export const pickAroundThisTime = (records: readonly HomeRecord[], today: string): ThisTime | null => {
   const [todayYear, month, day] = today.split("-").map(Number);

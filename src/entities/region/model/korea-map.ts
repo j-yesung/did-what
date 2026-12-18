@@ -62,7 +62,15 @@ const LONGITUDE_SCALE = Math.cos((36 * Math.PI) / 180);
 export const KOREA_MAP_CELL_STYLE = {
   size: CELL_SIZE,
   gap: CELL_GAP,
-  radius: 1.2,
+  radius: 0.85,
+} as const;
+
+export const NATIONAL_MAP_CELL_STYLE = {
+  size: 7,
+  pitch: 11,
+  radius: 2,
+  width: 390,
+  height: 531,
 } as const;
 
 export const getActivityLevel = (count: number): ActivityLevel => {
@@ -136,10 +144,6 @@ const getBounds = (geometries: Geometry[]) => {
   return { minLongitude, maxLongitude, minLatitude, maxLatitude };
 };
 
-/**
- * 가장 큰 땅에서 멀리 떨어진 작은 섬은 지역 지도 틀에서 뺀다. 울릉도나 경계 데이터에 경기로 잘못 든 백령도·연평도까지
- * 틀에 넣으면 본토가 한쪽으로 쪼그라든다. 그 섬의 기록은 가장 가까운 칸에 모인다.
- */
 const REGION_ISLAND_MARGIN = 0.3;
 
 const getMainlandPolygons = (geometries: Geometry[]) => {
@@ -162,7 +166,6 @@ const getMainlandPolygons = (geometries: Geometry[]) => {
   });
 };
 
-// 지역 지도는 본토 윤곽에 맞는 틀 안에 셀을 채운다.
 const generateRegionCells = (regionCode: RegionCode): KoreaMapGrid & { path: string } => {
   const regionGeometries = BOUNDARIES.filter(
     ({ properties }) => getBoundaryRegionCode(properties.shapeISO) === regionCode,
@@ -198,7 +201,6 @@ const generateRegionCells = (regionCode: RegionCode): KoreaMapGrid & { path: str
           level: 0,
           longitude,
           regionCode,
-          // 칸 가운데가 윤곽 좌표와 같은 자리에 오도록 칸 사이 여백 절반만큼 민다.
           x: column * CELL_PITCH + CELL_GAP / 2,
           y: row * CELL_PITCH + CELL_GAP / 2,
         });
@@ -225,7 +227,7 @@ const generateRegionCells = (regionCode: RegionCode): KoreaMapGrid & { path: str
   };
 };
 
-const mapRecordsToCells = (cells: KoreaMapCell[], records: RecordLocation[]) => {
+const mapRecordsToCells = (cells: KoreaMapCell[], records: readonly Omit<RecordLocation, "id">[]) => {
   if (cells.length === 0) return [];
 
   const counts = new Map<string, number>();
@@ -254,13 +256,37 @@ const mapRecordsToCells = (cells: KoreaMapCell[], records: RecordLocation[]) => 
   });
 };
 
-/** 처음 쓸 때 한 번만 만든다. 모듈을 불러오기만 하는 화면(서버 렌더 포함)이 그리드 계산 비용을 내지 않게 한다. */
 const once = <T>(create: () => T) => {
   let value: T | undefined;
   return () => (value ??= create());
 };
 
 const getRegionMapGrids = once(() => new Map(REGIONS.map(({ code }) => [code, generateRegionCells(code)])));
+
+const getNationalCells = once(() => {
+  const { pitch, width, height } = NATIONAL_MAP_CELL_STYLE;
+  const cells: KoreaMapCell[] = [];
+  for (const { properties, geometry } of BOUNDARIES) {
+    const regionCode = getBoundaryRegionCode(properties.shapeISO);
+    if (!regionCode) continue;
+    const bounds = getBounds([geometry]);
+    for (let y = 0; y < height; y += pitch) {
+      const latitude = 38.68 - (y + pitch / 2 - 4) / 95;
+      if (latitude < bounds.minLatitude || latitude > bounds.maxLatitude) continue;
+      for (let x = 0; x < width; x += pitch) {
+        const longitude = 125.36 + (x + pitch / 2) / 77;
+        if (longitude < bounds.minLongitude || longitude > bounds.maxLongitude) continue;
+        if (containsPoint(geometry, [longitude, latitude])) {
+          cells.push({ id: `${x}:${y}`, x, y, latitude, longitude, count: 0, level: 0, regionCode });
+        }
+      }
+    }
+  }
+  return cells;
+});
+
+export const createNationalActivityCells = (records: readonly Omit<RecordLocation, "id">[]) =>
+  mapRecordsToCells(getNationalCells(), records);
 
 export const createRegionActivityMaps = (records: RegionRecordLocation[]): RegionActivityMap[] => {
   const recordsByRegion = new Map<RegionCode, RegionRecordLocation[]>(REGIONS.map(({ code }) => [code, []]));

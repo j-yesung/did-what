@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, useSyncExternalStore } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 
 import { GearIcon, HouseIcon, MapPinIcon, NotepadIcon } from "@phosphor-icons/react";
 import { TabBar } from "glisse";
@@ -31,7 +31,12 @@ const subscribeSimplifiedNavigation = (onChange: () => void) => {
 const getSimplifiedNavigation = () => window.matchMedia(SIMPLIFIED_NAVIGATION_QUERY).matches;
 const getServerSimplifiedNavigation = () => false;
 
-export function BottomNavigation() {
+export function BottomNavigation({ initialLoading }: { initialLoading: ReactNode }) {
+  const [starting, setStarting] = useState(true);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setStarting(false));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const pathname = usePathname() ?? "";
   const simplifiedNavigation = useSyncExternalStore(
     subscribeSimplifiedNavigation,
@@ -45,34 +50,42 @@ export function BottomNavigation() {
     href,
     value: href,
     label,
-    icon: <TabIcon aria-hidden="true" weight="fill" />,
+    icon: (
+      <>
+        <TabIcon aria-hidden="true" data-tab-icon="line" weight="thin" />
+        <TabIcon aria-hidden="true" data-tab-icon="fill" weight="fill" />
+      </>
+    ),
   }));
 
   return (
-    <div
-      className={cn(
-        "pointer-events-none fixed inset-x-0 z-40 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]",
-        "bottom-(--nav-bottom-offset) [body:not(:has(main))_&]:invisible",
-      )}
-    >
-      {simplifiedNavigation ? (
-        <nav aria-label="주요 메뉴" className="bottom-navigation-static">
-          {items.map(({ href, icon, label }) => (
-            <TabLink aria-current={href === pathname ? "page" : undefined} href={href} key={href}>
-              {icon}
-              <span>{label}</span>
-            </TabLink>
-          ))}
-        </nav>
-      ) : (
-        <TabBar
-          aria-label="주요 메뉴"
-          className="bottom-navigation-glisse"
-          items={items}
-          link={TabLink}
-          value={pathname}
-        />
-      )}
-    </div>
+    <>
+      {starting && <div className="fixed inset-0 z-50">{initialLoading}</div>}
+      <div
+        className={cn(
+          "pointer-events-none fixed inset-x-0 z-40 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]",
+          "bottom-(--nav-bottom-offset) [body:not(:has(main))_&]:invisible",
+        )}
+      >
+        {simplifiedNavigation ? (
+          <nav aria-label="주요 메뉴" className="bottom-navigation-static">
+            {items.map(({ href, icon, label }) => (
+              <TabLink aria-current={href === pathname ? "page" : undefined} href={href} key={href}>
+                {icon}
+                <span>{label}</span>
+              </TabLink>
+            ))}
+          </nav>
+        ) : (
+          <TabBar
+            aria-label="주요 메뉴"
+            className="bottom-navigation-glisse"
+            items={items}
+            link={TabLink}
+            value={pathname}
+          />
+        )}
+      </div>
+    </>
   );
 }

@@ -18,28 +18,30 @@ export const usePushToggle = () => {
   const [hydrated, setHydrated] = useState(false);
   const [unsupported, setUnsupported] = useState(false);
 
-  const pendingChecked = useRef<boolean | null>(null);
-  const pendingToggle = useRef<Promise<void> | null>(null);
+  const pendingToggle = useRef(false);
 
   const isUnsupported = hydrated && (unsupported || !isSupported());
 
   const canLoadEndpoint = hydrated && !isUnsupported;
   const pushEndpointQuery = useQuery({ ...pushEndpointQueryOptions, enabled: canLoadEndpoint });
-  const isOn = Boolean(pushEndpointQuery.data);
-
-  const [checked, setOptimisticChecked] = useOptimistic(isOn, (_, nextChecked: boolean) => nextChecked);
+  const [checked, setOptimisticChecked] = useOptimistic(Boolean(pushEndpointQuery.data));
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     setHydrated(true);
   }, []);
 
+  const setConfirmedEndpoint = async (endpoint: string | null) => {
+    await queryClient.cancelQueries({ queryKey: pushEndpointQueryOptions.queryKey });
+    queryClient.setQueryData(pushEndpointQueryOptions.queryKey, endpoint);
+  };
+
   const turnOn = async () => {
     const result = await enablePush();
 
     if (result.status === "unsupported") {
       setUnsupported(true);
-      queryClient.setQueryData(pushEndpointQueryOptions.queryKey, null);
+      await setConfirmedEndpoint(null);
       showToast({ title: "이 브라우저에서는\n알림을 지원하지 않아요", variant: "warning" });
       return false;
     }
@@ -62,25 +64,26 @@ export const usePushToggle = () => {
       return false;
     }
 
-    const saved = await runServerAction(() => saveSubscription(result.keys));
-    if (saved?.status === "error") {
-      await disablePush();
-      queryClient.setQueryData(pushEndpointQueryOptions.queryKey, null);
+    const saved = await runServerAction(() => saveSubscription(result.keys)).catch(() => undefined);
+    if (saved?.status !== "success") {
+      await queryClient.cancelQueries({ queryKey: pushEndpointQueryOptions.queryKey });
+      const confirmedEndpoint = await queryClient.fetchQuery(pushEndpointQueryOptions).catch(() => null);
+      if (confirmedEndpoint === result.keys.endpoint) return true;
       showToast({
-        description: saved.message,
+        description: saved?.message ?? "연결을 확인하고 다시 시도해 주세요.",
         title: "알림을 켜지 못했어요",
         variant: "warning",
       });
       return false;
     }
 
-    queryClient.setQueryData(pushEndpointQueryOptions.queryKey, result.keys.endpoint);
+    await setConfirmedEndpoint(result.keys.endpoint);
     return true;
   };
 
   const turnOff = async () => {
     const endpoint = await disablePush();
-    queryClient.setQueryData(pushEndpointQueryOptions.queryKey, null);
+    await setConfirmedEndpoint(null);
     if (!endpoint) return true;
 
     const removed = await runServerAction(() => removeSubscription(endpoint));
@@ -95,14 +98,14 @@ export const usePushToggle = () => {
     return true;
   };
 
-  const processToggleQueue = async () => {
-    while (pendingChecked.current !== null) {
-      const nextChecked = pendingChecked.current;
-      pendingChecked.current = null;
-
+  const handleCheckedChange = (nextChecked: boolean) => {
+    if (pendingToggle.current) return;
+    pendingToggle.current = true;
+    startTransition(async () => {
+      setOptimisticChecked(nextChecked);
       try {
         const succeeded = await (nextChecked ? turnOn() : turnOff());
-        if (succeeded && pendingChecked.current === null) {
+        if (succeeded) {
           showToast({ title: nextChecked ? "이 기기로 알림을 받아요" : "알림을 껐어요", variant: "success" });
         }
       } catch {
@@ -110,34 +113,19 @@ export const usePushToggle = () => {
           title: nextChecked ? "알림을 켜지 못했어요" : "알림을 끄지 못했어요",
           variant: "error",
         });
+      } finally {
+        pendingToggle.current = false;
       }
-    }
-  };
-
-  const enqueueToggle = (nextChecked: boolean) => {
-    pendingChecked.current = nextChecked;
-    if (!pendingToggle.current) {
-      pendingToggle.current = processToggleQueue().finally(() => {
-        pendingToggle.current = null;
-      });
-    }
-
-    return pendingToggle.current;
-  };
-
-  const handleCheckedChange = (nextChecked: boolean) => {
-    if (pendingToggle.current) return;
-
-    startTransition(async () => {
-      setOptimisticChecked(nextChecked);
-      await enqueueToggle(nextChecked);
     });
   };
 
   return {
     checked,
+    isError: pushEndpointQuery.isError && pushEndpointQuery.data === undefined,
+    isRetrying: pushEndpointQuery.isFetching,
     isPending: isPending || !hydrated || (canLoadEndpoint && pushEndpointQuery.isPending),
     isUnsupported,
     handleCheckedChange,
+    retry: () => void pushEndpointQuery.refetch(),
   };
 };

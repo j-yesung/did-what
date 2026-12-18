@@ -38,11 +38,6 @@ type HomeRecordField =
 
 export type HomeRecord = Pick<RecordSummary, HomeRecordField> & HomeRecordRelations;
 
-export type RelationshipStats = {
-  metOn: string;
-  daysTogether: number;
-};
-
 export type ThisTime = {
   yearsAgo: number;
   record: HomeRecord;
