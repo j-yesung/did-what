@@ -22,6 +22,7 @@ export function OverscrollBack({ children, fallbackHref }: OverscrollBackProps) 
       <div
         className="h-(--screen-height) touch-pan-y overflow-y-auto overscroll-contain transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[dragging=true]:duration-0 motion-reduce:transition-none [&>main]:min-h-[calc(var(--screen-height)+1px)]"
         data-dragging="false"
+        data-restore-scroll
         ref={containerRef}
         {...touchHandlers}
       >

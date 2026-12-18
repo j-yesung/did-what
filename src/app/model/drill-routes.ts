@@ -6,7 +6,7 @@ export const DRILL_ROUTES = [
   { from: ["/", "/regions"], to: "/regions/*" },
   { from: [...TOOLBAR_PATHS, "/places/*", "/regions/*"], to: "/records/new" },
   { from: TOOLBAR_PATHS, to: "/notifications" },
-  { from: ["/", "/places"], to: "/places/*" },
+  { from: ["/", "/places", "/regions/*"], to: "/places/*" },
 ];
 
 const matchesRoute = (pattern: string, path: string | null) => {

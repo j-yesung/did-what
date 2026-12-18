@@ -17,7 +17,7 @@ export function RecordDateGroups<T extends { id: string; recorded_at: string }>(
   const thisYear = getToday().slice(0, 4);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {groups.map(({ date, records }, index) => (
         <section key={date} aria-label={formatRecordTimelineDate(date)}>
           {date.slice(0, 4) !== thisYear && date.slice(0, 4) !== groups[index - 1]?.date.slice(0, 4) && (
@@ -25,10 +25,10 @@ export function RecordDateGroups<T extends { id: string; recorded_at: string }>(
               {date.slice(0, 4)}년
             </p>
           )}
-          <h2 className="font-semibold text-[12px] text-muted-foreground">
+          <h2 className="font-medium text-[12px] text-muted-foreground/75">
             <time dateTime={date}>{formatRecordTimelineDate(date)}</time>
           </h2>
-          <ul>
+          <ul className="-mt-0.5">
             {records.map((record) => (
               <li key={record.id}>{renderRecord(record)}</li>
             ))}
