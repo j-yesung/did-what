@@ -14,10 +14,12 @@ const createPageNavigation = (browser: Window) => {
   };
 
   history.replaceState = (state, unused, url) => {
-    const nextHref = url == null ? href : new URL(url, browser.location.href).href;
+    const currentHref = browser.location.href;
     replaceState(state, unused, url);
-    if (nextHref !== href) traversal = false;
-    href = nextHref;
+    // 라우터가 popstate 리스너보다 먼저 복원된 주소의 상태를 갱신할 수 있다.
+    if (browser.location.href !== currentHref) traversal = false;
+    else if (currentHref !== href) traversal = true;
+    href = browser.location.href;
   };
 
   // 라우터가 화면을 갱신하기 전에 뒤로/앞으로 이동을 기록한다. 기본 스와이프는 가로채지 않는다.
@@ -32,7 +34,7 @@ const createPageNavigation = (browser: Window) => {
 
   return {
     get traversal() {
-      return traversal;
+      return traversal || browser.location.href !== href;
     },
   };
 };
