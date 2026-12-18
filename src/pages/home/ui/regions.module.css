@@ -34,7 +34,7 @@
 .glow::before {
   content: "";
   position: absolute;
-  inset: -4rem -2.5rem -1rem;
+  inset: -4rem -1.25rem -1rem;
   z-index: -1;
   pointer-events: none;
   background:
