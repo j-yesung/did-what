@@ -2,11 +2,11 @@
 
 import { type SubmitEvent, useState } from "react";
 
-import { WarningCircleIcon, XIcon } from "@phosphor-icons/react";
+import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 import { type PlaceOption, placeSearchInfiniteQueryOptions } from "@/entities/place";
-import { getRecordRegionKey, recordLocationsQueryOptions } from "@/entities/record";
+import { recordLocationsQueryOptions } from "@/entities/record";
 import { regionSearchQueryOptions } from "@/entities/region/api/queries";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -75,18 +75,7 @@ export function PlacePickerPanel({
     savedByProviderId: results.savedByProviderId,
   });
   const { addQueued, addSelection, regionToRemove, selectionError, setSelectionError } = selection;
-  const chips =
-    mode === "regions"
-      ? regions.map((region) => ({
-          key: getRecordRegionKey(region),
-          label: region.label,
-          remove: () => selection.toggleRegion(region),
-        }))
-      : Array.from(draft.selectedPlaces, ([key, place]) => ({
-          key,
-          label: place.name,
-          remove: () => selection.removePlace(key),
-        }));
+  const selectionCount = regions.length + selection.optimisticSelectedKeys.size;
   const regionSearch = useQuery(regionSearchQueryOptions(mode === "regions" ? regionQuery : ""));
   const regionRecords = useQuery({ ...recordLocationsQueryOptions, enabled: mode === "regions" });
   const recentRegions = toRecentRegions(regionRecords.data ?? []);
@@ -135,25 +124,6 @@ export function PlacePickerPanel({
           <SegmentedControlItem value="regions">지역 {regions.length}</SegmentedControlItem>
           <SegmentedControlItem value="places">장소 {selection.optimisticSelectedKeys.size}</SegmentedControlItem>
         </SegmentedControl>
-        {regions.length || selection.optimisticSelectedKeys.size ? (
-          <div className="flex min-h-10 shrink-0 flex-wrap gap-1.5 py-1">
-            {chips.map(({ key, label, remove }) => (
-              <Button
-                key={key}
-                type="button"
-                className="max-w-full"
-                size="small"
-                variant="outline"
-                disabled={addQueued}
-                aria-label={`${label} 선택 해제`}
-                onClick={remove}
-              >
-                <span className="max-w-36 truncate">{label}</span>
-                <XIcon aria-hidden="true" />
-              </Button>
-            ))}
-          </div>
-        ) : null}
         {mode === "regions" ? (
           <PlacePickerRegions
             draft={draft}
@@ -189,8 +159,25 @@ export function PlacePickerPanel({
             <AlertDescription>{selectionError ?? error}</AlertDescription>
           </Alert>
         ) : null}
-        <Button type="button" fullWidth size="xlarge" loading={addQueued} onClick={addSelection}>
-          확인
+        <Button
+          type="button"
+          fullWidth
+          size="xlarge"
+          loading={addQueued}
+          aria-label={selectionCount ? `확인, 위치 ${selectionCount}곳 선택` : undefined}
+          onClick={addSelection}
+        >
+          <span className="relative">
+            확인
+            {selectionCount > 0 ? (
+              <span
+                aria-hidden="true"
+                className="absolute -top-1.5 left-full ml-1 grid h-5 min-w-5 place-items-center rounded-full bg-background px-1 font-semibold text-foreground text-xs tabular-nums"
+              >
+                {selectionCount}
+              </span>
+            ) : null}
+          </span>
         </Button>
       </div>
       <ConfirmDialog

@@ -65,28 +65,26 @@ export function PlacePickerPlaces({
   } = selection;
   return (
     <>
-      {searchScopes.length || searchRegionName ? (
-        <ul aria-label="검색 기준 지역" className="relative z-10 flex shrink-0 flex-wrap gap-1.5">
-          {[
-            ...searchScopes.map((region) => ({ code: region.code, label: `${region.label} 주변` })),
-            ...(searchRegionName ? [{ code: "map", label: `${searchRegionName} 기준` }] : []),
-            { code: "", label: "전국" },
-          ].map((region) => (
-            <li className="max-w-full" key={region.code || "nationwide"}>
-              <Button
-                aria-pressed={region.code === scopeCode}
-                onClick={() => updateDraft({ scopeCode: region.code })}
-                className="max-w-full"
-                size="small"
-                type="button"
-                variant={region.code === scopeCode ? "fill" : "outline"}
-              >
-                <span className="truncate">{region.label}</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <ul aria-label="검색 기준 지역" className="relative z-10 flex shrink-0 flex-wrap gap-1.5">
+        {[
+          ...searchScopes.map((region) => ({ code: region.code, label: `${region.label} 주변` })),
+          ...(searchRegionName ? [{ code: "map", label: `${searchRegionName} 기준` }] : []),
+          { code: "", label: "전국" },
+        ].map((region) => (
+          <li className="max-w-full" key={region.code || "nationwide"}>
+            <Button
+              aria-pressed={region.code === scopeCode}
+              onClick={() => updateDraft({ scopeCode: region.code })}
+              className="max-w-full"
+              size="small"
+              type="button"
+              variant={region.code === scopeCode ? "fill" : "outline"}
+            >
+              <span className="truncate">{region.label}</span>
+            </Button>
+          </li>
+        ))}
+      </ul>
 
       <PlacePickerSearchForm aria-label="방문 장소 검색" onSubmit={onSearch}>
         <SearchField
