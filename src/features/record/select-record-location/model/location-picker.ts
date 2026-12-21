@@ -22,7 +22,6 @@ export type PlacePickerDraft = {
   query: string;
   regionKeyword: string;
   regionQuery: string;
-  scopeCode: string | null;
   selectedPlaces: Map<string, RecordLocationPlace>;
   selectedRegions: Map<string, RecordLocationRegion>;
 };
@@ -35,7 +34,6 @@ export const createPlacePickerDraft = (
   query: "",
   regionKeyword: "",
   regionQuery: "",
-  scopeCode: null,
   selectedPlaces: new Map(places.map((place) => [place.key, place])),
   selectedRegions: new Map(regions.map((region) => [getRecordRegionKey(region), region])),
 });

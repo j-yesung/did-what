@@ -5,7 +5,7 @@ import { type SubmitEvent, useState } from "react";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
-import { type PlaceOption, placeSearchInfiniteQueryOptions } from "@/entities/place";
+import type { PlaceOption } from "@/entities/place";
 import { recordLocationsQueryOptions } from "@/entities/record";
 import { regionSearchQueryOptions } from "@/entities/region/api/queries";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -23,6 +23,7 @@ import {
   toVisitedRegions,
 } from "../../model/location-picker";
 import { getPlacePickerResults } from "../../model/place-picker-results";
+import { placePickerSearchOptions } from "../../model/place-picker-search";
 import { usePlacePickerSelection } from "../../model/use-place-picker-selection";
 import { PlacePickerPlaces } from "./place-picker-places";
 import { PlacePickerRegions } from "./place-picker-regions";
@@ -35,8 +36,6 @@ type PlacePickerPanelProps = {
   error?: string;
   savedPlaces: PlaceOption[];
 };
-
-const NATIONWIDE_CODE = "";
 
 export function PlacePickerPanel({
   initialRegions,
@@ -51,22 +50,18 @@ export function PlacePickerPanel({
   const regions = toVisitedRegions([...draft.selectedRegions.values()], [...draft.selectedPlaces.values()]);
   const { query, regionQuery } = draft;
   const updateDraft = (patch: Partial<PlacePickerDraft>) => onDraftChange((current) => ({ ...current, ...patch }));
-  const scopeCode =
-    draft.scopeCode !== null &&
-    (draft.scopeCode === NATIONWIDE_CODE ||
-      draft.scopeCode === "map" ||
-      regions.some((region) => region.code === draft.scopeCode))
-      ? draft.scopeCode
-      : (regions[0]?.code ?? (searchRegionName ? "map" : NATIONWIDE_CODE));
-  const scope = regions.find((region) => region.code === scopeCode);
-  const searchQuery = scopeCode === "map" && query ? `${searchRegionName} ${query}` : query;
+  const searchQuery = !regions.length && searchRegionName && query ? `${searchRegionName} ${query}` : query;
   const queryTooLong = searchQuery.length > 100;
-  const searchParams = { latitude: scope?.latitude, longitude: scope?.longitude, query: searchQuery };
   const search = useInfiniteQuery({
-    ...placeSearchInfiniteQueryOptions(searchParams),
+    ...placePickerSearchOptions(searchQuery, regions),
     enabled: mode === "places" && Boolean(query) && !queryTooLong,
   });
-  const results = getPlacePickerResults(savedPlaces, regions, query, search.data?.pages ?? []);
+  const results = getPlacePickerResults(
+    savedPlaces,
+    regions,
+    query,
+    search.data?.pages.flatMap((batch) => batch.map(({ result }) => result)) ?? [],
+  );
   const selection = usePlacePickerSelection({
     draft,
     onDraftChange,
@@ -140,8 +135,6 @@ export function PlacePickerPanel({
             onSearch={handleSearch}
             search={search}
             results={results}
-            scopeCode={scopeCode}
-            searchRegionName={searchRegionName}
             queryTooLong={queryTooLong}
             selection={selection}
           />

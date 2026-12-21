@@ -3,9 +3,8 @@
 import type { SubmitEvent } from "react";
 
 import { WarningCircleIcon } from "@phosphor-icons/react";
-import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import type { UseInfiniteQueryResult } from "@tanstack/react-query";
 
-import type { PlaceSearchResult } from "@/entities/place";
 import { getErrorMessage } from "@/shared/api/http/get-error-message";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -24,10 +23,8 @@ type PlacePickerPlacesProps = {
   draft: Pick<PlacePickerDraft, "keyword" | "query" | "selectedPlaces">;
   updateDraft: (patch: Partial<PlacePickerDraft>) => void;
   onSearch: (event: SubmitEvent<HTMLFormElement>) => void;
-  search: UseInfiniteQueryResult<InfiniteData<PlaceSearchResult>>;
+  search: UseInfiniteQueryResult;
   results: ReturnType<typeof getPlacePickerResults>;
-  scopeCode: string;
-  searchRegionName?: string;
   queryTooLong: boolean;
   selection: Pick<
     ReturnType<typeof usePlacePickerSelection>,
@@ -47,13 +44,11 @@ export function PlacePickerPlaces({
   onSearch,
   search,
   results,
-  scopeCode,
-  searchRegionName,
   queryTooLong,
   selection,
 }: PlacePickerPlacesProps) {
   const { keyword, selectedPlaces, query } = draft;
-  const { savedByProviderId, searchScopes, savedMatches, uniqueSearchResults } = results;
+  const { savedByProviderId, savedMatches, uniqueSearchResults } = results;
   const {
     addQueued,
     savedPlaceKey,
@@ -65,27 +60,6 @@ export function PlacePickerPlaces({
   } = selection;
   return (
     <>
-      <ul aria-label="검색 기준 지역" className="relative z-10 flex shrink-0 flex-wrap gap-1.5">
-        {[
-          ...searchScopes.map((region) => ({ code: region.code, label: `${region.label} 주변` })),
-          ...(searchRegionName ? [{ code: "map", label: `${searchRegionName} 기준` }] : []),
-          { code: "", label: "전국" },
-        ].map((region) => (
-          <li className="max-w-full" key={region.code || "nationwide"}>
-            <Button
-              aria-pressed={region.code === scopeCode}
-              onClick={() => updateDraft({ scopeCode: region.code })}
-              className="max-w-full"
-              size="small"
-              type="button"
-              variant={region.code === scopeCode ? "fill" : "outline"}
-            >
-              <span className="truncate">{region.label}</span>
-            </Button>
-          </li>
-        ))}
-      </ul>
-
       <PlacePickerSearchForm aria-label="방문 장소 검색" onSubmit={onSearch}>
         <SearchField
           className="min-w-0 flex-1"
