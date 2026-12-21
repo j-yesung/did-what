@@ -42,7 +42,7 @@ export function Toolbar({ memberId }: { memberId: string }) {
       >
         <MotionGlass
           animate={{ width: search.width }}
-          className="toolbar relative ml-auto flex h-(--toolbar-height) items-center justify-between gap-1 overflow-hidden rounded-full"
+          className="toolbar relative ml-auto flex h-(--toolbar-height) items-center justify-between gap-2 overflow-hidden rounded-full px-1"
           data-record-search={open ? "open" : undefined}
           initial={false}
           onAnimationComplete={search.handleWidthSettled}
@@ -71,7 +71,7 @@ export function Toolbar({ memberId }: { memberId: string }) {
                 inert={!open}
                 aria-label="기록 검색어"
                 className={cn(
-                  "absolute inset-y-0 right-11 left-11 min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none",
+                  "absolute inset-x-12 inset-y-0 min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none",
                   !open && "pointer-events-none",
                 )}
                 enterKeyHint="search"
@@ -91,7 +91,7 @@ export function Toolbar({ memberId }: { memberId: string }) {
 
           <motion.div
             animate={{ opacity: open ? 0 : 1 }}
-            className="flex shrink-0 items-center gap-1"
+            className="flex shrink-0 items-center gap-2"
             inert={open}
             initial={false}
             transition={transition({ duration: 0.08 }, { duration: 0.15, delay: 0.1 })}
@@ -103,7 +103,7 @@ export function Toolbar({ memberId }: { memberId: string }) {
           {searchable ? (
             <motion.div
               animate={{ opacity: open && search.draft ? 1 : 0, scale: open ? 1 : 0.6 }}
-              className="absolute top-0 right-0"
+              className="absolute top-0 right-1"
               inert={!open || !search.draft}
               initial={false}
               transition={transition(
