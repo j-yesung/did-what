@@ -55,7 +55,7 @@ export function AnniversarySheet({ today, formStyle, onCreate }: AnniversaryShee
         기념일 추가
       </BottomSheet.Trigger>
       <BottomSheet.VirtualKeyboardProvider>
-        <BottomSheet.Content className="bottom-(--drawer-keyboard-inset,0px) [--bottom-sheet-content-max-height:calc(75dvh-var(--drawer-keyboard-inset,0px))]">
+        <BottomSheet.Content>
           <BottomSheet.Header>
             <BottomSheet.Title className="text-left font-bold text-xl tracking-[-0.03em]">
               기념일 추가

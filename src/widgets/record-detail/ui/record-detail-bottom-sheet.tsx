@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { BottomSheet, FULL_SHEET_HEIGHT } from "@/shared/ui/bottom-sheet";
+import { BottomSheet } from "@/shared/ui/bottom-sheet";
 
 import { RecordSheetDetail } from "./record-sheet-detail";
 
@@ -40,11 +40,7 @@ export function RecordDetailBottomSheet({
       showSwipeHandle
     >
       <BottomSheet.VirtualKeyboardProvider>
-        <BottomSheet.Content
-          overlayHandle
-          className="bottom-(--drawer-keyboard-inset,0px) [--bottom-sheet-content-max-height:calc(100dvh-env(safe-area-inset-top)-16px-var(--drawer-keyboard-inset,0px))]"
-          style={{ height: FULL_SHEET_HEIGHT }}
-        >
+        <BottomSheet.Content overlayHandle fullHeight>
           {recordId ? (
             <RecordSheetDetail
               draft={draft}

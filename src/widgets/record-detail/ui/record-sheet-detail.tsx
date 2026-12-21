@@ -63,7 +63,7 @@ export function RecordSheetDetail({
       <BottomSheet.Header className="absolute inset-x-0 top-0 pt-7 text-left" closeSide="left" glass>
         <BottomSheet.Title className="sr-only">{record?.activity ?? "기록 상세"}</BottomSheet.Title>
       </BottomSheet.Header>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-[calc(--spacing(5)+env(safe-area-inset-bottom))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex grow flex-col px-6 pt-[calc(--spacing(13)+var(--toolbar-height))]">
           {recordQuery.isSuccess && !record ? (
             <LoadErrorAlert icon={<NotePencilIcon aria-hidden="true" />} title="기록을 찾을 수 없어요" />

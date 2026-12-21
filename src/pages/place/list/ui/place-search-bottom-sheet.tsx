@@ -23,21 +23,14 @@ export function PlaceSearchBottomSheet({ initialQuery }: { initialQuery?: string
       <div className="pointer-events-none fixed inset-x-0 bottom-(--nav-clearance) z-30">
         <div className="mx-auto flex w-full max-w-(--app-width) justify-end px-5">
           <BottomSheet.Trigger
-            render={
-              <LiquidGlassButton
-                aria-label="새 장소 찾기"
-                shape="circle"
-                className="backdrop-filter-none!"
-                title="새 장소 찾기"
-              />
-            }
+            render={<LiquidGlassButton aria-label="새 장소 찾기" shape="circle" title="새 장소 찾기" />}
           >
             <PlusIcon aria-hidden="true" weight="bold" />
           </BottomSheet.Trigger>
         </div>
       </div>
       <BottomSheet.VirtualKeyboardProvider>
-        <BottomSheet.Content className="bottom-(--drawer-keyboard-inset,0px) [--bottom-sheet-content-max-height:calc(100dvh-env(safe-area-inset-top)-16px-var(--drawer-keyboard-inset,0px))] [--drawer-height:var(--bottom-sheet-content-max-height)]">
+        <BottomSheet.Content fullHeight>
           <BottomSheet.Header>
             <BottomSheet.Title className="text-left font-bold text-xl">새 장소 찾기</BottomSheet.Title>
             <BottomSheet.Description className="text-left">

@@ -159,7 +159,7 @@ export function PlacePickerPanel({
         )}
       </div>
 
-      <div className="relative shrink-0 bg-surface px-5 pt-2 pb-[calc(--spacing(4)+max(0px,env(safe-area-inset-bottom)-var(--drawer-keyboard-inset,0px)))]">
+      <div className="relative shrink-0 bg-surface px-5 pt-2 pb-4">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-full h-(--location-footer-fade) bg-linear-to-t from-surface to-transparent"

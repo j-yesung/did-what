@@ -230,10 +230,7 @@ export function RecordForm({ action, fallbackHref, initialValues, mode, savedTo,
         showSwipeHandle
       >
         <BottomSheet.VirtualKeyboardProvider>
-          <BottomSheet.Content
-            finalFocus={finalFocus}
-            className="bottom-(--drawer-keyboard-inset,0px) pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] [--bottom-sheet-content-height:var(--bottom-sheet-content-max-height)] [--bottom-sheet-content-max-height:calc(100dvh-env(safe-area-inset-top)-var(--drawer-keyboard-inset,0px))]"
-          >
+          <BottomSheet.Content finalFocus={finalFocus} fullHeight>
             <BottomSheet.Header>
               <BottomSheet.Title className="text-left font-bold text-xl">어디서 보냈나요?</BottomSheet.Title>
             </BottomSheet.Header>
