@@ -1,6 +1,6 @@
 "use client";
 
-import { type Dispatch, type SetStateAction, useEffect, useReducer, useRef } from "react";
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import type { PlaceOption, PlaceSearchResult } from "@/entities/place";
 import { getRecordRegionKey, MAX_VISITED_PLACES } from "@/entities/record";
@@ -12,21 +12,18 @@ import { resolveRecordPlace } from "../api/resolve-record-location";
 import {
   getRecordLocationSelectionError,
   type PlacePickerDraft,
-  type PlacePickerMode,
   type RecordLocationPlace,
   type RecordLocationRegion,
+  removeRecordLocationRegion,
   toExistingRecordLocationPlace,
 } from "./location-picker";
 import { INITIAL_PLACE_PICKER_SELECTION, isQueuedAddReady, reducePlacePickerSelection } from "./place-picker-selection";
 
 type PlacePickerSelectionProps = {
-  mode: PlacePickerMode;
-  maxSelectionCount: number;
-  onAdd: (places: RecordLocationPlace[], regions: RecordLocationRegion[]) => string | undefined;
+  onConfirm: (regions: RecordLocationRegion[], places: RecordLocationPlace[]) => void;
   draft: PlacePickerDraft;
   onDraftChange: Dispatch<SetStateAction<PlacePickerDraft>>;
   regions: RecordLocationRegion[];
-  selectedKeys: Set<string>;
   savedByProviderId: ReadonlyMap<string | null | undefined, PlaceOption>;
 };
 
@@ -34,13 +31,10 @@ const showPlaceLimitToast = () =>
   showToast({ title: `장소는 ${MAX_VISITED_PLACES}곳까지 추가할 수 있어요.`, variant: "warning" });
 
 export const usePlacePickerSelection = ({
-  mode,
-  maxSelectionCount,
-  onAdd,
+  onConfirm,
   draft,
   onDraftChange,
   regions,
-  selectedKeys,
   savedByProviderId,
 }: PlacePickerSelectionProps) => {
   const { selectedPlaces, selectedRegions } = draft;
@@ -49,21 +43,27 @@ export const usePlacePickerSelection = ({
   const requests = useRef(new Map<string, AbortController>());
   const resolvePlace = useDemoOverride(resolveRecordPlace);
   const optimisticSelectedKeys = new Set([...selectedPlaces.keys(), ...state.pending]);
-  const selectedRegionKeys = new Set(selectedRegions.keys());
-  const selectedCount = mode === "regions" ? selectedRegions.size : optimisticSelectedKeys.size;
+  const directRegions = [...selectedRegions.values()];
+  const places = [...selectedPlaces.values()];
 
+  const selectedRegionKeys = new Set(regions.map(getRecordRegionKey));
+  const [regionToRemove, setRegionToRemove] = useState<RecordLocationRegion | null>(null);
   const setSelectionError = (error?: string) => dispatch({ error, type: "setError" });
   const setSelectedPlaces = (update: (current: Map<string, RecordLocationPlace>) => Map<string, RecordLocationPlace>) =>
     onDraftChange((current) => ({ ...current, selectedPlaces: update(current.selectedPlaces) }));
 
-  // 확인을 기다리던 "추가"는 마지막 확인이 끝난 뒤에 실행한다.
+  const confirm = useCallback(() => {
+    const directRegions = [...selectedRegions.values()];
+    const places = [...selectedPlaces.values()];
+    const error = getRecordLocationSelectionError(directRegions, places);
+    if (error) return error;
+    onConfirm(directRegions, places);
+  }, [selectedRegions, selectedPlaces, onConfirm]);
+
   useEffect(() => {
     if (!isQueuedAddReady(state)) return;
-    dispatch({
-      error: state.error ?? (selectedCount > 0 ? onAdd([...selectedPlaces.values()], []) : undefined),
-      type: "addDone",
-    });
-  }, [onAdd, selectedCount, selectedPlaces, state]);
+    dispatch({ error: state.error ?? confirm(), type: "addDone" });
+  }, [state, confirm]);
 
   useEffect(() => {
     const pending = requests.current;
@@ -73,14 +73,24 @@ export const usePlacePickerSelection = ({
     };
   }, []);
 
-  const isSavedPlaceAdded = (place: PlaceOption) =>
-    selectedKeys.has(`existing:${place.id}`) ||
-    (place.provider === "kakao" && selectedKeys.has(`kakao:${place.provider_place_id}`));
+  const savedPlaceKey = (place: PlaceOption) => {
+    const providerKey = `kakao:${place.provider_place_id}`;
+    return place.provider === "kakao" && selectedPlaces.has(providerKey) ? providerKey : `existing:${place.id}`;
+  };
+
+  const removePlace = (key: string) => {
+    setSelectionError(undefined);
+    setSelectedPlaces((current) => {
+      const next = new Map(current);
+      next.delete(key);
+      return next;
+    });
+  };
 
   const toggleSavedPlace = (place: PlaceOption) => {
-    const key = `existing:${place.id}`;
-    if (!place.region_name || isSavedPlaceAdded(place) || state.addQueued) return;
-    if (!selectedPlaces.has(key) && optimisticSelectedKeys.size >= maxSelectionCount) {
+    const key = savedPlaceKey(place);
+    if (!place.region_name || state.addQueued) return;
+    if (!selectedPlaces.has(key) && optimisticSelectedKeys.size >= MAX_VISITED_PLACES) {
       showPlaceLimitToast();
       return;
     }
@@ -88,24 +98,37 @@ export const usePlacePickerSelection = ({
     setSelectedPlaces((current) => {
       const next = new Map(current);
       if (next.has(key)) next.delete(key);
-      else if (next.size < maxSelectionCount) next.set(key, toExistingRecordLocationPlace(place));
+      else if (next.size < MAX_VISITED_PLACES) next.set(key, toExistingRecordLocationPlace(place));
       return next;
     });
   };
 
+  const removeRegion = (target: RecordLocationRegion) => {
+    const next = removeRecordLocationRegion(directRegions, places, target);
+    onDraftChange((current) => ({
+      ...current,
+      selectedRegions: new Map(next.regions.map((region) => [getRecordRegionKey(region), region])),
+      selectedPlaces: new Map(next.places.map((place) => [place.key, place])),
+    }));
+    setRegionToRemove(null);
+    setSelectionError(undefined);
+  };
+
   const toggleRegion = (region: RecordLocationRegion) => {
     const key = getRecordRegionKey(region);
-    if (regions.some((item) => getRecordRegionKey(item) === key)) return;
-    setSelectionError(undefined);
-    const next = new Map(selectedRegions);
-    if (next.has(key)) next.delete(key);
-    else next.set(key, region);
-    const error = getRecordLocationSelectionError([...regions, ...next.values()], []);
+    if (selectedRegionKeys.has(key)) {
+      if (removeRecordLocationRegion(directRegions, places, region).places.length < places.length) {
+        setRegionToRemove(region);
+      } else removeRegion(region);
+      return;
+    }
+    const error = getRecordLocationSelectionError([...directRegions, region], places);
     if (error) {
       showToast({ title: error, variant: "warning" });
       return;
     }
-    onDraftChange((current) => ({ ...current, selectedRegions: next }));
+    setSelectionError(undefined);
+    onDraftChange((current) => ({ ...current, selectedRegions: new Map(current.selectedRegions).set(key, region) }));
   };
 
   const resolve = async (place: KakaoPlace, searched: PlaceSearchResult, key: string, signal: AbortSignal) => {
@@ -123,7 +146,7 @@ export const usePlacePickerSelection = ({
         return;
       }
       setSelectedPlaces((current) => {
-        if (current.size >= maxSelectionCount || selectedKeys.has(result.place.key)) return current;
+        if (current.size >= MAX_VISITED_PLACES) return current;
         const next = new Map(current);
         next.set(result.place.key, {
           ...result.place,
@@ -150,7 +173,7 @@ export const usePlacePickerSelection = ({
       return;
     }
     const key = `kakao:${place.id}`;
-    if (selectedKeys.has(key) || state.addQueued) return;
+    if (state.addQueued) return;
 
     // 확인 중인 장소를 다시 누르면 선택을 취소한다.
     const pendingRequest = requests.current.get(key);
@@ -162,15 +185,11 @@ export const usePlacePickerSelection = ({
     }
 
     if (selectedPlaces.has(key)) {
-      setSelectedPlaces((current) => {
-        const next = new Map(current);
-        next.delete(key);
-        return next;
-      });
+      removePlace(key);
       return;
     }
 
-    if (optimisticSelectedKeys.size >= maxSelectionCount) {
+    if (optimisticSelectedKeys.size >= MAX_VISITED_PLACES) {
       showPlaceLimitToast();
       return;
     }
@@ -186,18 +205,19 @@ export const usePlacePickerSelection = ({
       dispatch({ type: "queueAdd" });
       return;
     }
-    setSelectionError(
-      mode === "regions" ? onAdd([], [...selectedRegions.values()]) : onAdd([...selectedPlaces.values()], []),
-    );
+    setSelectionError(confirm());
   };
 
   return {
     addQueued: state.addQueued,
     addSelection,
-    isSavedPlaceAdded,
+    savedPlaceKey,
+    regionToRemove,
+    setRegionToRemove,
+    removeRegion,
     optimisticSelectedKeys,
+    removePlace,
     pendingPlaceKeys: state.pending,
-    selectedCount,
     selectedRegionKeys,
     selectPlace,
     selectionError: state.error,

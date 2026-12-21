@@ -31,7 +31,7 @@ export const getPlacePickerResults = (
             .includes(query.trim().toLocaleLowerCase("ko")) ||
           searchResults.some(({ place: result }) => result.id === place.provider_place_id),
       )
-    : [];
+    : selectableSavedPlaces;
   const savedMatchIds = new Set(savedMatches.map((place) => place.provider_place_id).filter(Boolean));
   const savedMatchNames = new Set(
     savedMatches.map((place) => `${place.name.trim().toLocaleLowerCase("ko")}|${place.address?.trim() ?? ""}`),

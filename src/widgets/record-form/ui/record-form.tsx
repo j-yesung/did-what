@@ -13,13 +13,13 @@ import {
   readRecordInput,
   validateRecordInput,
 } from "@/entities/record";
-import { createPlacePickerDraft, RecordLocationFields } from "@/features/record/select-record-location";
+import { PlacePickerPanel } from "@/features/record/select-record-location";
 import { getToday } from "@/shared/lib/date/get-today";
 import { useLeaveGuard } from "@/shared/lib/navigation/use-leave-guard";
 import { useActionMutation } from "@/shared/lib/server-action/use-action-mutation";
 import { cn } from "@/shared/lib/utils";
+import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
-import { FieldGroup } from "@/shared/ui/field";
 import { LeaveConfirmDialog } from "@/shared/ui/leave-confirm-dialog";
 import { LoadErrorAlert } from "@/shared/ui/load-error-alert";
 import { Spinner } from "@/shared/ui/spinner";
@@ -59,7 +59,6 @@ export function RecordForm({ action, fallbackHref, initialValues, mode, savedTo,
   const copy = COPY[mode];
   const [draft, setDraft] = useState(initialValues);
   const [dirty, setDirty] = useState(false);
-  const [pickerDraft, setPickerDraft] = useState(createPlacePickerDraft);
   const [openSlot, setOpenSlot] = useState<OpenSlot | null>(null);
   const pendingDates = useRef<[string, string] | null>(null);
   const [guiding, setGuiding] = useState(mode === "create");
@@ -90,7 +89,7 @@ export function RecordForm({ action, fallbackHref, initialValues, mode, savedTo,
   const navigation = useLeaveGuard({
     busy,
     fallbackHref,
-    isDirty: () => dirty || pickerDraft.selectedPlaces.size > 0 || pickerDraft.selectedRegions.size > 0,
+    isDirty: () => dirty,
   });
 
   const update = (patch: Partial<RecordFormDraft>) => {
@@ -99,10 +98,10 @@ export function RecordForm({ action, fallbackHref, initialValues, mode, savedTo,
     setDirty(true);
   };
 
-  const closeSlot = (closing: OpenSlot) => {
+  const closeSlot = (closing: OpenSlot, current = draft) => {
     if (closing === "category") setCategorySeen(true);
     const guided = closing === "where" || closing === "category";
-    if (!guiding || !guided || !hasRecordLocation(draft)) {
+    if (!guiding || !guided || !hasRecordLocation(current)) {
       setOpenSlot(null);
       return;
     }
@@ -115,7 +114,7 @@ export function RecordForm({ action, fallbackHref, initialValues, mode, savedTo,
 
     setOpenSlot(null);
     setGuiding(false);
-    focusAfterClose.current = draft.activity.trim() ? null : "activity";
+    focusAfterClose.current = current.activity.trim() ? null : "activity";
   };
 
   const finalFocus = () => {
@@ -223,38 +222,53 @@ export function RecordForm({ action, fallbackHref, initialValues, mode, savedTo,
         />
       </RecordFormSheet>
 
-      <RecordFormSheet
-        finalFocus={finalFocus}
-        onClose={() => closeSlot("where")}
+      <BottomSheet
         open={openSlot === "where"}
-        title="어디서 보냈나요?"
+        onOpenChange={(open) => {
+          if (!open) setOpenSlot(null);
+        }}
+        showSwipeHandle
       >
-        {placesQuery.isPending ? (
-          <div className="grid min-h-48 place-items-center">
-            <Spinner aria-label="장소 선택지를 불러오는 중" className="text-muted-foreground" />
-          </div>
-        ) : placesQuery.isError ? (
-          <LoadErrorAlert
-            onRetry={() => void placesQuery.refetch()}
-            retrying={placesQuery.isFetching}
-            title="선택지를 불러오지 못했어요"
-          />
-        ) : (
-          <FieldGroup className="gap-10">
-            <RecordLocationFields
-              initialPlaces={draft.places}
-              initialRegions={draft.regions}
-              onPickerDraftChange={setPickerDraft}
-              onValueChange={(regions, places) => update({ places, regions })}
-              pickerDraft={pickerDraft}
-              placeError={fieldErrors.places}
-              regionError={fieldErrors.regions}
-              savedPlaces={placesQuery.data}
-              searchRegionName={searchRegionName}
-            />
-          </FieldGroup>
-        )}
-      </RecordFormSheet>
+        <BottomSheet.VirtualKeyboardProvider>
+          <BottomSheet.Content
+            finalFocus={finalFocus}
+            className="bottom-(--drawer-keyboard-inset,0px) pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] [--bottom-sheet-content-height:var(--bottom-sheet-content-max-height)] [--bottom-sheet-content-max-height:calc(100dvh-env(safe-area-inset-top)-var(--drawer-keyboard-inset,0px))]"
+          >
+            <BottomSheet.Header>
+              <BottomSheet.Title className="text-left font-bold text-xl">어디서 보냈나요?</BottomSheet.Title>
+            </BottomSheet.Header>
+            {placesQuery.isPending ? (
+              <div className="grid min-h-48 place-items-center">
+                <Spinner aria-label="장소 선택지를 불러오는 중" className="text-muted-foreground" />
+              </div>
+            ) : placesQuery.isError ? (
+              <LoadErrorAlert
+                onRetry={() => void placesQuery.refetch()}
+                retrying={placesQuery.isFetching}
+                title="선택지를 불러오지 못했어요"
+              />
+            ) : (
+              <PlacePickerPanel
+                initialPlaces={draft.places}
+                initialRegions={draft.regions}
+                onConfirm={(regions, places) => {
+                  if (openSlot !== "where") return;
+                  const changed =
+                    regions.length !== draft.regions.length ||
+                    places.length !== draft.places.length ||
+                    regions.some((region, index) => region !== draft.regions[index]) ||
+                    places.some((place, index) => place !== draft.places[index]);
+                  if (changed) update({ regions, places });
+                  closeSlot("where", { ...draft, regions, places });
+                }}
+                error={fieldErrors.regions ?? fieldErrors.places}
+                savedPlaces={placesQuery.data}
+                searchRegionName={searchRegionName}
+              />
+            )}
+          </BottomSheet.Content>
+        </BottomSheet.VirtualKeyboardProvider>
+      </BottomSheet>
     </>
   );
 }

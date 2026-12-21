@@ -27,14 +27,17 @@ export type PlacePickerDraft = {
   selectedRegions: Map<string, RecordLocationRegion>;
 };
 
-export const createPlacePickerDraft = (): PlacePickerDraft => ({
+export const createPlacePickerDraft = (
+  regions: readonly RecordLocationRegion[] = [],
+  places: readonly RecordLocationPlace[] = [],
+): PlacePickerDraft => ({
   keyword: "",
   query: "",
   regionKeyword: "",
   regionQuery: "",
   scopeCode: null,
-  selectedPlaces: new Map(),
-  selectedRegions: new Map(),
+  selectedPlaces: new Map(places.map((place) => [place.key, place])),
+  selectedRegions: new Map(regions.map((region) => [getRecordRegionKey(region), region])),
 });
 
 export const toSearchedRecordLocationRegion = (region: KakaoRegion, query: string): RecordLocationRegion => ({

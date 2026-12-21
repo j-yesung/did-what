@@ -8,7 +8,6 @@ import { CheckIcon, type CheckIconHandle } from "@/shared/ui/animated-icons";
 import { Badge } from "@/shared/ui/badge";
 
 type SelectablePlaceCardProps = {
-  added: boolean;
   address: string;
   disabled: boolean;
   label?: string;
@@ -22,7 +21,6 @@ type SelectablePlaceCardProps = {
 };
 
 export function SelectablePlaceCard({
-  added,
   address,
   disabled,
   label,
@@ -35,12 +33,12 @@ export function SelectablePlaceCard({
 }: SelectablePlaceCardProps) {
   const checkRef = useRef<CheckIconHandle>(null);
   useEffect(() => {
-    if (selected && !added && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (selected && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       checkRef.current?.startAnimation();
     } else {
       checkRef.current?.stopAnimation();
     }
-  }, [added, selected]);
+  }, [selected]);
 
   const select = () => {
     if (!disabled) onSelect();
@@ -54,14 +52,14 @@ export function SelectablePlaceCard({
   return (
     <li
       aria-busy={resolving || undefined}
-      aria-checked={added || selected}
+      aria-checked={selected}
       aria-disabled={disabled}
       className={cn(
         "group/location w-full min-w-0 border-border/70 border-b py-2",
         FOCUS_RING,
         disabled ? "cursor-default" : "cursor-pointer",
         // 눌러도 반응하지 않는 동안에는 흐리게 보여 말없이 무시되는 것처럼 보이지 않게 한다.
-        disabled && !added && !resolving && "opacity-50",
+        disabled && !resolving && "opacity-50",
       )}
       onClick={select}
       onKeyDown={handleKeyDown}
@@ -87,20 +85,16 @@ export function SelectablePlaceCard({
             </p>
           </div>
         </div>
-        {added ? (
-          <Badge>추가됨</Badge>
-        ) : (
-          <CheckIcon
-            aria-hidden="true"
-            className={cn(
-              "size-5 shrink-0 transition-colors duration-150",
-              selected ? "text-accent-text" : "text-muted-foreground opacity-35",
-            )}
-            duration={0.7}
-            isAnimated={false}
-            ref={checkRef}
-          />
-        )}
+        <CheckIcon
+          aria-hidden="true"
+          className={cn(
+            "size-5 shrink-0 transition-colors duration-150",
+            selected ? "text-accent-text" : "text-muted-foreground opacity-35",
+          )}
+          duration={0.7}
+          isAnimated={false}
+          ref={checkRef}
+        />
       </div>
     </li>
   );

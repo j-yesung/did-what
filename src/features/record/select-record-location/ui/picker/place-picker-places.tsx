@@ -16,10 +16,12 @@ import { SearchField } from "@/shared/ui/search-field";
 import type { PlacePickerDraft } from "../../model/location-picker";
 import type { getPlacePickerResults } from "../../model/place-picker-results";
 import type { usePlacePickerSelection } from "../../model/use-place-picker-selection";
+import { PlacePickerScrollArea } from "./place-picker-scroll-area";
+import { PlacePickerSearchForm } from "./place-picker-search-form";
 import { SelectablePlaceCard } from "./selectable-place-card";
 
 type PlacePickerPlacesProps = {
-  draft: Pick<PlacePickerDraft, "keyword" | "selectedPlaces">;
+  draft: Pick<PlacePickerDraft, "keyword" | "query" | "selectedPlaces">;
   updateDraft: (patch: Partial<PlacePickerDraft>) => void;
   onSearch: (event: SubmitEvent<HTMLFormElement>) => void;
   search: UseInfiniteQueryResult<InfiniteData<PlaceSearchResult>>;
@@ -27,11 +29,10 @@ type PlacePickerPlacesProps = {
   scopeCode: string;
   searchRegionName?: string;
   queryTooLong: boolean;
-  selectedKeys: Set<string>;
   selection: Pick<
     ReturnType<typeof usePlacePickerSelection>,
     | "addQueued"
-    | "isSavedPlaceAdded"
+    | "savedPlaceKey"
     | "optimisticSelectedKeys"
     | "pendingPlaceKeys"
     | "selectPlace"
@@ -49,14 +50,13 @@ export function PlacePickerPlaces({
   scopeCode,
   searchRegionName,
   queryTooLong,
-  selectedKeys,
   selection,
 }: PlacePickerPlacesProps) {
-  const { keyword, selectedPlaces } = draft;
+  const { keyword, selectedPlaces, query } = draft;
   const { savedByProviderId, searchScopes, savedMatches, uniqueSearchResults } = results;
   const {
     addQueued,
-    isSavedPlaceAdded,
+    savedPlaceKey,
     optimisticSelectedKeys,
     pendingPlaceKeys,
     selectPlace,
@@ -66,29 +66,31 @@ export function PlacePickerPlaces({
   return (
     <>
       {searchScopes.length || searchRegionName ? (
-        <ul aria-label="검색 기준 지역" className="flex flex-wrap gap-1.5">
+        <ul aria-label="검색 기준 지역" className="relative z-10 flex shrink-0 flex-wrap gap-1.5">
           {[
             ...searchScopes.map((region) => ({ code: region.code, label: `${region.label} 주변` })),
             ...(searchRegionName ? [{ code: "map", label: `${searchRegionName} 기준` }] : []),
             { code: "", label: "전국" },
           ].map((region) => (
-            <li key={region.code || "nationwide"}>
+            <li className="max-w-full" key={region.code || "nationwide"}>
               <Button
                 aria-pressed={region.code === scopeCode}
                 onClick={() => updateDraft({ scopeCode: region.code })}
+                className="max-w-full"
                 size="small"
                 type="button"
                 variant={region.code === scopeCode ? "fill" : "outline"}
               >
-                {region.label}
+                <span className="truncate">{region.label}</span>
               </Button>
             </li>
           ))}
         </ul>
       ) : null}
 
-      <form aria-label="방문 장소 검색" onSubmit={onSearch} role="search">
+      <PlacePickerSearchForm aria-label="방문 장소 검색" onSubmit={onSearch}>
         <SearchField
+          className="min-w-0 flex-1"
           aria-label="방문 장소 이름"
           loading={search.isFetching}
           maxLength={100}
@@ -100,7 +102,10 @@ export function PlacePickerPlaces({
           placeholder="예: 메가커피"
           value={keyword}
         />
-      </form>
+        <Button type="submit" disabled={!keyword.trim()} className="h-11">
+          검색
+        </Button>
+      </PlacePickerSearchForm>
 
       {(search.isError && !search.data) || queryTooLong ? (
         <Alert variant="destructive">
@@ -122,37 +127,34 @@ export function PlacePickerPlaces({
       ) : null}
 
       {savedMatches.length || uniqueSearchResults.length ? (
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-1 pb-(--picker-bottom-space)">
-          <ul aria-label="장소 검색 결과" className="flex flex-col">
+        <PlacePickerScrollArea key={query}>
+          {!query ? <h3 className="mb-2 font-semibold text-muted-foreground text-xs">저장한 장소</h3> : null}
+          <ul aria-label={query ? "장소 검색 결과" : "저장한 장소"} className="flex flex-col">
             {savedMatches.map((place) => {
-              const key = `existing:${place.id}`;
-              const added = isSavedPlaceAdded(place);
+              const key = savedPlaceKey(place);
               const selected = selectedPlaces.has(key);
               return (
                 <SelectablePlaceCard
-                  added={added}
                   address={place.address ?? "주소 정보 없음"}
-                  disabled={added || addQueued}
+                  disabled={addQueued}
                   key={place.id}
                   name={place.name}
                   onSelect={() => toggleSavedPlace(place)}
                   place={place}
-                  saved
+                  saved={Boolean(query)}
                   selected={selected}
                 />
               );
             })}
             {uniqueSearchResults.map(({ page, place }) => {
               const saved = savedByProviderId.get(place.id);
-              const key = saved ? `existing:${saved.id}` : `kakao:${place.id}`;
-              const added = saved ? isSavedPlaceAdded(saved) : selectedKeys.has(key);
+              const key = saved ? savedPlaceKey(saved) : `kakao:${place.id}`;
               const selected = optimisticSelectedKeys.has(key);
               const pending = pendingPlaceKeys.has(key);
-              const disabled = added || addQueued;
+              const disabled = addQueued;
 
               return (
                 <SelectablePlaceCard
-                  added={added}
                   address={place.address ?? "주소 정보 없음"}
                   disabled={disabled}
                   key={place.id}
@@ -175,7 +177,7 @@ export function PlacePickerPlaces({
               onClick={() => void search.fetchNextPage()}
             />
           ) : null}
-        </div>
+        </PlacePickerScrollArea>
       ) : null}
     </>
   );
