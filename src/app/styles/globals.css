@@ -107,7 +107,7 @@
 
   --border-default: var(--neutral-100);
   --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.08);
-  --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.16);
+  --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.08);
   --nav-glass-highlight: rgb(255 255 255 / 0.92);
   --glass-hover: color-mix(in srgb, var(--fill-nav-glass) 94%, var(--foreground));
   --glass-hover-overlay: color-mix(in srgb, var(--navigation-selection) 55%, transparent);
@@ -128,8 +128,8 @@
   --navigation-selection: rgb(0 0 0 / 0.12);
   --navigation-edge: rgb(0 0 0 / 0.16);
   --navigation-lens: rgb(255 255 255 / 0.03);
-  --navigation-lens-shadow: rgb(0 0 0 / 0.16);
-  --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.1);
+  --navigation-lens-shadow: rgb(0 0 0 / 0.04);
+  --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
 
   --map-line: var(--neutral-400);
   --map-level-1: var(--brand-blue-200);
@@ -279,7 +279,7 @@
   --text-accent: var(--brand-blue-300);
   --border-default: rgb(244 246 244 / 0.08);
   --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.28);
-  --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.42);
+  --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.21);
   --nav-glass-highlight: rgb(255 255 255 / 0.32);
   --nav-lens-shine: 1;
   --nav-rim-shine: 0.36;
@@ -291,8 +291,8 @@
   --navigation-selection: rgb(255 255 255 / 0.12);
   --navigation-edge: rgb(0 0 0 / 0.46);
   --navigation-lens: rgb(255 255 255 / 0.055);
-  --navigation-lens-shadow: rgb(0 0 0 / 0.32);
-  --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.24), 0 8px 24px rgb(0 0 0 / 0.28);
+  --navigation-lens-shadow: rgb(0 0 0 / 0.08);
+  --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.16);
 
   --input: var(--mono-600);
 
@@ -342,7 +342,7 @@
     --text-accent: var(--brand-blue-300);
     --border-default: rgb(244 246 244 / 0.08);
     --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.28);
-    --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.42);
+    --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.21);
     --nav-glass-highlight: rgb(255 255 255 / 0.32);
     --nav-lens-shine: 1;
     --nav-rim-shine: 0.36;
@@ -354,8 +354,8 @@
     --navigation-selection: rgb(255 255 255 / 0.12);
     --navigation-edge: rgb(0 0 0 / 0.46);
     --navigation-lens: rgb(255 255 255 / 0.055);
-    --navigation-lens-shadow: rgb(0 0 0 / 0.32);
-    --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.24), 0 8px 24px rgb(0 0 0 / 0.28);
+    --navigation-lens-shadow: rgb(0 0 0 / 0.08);
+    --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.16);
 
     --input: var(--mono-600);
 
