@@ -41,7 +41,7 @@ export const usePressNavigate = () => {
     const destination = new URL(element.href, sourceHref);
     const href = `${destination.pathname}${destination.search}${destination.hash}`;
 
-    void waitForPressRelease(element).then(() => {
+    void waitForPressRelease(element, controller.signal).then(() => {
       if (!controller.signal.aborted && element.isConnected && window.location.href === sourceHref) {
         router.push(href);
       }

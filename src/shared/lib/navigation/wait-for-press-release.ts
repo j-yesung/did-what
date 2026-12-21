@@ -1,6 +1,7 @@
-const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 
 const SPRING_SCALE_TOLERANCE = 0.005;
+const GROUP_RELEASE_MS = 120;
 const SPRING_RELEASE_LIMIT = 1500;
 const PRESS_SETTLED_ATTRIBUTE = "data-press-settled";
 
@@ -27,8 +28,15 @@ const settlePressSprings = (element: Element) => {
   return nodes.length > 0;
 };
 
-export const waitForPressRelease = async (element: Element) => {
-  await nextFrame();
+export const waitForPressRelease = async (element: Element, signal?: AbortSignal) => {
+  const start = await nextFrame();
+  const group = element.closest("[data-press-scale]");
+  if (group) {
+    while (group.isConnected && !signal?.aborted && isSpringScaled(group)) {
+      if ((await nextFrame()) - start >= GROUP_RELEASE_MS) break;
+    }
+    if (signal?.aborted || !group.isConnected) return;
+  }
   const transitions = element
     .getAnimations({ subtree: true })
     .filter(
