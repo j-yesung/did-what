@@ -109,6 +109,10 @@
   --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.08);
   --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.16);
   --nav-glass-highlight: rgb(255 255 255 / 0.92);
+  --glass-hover: color-mix(in srgb, var(--fill-nav-glass) 94%, var(--foreground));
+  --glass-hover-overlay: color-mix(in srgb, var(--navigation-selection) 55%, transparent);
+  --glass-glow: light-dark(rgb(255 255 255 / 0.68), rgb(255 255 255 / 0.2));
+  --glass-halo: light-dark(rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.07));
   --glass-control-blur: 12px;
   --glass-navigation-blur: 20px;
   --glass-panel-filter: blur(28px) saturate(1.35);

@@ -94,6 +94,31 @@
   color: var(--navigation-label);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .bottom-navigation-glisse.lg-tab-bar:not([data-lifted]) .lg-tab:not([data-selected]):hover,
+  .bottom-navigation-static a:not([aria-current]):hover {
+    background-color: var(--glass-hover-overlay);
+    color: var(--foreground);
+  }
+}
+
+.bottom-navigation-glisse .lg-tab-bar-glass::before {
+  background: radial-gradient(
+    circle 110px at var(--lg-x, 50%) 50%,
+    var(--glass-glow),
+    var(--glass-halo) 42%,
+    transparent
+  );
+}
+
+.bottom-navigation-glisse[data-lifted] .lg-tab-bar-glass::before {
+  transition-duration: 0s;
+}
+
+.bottom-navigation-static a:active {
+  box-shadow: inset 0 0 0 2px var(--navigation-edge);
+}
+
 .bottom-navigation-glisse .lg-tab-face {
   display: flex;
   flex-direction: inherit;

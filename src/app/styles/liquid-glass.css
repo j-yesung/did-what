@@ -1,8 +1,15 @@
+@property --glass-light-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 88px;
+}
+
 .toolbar.lg-glass,
 [data-slot="liquid-glass-button"].lg-button,
 .liquid-glass-menu.lg-menu > .lg-button {
+  isolation: isolate;
   --lg-glass: var(--fill-nav-glass);
-  --lg-glass-active: color-mix(in srgb, var(--fill-nav-glass) 85%, var(--foreground));
+  --lg-glass-active: var(--lg-glass);
   --lg-edge: var(--navigation-edge);
   --lg-lens-shine: var(--nav-lens-shine);
   --lg-rim-shine: var(--nav-rim-shine);
@@ -21,19 +28,96 @@
   background-color: color-mix(in srgb, var(--surface) 92%, transparent);
 }
 
-@layer utilities {
-  .toolbar [data-slot="icon-button"] {
-    touch-action: none;
+/* Glisse는 단독 버튼에는 직접, 툴바에는 바깥 PressScale에 좌표와 누름 상태를 기록한다. */
+.toolbar.lg-glass::after,
+.lg-glass.lg-button::after {
+  z-index: -1;
+  background: radial-gradient(
+    circle var(--glass-light-radius, 88px) at var(--lg-x, 50%) var(--lg-y, 50%),
+    var(--glass-glow) 3%,
+    var(--glass-halo) 42%,
+    transparent
+  );
+  box-shadow:
+    inset 0 1px 1px var(--nav-glass-highlight),
+    0 2px 6px var(--navigation-lens-shadow);
+  transition: opacity 160ms ease-out;
+}
+
+.toolbar.lg-glass {
+  transition: background-color 120ms ease-out;
+}
+
+.toolbar.lg-glass::after {
+  transition-duration: 120ms;
+}
+
+.toolbar [data-slot="icon-button"] {
+  touch-action: none;
+}
+
+.toolbar [data-slot="icon-button"]:active {
+  scale: 1;
+  background: transparent;
+}
+
+.toolbar [data-slot="icon-button"]:active::after {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lg-glass.lg-button:hover:not(:disabled, [aria-disabled="true"], [data-disabled], [data-pressed], :active) {
+    background-color: var(--glass-hover);
   }
 
-  .toolbar [data-slot="icon-button"]:active {
-    scale: 1;
-    background: transparent;
+  [data-press-scale]:not([data-pressed])
+    .toolbar
+    :is([data-slot="icon-button"], [data-slot="liquid-glass-button"]):hover:not(
+      :active,
+      :disabled,
+      [aria-disabled="true"]
+    ) {
+    background-color: var(--glass-hover-overlay);
+  }
+}
+
+[data-press-scale][data-pressed] > .toolbar.lg-glass {
+  background-color: var(--lg-glass-active);
+  transition-duration: 0s;
+}
+
+[data-press-scale][data-pressed] > .toolbar.lg-glass::after,
+.lg-glass.lg-button[data-pressed]::after {
+  opacity: 1;
+  transition-duration: 0s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toolbar.lg-glass::after,
+  .lg-glass.lg-button::after {
+    --glass-light-radius: 16px;
+    transition-property: opacity, --glass-light-radius;
+    transition-delay: 0s, 160ms;
   }
 
-  .toolbar [data-slot="icon-button"]:active::after {
-    opacity: 0;
+  [data-press-scale][data-pressed] > .toolbar.lg-glass::after,
+  .lg-glass.lg-button[data-pressed]::after {
+    --glass-light-radius: 88px;
+    transition-duration: 0s, 180ms;
+    transition-delay: 0s;
   }
+}
+
+/* 검색은 툴바의 폭이 바뀌므로 누른 아이콘만 강조한다. */
+.toolbar [data-press-scale-exempt] [data-slot="icon-button"]:active,
+.toolbar[data-record-search] [data-slot="icon-button"]:active {
+  background: radial-gradient(circle, var(--glass-glow), var(--glass-halo));
+}
+
+.lg-glass.lg-button:is(:disabled, [aria-disabled="true"], [data-disabled]) {
+  background-color: var(--lg-glass);
+  background-image: none;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
@@ -44,11 +128,23 @@
   [data-slot="bottom-sheet-popup"] {
     --lg-glass: var(--surface);
     --lg-glass-active: var(--muted);
+    --glass-hover: color-mix(in srgb, var(--surface) 92%, var(--foreground));
     --lg-surface: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background-image: none;
     box-shadow: inset 0 0 0 1px var(--foreground);
+  }
+
+  .toolbar.lg-glass,
+  .liquid-glass-menu.lg-menu {
+    --glass-glow: var(--muted);
+    --glass-halo: var(--muted);
+  }
+
+  .lg-glass.lg-button::after,
+  .toolbar.lg-glass::after {
+    content: none;
   }
 
   [data-slot="bottom-sheet-popup"] {
