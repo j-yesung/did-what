@@ -32,8 +32,12 @@ export function SelectablePlaceCard({
   selected,
 }: SelectablePlaceCardProps) {
   const checkRef = useRef<CheckIconHandle>(null);
+  const previousSelected = useRef(selected);
   useEffect(() => {
-    if (selected && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const justSelected = selected && !previousSelected.current;
+    previousSelected.current = selected;
+
+    if (justSelected && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       checkRef.current?.startAnimation();
     } else {
       checkRef.current?.stopAnimation();
