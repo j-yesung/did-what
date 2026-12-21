@@ -1,13 +1,6 @@
 [data-slot="liquid-glass-button"].lg-button {
   --lg-foreground: var(--foreground);
-  --lg-glass: var(--fill-nav-glass);
-  --lg-glass-active: light-dark(rgb(236 236 240 / 0.85), rgb(70 70 70 / 0.62));
-  --lg-edge: var(--navigation-edge);
-  --lg-drop: var(--navigation-lens-shadow);
   --lg-ring: var(--ring);
-  --lg-lens-shine: var(--nav-lens-shine);
-  --lg-rim-shine: var(--nav-rim-shine);
-  --lg-blur: 3px;
   pointer-events: auto;
   touch-action: none;
   height: revert-layer;
@@ -26,16 +19,5 @@
   [data-slot="liquid-glass-button"].lg-button {
     scale: none !important;
     translate: none !important;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  [data-slot="liquid-glass-button"].lg-button.lg-glass {
-    --lg-glass: var(--surface);
-    --lg-glass-active: var(--muted);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background-image: none;
-    box-shadow: inset 0 0 0 1px var(--foreground);
   }
 }

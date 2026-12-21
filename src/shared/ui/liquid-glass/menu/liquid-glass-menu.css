@@ -1,16 +1,8 @@
 .liquid-glass-menu.lg-menu {
   --lg-foreground: var(--foreground);
   --lg-muted: var(--muted-foreground);
-  --lg-glass: var(--fill-nav-glass);
-  --lg-glass-active: color-mix(in srgb, var(--fill-nav-glass) 85%, var(--foreground) 15%);
-  --lg-edge: var(--navigation-edge);
-  --lg-drop: var(--navigation-lens-shadow);
   --lg-ring: var(--ring);
-  --lg-lens-shine: var(--nav-lens-shine);
-  --lg-rim-shine: var(--nav-rim-shine);
   --lg-surface: var(--navigation-glass);
-  --lg-surface-edge: var(--navigation-edge);
-  --lg-shadow: var(--navigation-lens-shadow);
   --lg-highlight: var(--navigation-selection);
   --lg-destructive: var(--destructive);
   pointer-events: auto;
@@ -85,21 +77,5 @@
   .liquid-glass-menu .lg-menu-card {
     scale: none !important;
     translate: none !important;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .liquid-glass-menu.lg-menu {
-    --lg-glass: var(--surface);
-    --lg-glass-active: var(--muted);
-    --lg-surface: var(--surface);
-  }
-
-  .liquid-glass-menu > .lg-button,
-  .liquid-glass-menu .lg-menu-surface {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background-image: none;
-    box-shadow: inset 0 0 0 1px var(--foreground);
   }
 }
