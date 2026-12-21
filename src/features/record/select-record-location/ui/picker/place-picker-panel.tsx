@@ -116,8 +116,26 @@ export function PlacePickerPanel({
           value={mode}
           onValueChange={(value) => setMode(value === "places" ? "places" : "regions")}
         >
-          <SegmentedControlItem value="regions">지역 {regions.length}</SegmentedControlItem>
-          <SegmentedControlItem value="places">장소 {selection.optimisticSelectedKeys.size}</SegmentedControlItem>
+          {[
+            { value: "regions", label: "지역", hasSelection: regions.length > 0 },
+            { value: "places", label: "장소", hasSelection: selection.optimisticSelectedKeys.size > 0 },
+          ].map(({ value, label, hasSelection }) => (
+            <SegmentedControlItem
+              key={value}
+              value={value}
+              aria-label={hasSelection ? `${label}, 선택한 항목 있음` : label}
+            >
+              <span className="relative">
+                {label}
+                {hasSelection ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 left-full ml-0.5 size-1.5 rounded-full bg-primary"
+                  />
+                ) : null}
+              </span>
+            </SegmentedControlItem>
+          ))}
         </SegmentedControl>
         {mode === "regions" ? (
           <PlacePickerRegions
