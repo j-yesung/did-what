@@ -1,3 +1,3 @@
 export type { RecordLocationPlace, RecordLocationRegion } from "./model/location-picker";
-export { createPlacePickerDraft, toExistingRecordLocationPlace, toShortRegionName } from "./model/location-picker";
-export { RecordLocationFields } from "./ui/selection/record-location-fields";
+export { toExistingRecordLocationPlace, toShortRegionName } from "./model/location-picker";
+export { PlacePickerPanel } from "./ui/picker/place-picker-panel";

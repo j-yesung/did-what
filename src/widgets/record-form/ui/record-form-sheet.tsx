@@ -25,7 +25,7 @@ export function RecordFormSheet({ children, finalFocus, onClose, onConfirm, open
     >
       <BottomSheet.Content finalFocus={finalFocus} overlayHandle>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <BottomSheet.Header className="pt-18" glass />
+          <BottomSheet.Header glass />
           <div className="px-5 pt-2 pb-6">
             {title ? (
               <>

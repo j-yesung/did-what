@@ -34,14 +34,10 @@ test("저장 장소는 검색어 또는 검색 결과 ID로 찾고 같은 검색
   assert.equal(results.uniqueSearchResults[0].page.page, 2);
 });
 
-test("지역 정보가 없는 저장 장소는 제외하고 지역 검색 칩은 코드별로 한 번만 만든다", () => {
-  const regions = [
-    { code: "1144000000", label: "마포구" },
-    { code: "1144000000", label: "망원동" },
-  ];
+test("지역 정보가 없는 저장 장소는 검색 결과에서 제외한다", () => {
   const results = getPlacePickerResults(
     [savedPlace, { ...savedPlace, id: "invalid", region_name: null }],
-    regions,
+    [],
     "카페",
     [],
   );
@@ -49,6 +45,27 @@ test("지역 정보가 없는 저장 장소는 제외하고 지역 검색 칩은
     results.savedMatches.map(({ id }) => id),
     ["saved-1"],
   );
-  assert.deepEqual(results.searchScopes, [regions[0]]);
-  assert.equal(getPlacePickerResults([savedPlace], regions, "", []).savedMatches.length, 0);
+});
+
+test("검색 전에는 방문 지역의 저장 장소를 먼저 보여주고 지역 정보가 없는 곳은 제외한다", () => {
+  const other = { ...savedPlace, id: "other", region_code: "1168000000", region_name: "서울 강남구" };
+  const results = getPlacePickerResults(
+    [other, savedPlace, { ...savedPlace, region_name: null }],
+    [{ code: "1144000000" }],
+    "",
+    [],
+  );
+  assert.deepEqual(results.savedMatches, [savedPlace, other]);
+});
+
+test("여러 지역에서 찾은 같은 장소는 최초 결과의 검색 조건과 함께 한 번만 남긴다", () => {
+  const first = { id: "shared", name: "카페", address: "서울 마포구" };
+  const other = { id: "other", name: "카페", address: "경기 고양시" };
+  const mangwon = { ...page([first]), scope: { latitude: 37.55, longitude: 126.9 } };
+  const ilsan = { ...page([other, first]), scope: { latitude: 37.66, longitude: 126.77 } };
+  const results = getPlacePickerResults([], [], "카페", [mangwon, ilsan]);
+  assert.deepEqual(results.uniqueSearchResults, [
+    { page: mangwon, place: first },
+    { page: ilsan, place: other },
+  ]);
 });

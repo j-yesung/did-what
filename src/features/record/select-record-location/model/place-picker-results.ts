@@ -17,9 +17,6 @@ export const getPlacePickerResults = (
   );
   const inRegion = (place: PlaceOption) =>
     regions.some((region) => place.region_code.slice(0, 5) === region.code.slice(0, 5));
-  const searchScopes = regions.filter(
-    (region, index) => regions.findIndex((item) => item.code === region.code) === index,
-  );
   const selectableSavedPlaces = savedPlaces
     .filter((place) => place.region_name)
     .toSorted((a, b) => Number(inRegion(b)) - Number(inRegion(a)));
@@ -31,17 +28,19 @@ export const getPlacePickerResults = (
             .includes(query.trim().toLocaleLowerCase("ko")) ||
           searchResults.some(({ place: result }) => result.id === place.provider_place_id),
       )
-    : [];
-  const savedMatchIds = new Set(savedMatches.map((place) => place.provider_place_id).filter(Boolean));
+    : selectableSavedPlaces;
+  const seenPlaceIds = new Set(savedMatches.map((place) => place.provider_place_id).filter(Boolean));
   const savedMatchNames = new Set(
     savedMatches.map((place) => `${place.name.trim().toLocaleLowerCase("ko")}|${place.address?.trim() ?? ""}`),
   );
   const uniqueSearchResults = searchResults.filter(({ place }) => {
-    const providerMatch = savedMatchIds.has(place.id);
+    const providerMatch = seenPlaceIds.has(place.id);
     const nameAddressMatch = savedMatchNames.has(
       `${place.name.trim().toLocaleLowerCase("ko")}|${place.address?.trim() ?? ""}`,
     );
-    return !providerMatch && !nameAddressMatch;
+    if (providerMatch || nameAddressMatch) return false;
+    seenPlaceIds.add(place.id);
+    return true;
   });
-  return { savedByProviderId, searchScopes, savedMatches, uniqueSearchResults };
+  return { savedByProviderId, savedMatches, uniqueSearchResults };
 };

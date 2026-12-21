@@ -197,3 +197,17 @@ test("새 기록의 임시 선택은 이전 기록의 선택과 공유하지 않
   first.selectedPlaces.set("one", { key: "one", region: region("1144000000", "마포구") });
   assert.equal(createPlacePickerDraft().selectedPlaces.size, 0);
 });
+
+test("수정 시 직접 고른 지역과 장소를 복원하고 장소에서 따라온 지역은 중복 저장하지 않는다", () => {
+  const direct = region("1144000000", "마포구");
+  const place = { key: "existing:1", region: region("1168000000", "강남구") };
+  const draft = createPlacePickerDraft([direct], [place]);
+  assert.deepEqual([...draft.selectedRegions.values()], [direct]);
+  assert.equal(draft.selectedPlaces.get(place.key), place);
+  assert.deepEqual(toVisitedRegions([...draft.selectedRegions.values()], [...draft.selectedPlaces.values()]), [
+    direct,
+    place.region,
+  ]);
+  draft.selectedPlaces.clear();
+  assert.deepEqual([...draft.selectedRegions.values()], [direct]);
+});
