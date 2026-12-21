@@ -20,7 +20,6 @@ const useBottomSheet = () => {
   }
   return context;
 };
-export const FULL_SHEET_HEIGHT = "calc(100dvh - env(safe-area-inset-top) - 16px - var(--drawer-keyboard-inset, 0px))";
 
 function BottomSheetRoot({
   modal = true,
@@ -87,9 +86,10 @@ function BottomSheetSwipeHandle({ className, ...props }: React.ComponentProps<"d
 function BottomSheetContent({
   className,
   children,
+  fullHeight = false,
   overlayHandle = false,
   ...props
-}: BottomSheetPrimitive.Popup.Props & { overlayHandle?: boolean }) {
+}: BottomSheetPrimitive.Popup.Props & { fullHeight?: boolean; overlayHandle?: boolean }) {
   const { hasSnapPoints, modal, showSwipeHandle } = useBottomSheet();
   return (
     <BottomSheetPortal data-slot="bottom-sheet-portal">
@@ -104,16 +104,18 @@ function BottomSheetContent({
           data-swipe-axis="y"
           data-snap-points={hasSnapPoints ? "" : undefined}
           className={cn(
-            "group/bottom-sheet-popup transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] pointer-events-auto fixed z-50 flex h-(--bottom-sheet-content-height) max-h-(--bottom-sheet-content-max-height) min-h-0 w-full select-none flex-col rounded-t-3xl border border-x-0 border-b-0 bg-surface text-foreground text-sm shadow-(--shadow-bottom-sheet) outline-none transition-[transform,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [interpolate-size:allow-keywords] motion-reduce:transition-none",
+            "group/bottom-sheet-popup transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] pointer-events-auto fixed z-50 flex min-h-0 select-none flex-col overflow-clip rounded-3xl bg-surface text-foreground text-sm shadow-(--shadow-bottom-sheet) outline-none transition-[transform,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [interpolate-size:allow-keywords] motion-reduce:transition-none",
             "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
-            "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-(--bleed) after:bg-(--bottom-sheet-bleed-background,var(--color-surface))",
-            "[--bottom-sheet-content-height:var(--drawer-height,auto)] [--bottom-sheet-content-max-height:75dvh] data-snap-points:[--bottom-sheet-content-height:100dvh]",
-            "[--bleed:3rem] [--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
+            "[--bottom-sheet-gap:8px] [--bottom-sheet-inset:max(env(safe-area-inset-bottom),calc(var(--drawer-keyboard-inset,0px)+var(--bottom-sheet-gap)))]",
+            "[--sheet-available:calc(100dvh-env(safe-area-inset-top)-16px-var(--bottom-sheet-inset))]",
+            fullHeight || hasSnapPoints
+              ? "h-(--sheet-available) max-h-(--sheet-available)"
+              : "h-(--drawer-height,auto) max-h-[min(var(--sheet-available),calc(75dvh-var(--bottom-sheet-inset)))]",
+            "[--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
             "data-ending-style:transform-(--closed-transform) data-starting-style:transform-(--closed-transform) data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*500ms)] data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*500ms)] data-ending-style:opacity-[0.9999] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*500ms)] data-nested-drawer-swiping:duration-0 data-swiping:duration-0",
-            "[--bottom-sheet-bleed-background:var(--color-surface)] [--bottom-sheet-inset:0px]",
-            "inset-x-0 mx-auto min-[700px]:max-w-(--app-width)",
+            "right-[max(var(--bottom-sheet-gap),env(safe-area-inset-right))] left-[max(var(--bottom-sheet-gap),env(safe-area-inset-left))] mx-auto max-w-[calc(var(--app-width)-2*var(--bottom-sheet-gap))]",
             "data-nested-drawer-open:h-(--stack-height)",
-            "bottom-0 origin-bottom [--closed-transform:translate3d(0,calc(100%+var(--bottom-sheet-inset,0px)+2px),0)] [--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
+            "bottom-(--bottom-sheet-inset) origin-bottom [--closed-transform:translate3d(0,calc(100%+var(--bottom-sheet-inset)+32px),0)] [--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
             className,
           )}
           {...props}
@@ -124,7 +126,7 @@ function BottomSheetContent({
           <BottomSheetPrimitive.Content
             data-slot="bottom-sheet-content"
             className={cn(
-              "flex min-h-0 flex-1 flex-col overflow-clip overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] has-data-[slot=bottom-sheet-glass]:rounded-none group-data-nested-drawer-open/bottom-sheet-popup:opacity-0 group-data-nested-drawer-swiping/bottom-sheet-popup:opacity-100 motion-reduce:transition-none",
+              "flex min-h-0 flex-1 flex-col overflow-clip overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] group-data-nested-drawer-open/bottom-sheet-popup:opacity-0 group-data-nested-drawer-swiping/bottom-sheet-popup:opacity-100 motion-reduce:transition-none",
             )}
           >
             {children}
@@ -194,10 +196,7 @@ function BottomSheetFooter({ className, ...props }: React.ComponentProps<"div">)
   return (
     <div
       data-slot="bottom-sheet-footer"
-      className={cn(
-        "mt-auto flex shrink-0 flex-col gap-2 px-5 pt-4 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
-        className,
-      )}
+      className={cn("mt-auto flex shrink-0 flex-col gap-2 px-5 pt-4 pb-4", className)}
       {...props}
     />
   );
