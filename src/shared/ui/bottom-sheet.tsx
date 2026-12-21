@@ -140,6 +140,26 @@ const GLASS_BLUR_LAYERS = [
   "backdrop-blur-[8px] mask-[linear-gradient(to_bottom,black,transparent_45%)]",
 ];
 
+function BottomSheetGlass({ below = false, className, ...props }: React.ComponentProps<"span"> & { below?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("pointer-events-none absolute inset-x-0", below ? "top-full h-8" : "inset-y-0", className)}
+      {...props}
+    >
+      {GLASS_BLUR_LAYERS.map((layer) => (
+        <span className={cn("absolute inset-0", !below && "rounded-t-3xl", layer)} key={layer} />
+      ))}
+      <span
+        className={cn(
+          "absolute inset-0 bg-linear-to-b to-transparent",
+          below ? "from-surface" : "rounded-t-3xl from-surface/50",
+        )}
+      />
+    </span>
+  );
+}
+
 function BottomSheetHeader({
   children,
   className,
@@ -154,29 +174,14 @@ function BottomSheetHeader({
       className={cn(
         "flex shrink-0 flex-col gap-0.5 px-5 pt-4 pb-0 group-data-[swipe-axis=y]/bottom-sheet-popup:text-center md:text-left",
         glass ? "sticky top-0 z-10" : "relative",
+        glass === true && "min-h-[calc(--spacing(7)+var(--toolbar-height))]",
         glass !== true && "[&>[data-slot=bottom-sheet-title]]:pr-11",
         below && "bg-surface",
         className,
       )}
       {...props}
     >
-      {glass ? (
-        <span
-          aria-hidden="true"
-          className={cn("pointer-events-none absolute inset-x-0 -z-10", below ? "top-full h-8" : "top-0 -bottom-16")}
-          data-slot="bottom-sheet-glass"
-        >
-          {GLASS_BLUR_LAYERS.map((layer) => (
-            <span className={cn("absolute inset-0", !below && "rounded-t-3xl", layer)} key={layer} />
-          ))}
-          <span
-            className={cn(
-              "absolute inset-0 bg-linear-to-b to-transparent",
-              below ? "from-surface" : "rounded-t-3xl from-surface/50",
-            )}
-          />
-        </span>
-      ) : null}
+      {glass ? <BottomSheetGlass below={below} className="-z-10" data-slot="bottom-sheet-glass" /> : null}
       <BottomSheetCloseButton
         label="닫기"
         className={cn(glass === true ? "top-7" : "top-2", closeSide === "left" && "right-auto left-5")}
