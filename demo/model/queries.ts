@@ -62,6 +62,7 @@ const toPageRow = (state: DemoState, record: DemoRecord) => ({
 /** RECORD_DETAIL_COLUMNS와 같은 모양. 수정 화면도 이 값으로 초기값을 만든다. */
 export const toDetailRow = (state: DemoState, record: DemoRecord) => ({
   activity: record.activity,
+  author: state.members.find(({ id }) => id === record.author_member_id) ?? null,
   category: record.category,
   id: record.id,
   memo: record.memo,

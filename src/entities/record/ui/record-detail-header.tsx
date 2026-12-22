@@ -22,7 +22,7 @@ type RecordDetailHeaderProps = {
     | "region_label"
     | "region_name"
     | "weather"
-  >;
+  > & { author: { name: string } | null };
   titleId?: string;
 };
 
@@ -73,6 +73,12 @@ export function RecordDetailHeader({ record, titleId }: RecordDetailHeaderProps)
             <dd className={cn(VALUE, "font-semibold", RECORD_CATEGORY_ICON[category].color)}>
               {getRecordCategoryLabel(category)}
             </dd>
+          </div>
+        ) : null}
+        {record.author ? (
+          <div className={ROW}>
+            <dt className={LABEL}>남긴 사람</dt>
+            <dd className={VALUE}>{record.author.name}</dd>
           </div>
         ) : null}
       </dl>
