@@ -54,22 +54,21 @@ test("시·도는 기록을 한 번만 세고, 시·군·구는 기록 수 순�
   ]);
 });
 
-test("자주 간 곳은 전체 기록에 연결된 장소를 횟수순으로 셋까지, 가장 최근 기록과 함께", () => {
+test("자주 간 곳은 전체 기록에 연결된 장소를 두 번 이상 간 곳만 횟수순으로 셋까지, 가장 최근 기록과 함께", () => {
   const cafe = place("p1", "카페", { latitude: 37.54, longitude: 127.05 });
   const park = place("p2", "공원", { latitude: 37.53, longitude: 127.06 });
   const old = place("p3", "옛날");
   const records = [
     record("a", "2026-11-01", { record_places: [{ place: cafe }, { place: park }] }),
     record("b", "2026-10-01", { record_places: [{ place: cafe }, { place: null }] }),
-    record("c", "2025-10-01", { record_places: [{ place: old }] }),
+    record("c", "2025-10-01", { record_places: [{ place: old }, { place: park }] }),
     record("d", "2026-12-01", { activity: "다시 카페", record_places: [{ place: cafe }] }),
   ];
   assert.deepEqual(
     rankPlaces(records).map(({ id, count, last }) => [id, count, last.activity, last.recorded_at]),
     [
       ["p1", 3, "다시 카페", "2026-12-01"],
-      ["p2", 1, "a", "2026-11-01"],
-      ["p3", 1, "c", "2025-10-01"],
+      ["p2", 2, "a", "2026-11-01"],
     ],
   );
 });

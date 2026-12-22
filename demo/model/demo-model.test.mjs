@@ -198,9 +198,9 @@ test("기록에 쓰인 장소를 지우면 저장만 해제하고, 쓰이지 않
 
   const unused = deletePlace(used, demoId("c", 1));
   assert.equal(unused.ok, true);
-  const withoutRecords = deletePlace(deleteRecord(state, DEMO_RECORD_IDS.hangang).state, demoId("c", 9)).state;
+  const withoutRecords = deletePlace(deleteRecord(state, DEMO_RECORD_IDS.seongsu).state, demoId("c", 2)).state;
   assert.equal(
-    withoutRecords.places.some(({ id }) => id === demoId("c", 9)),
+    withoutRecords.places.some(({ id }) => id === demoId("c", 2)),
     false,
   );
 });

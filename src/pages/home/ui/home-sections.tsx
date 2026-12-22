@@ -108,6 +108,7 @@ export function TopPlaces({ places }: { places: TopPlace[] }) {
               <span className="min-w-0 flex-1 truncate font-bold text-[16px] leading-[22px] tracking-[-0.03em]">
                 {place.name}
               </span>
+              <span className="shrink-0 text-muted-foreground text-sm tabular-nums">{place.count}번</span>
               <CaretRightIcon aria-hidden="true" className="text-muted-foreground" />
             </PressLink>
           </li>
