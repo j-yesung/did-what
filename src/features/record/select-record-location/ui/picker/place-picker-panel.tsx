@@ -174,6 +174,7 @@ export function PlacePickerPanel({
           type="button"
           fullWidth
           size="xlarge"
+          disabled={!selectionCount}
           loading={addQueued}
           aria-label={selectionCount ? `확인, 위치 ${selectionCount}곳 선택` : undefined}
           onClick={addSelection}
