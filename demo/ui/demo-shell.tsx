@@ -93,7 +93,8 @@ const ENTRIES: Entry[] = [
     path: "/notifications",
   },
   {
-    guide: "만난 날, 화면 모드, 사용자 전환을 써 보세요. 만난 날을 바꾸면 홈의 함께한 날이 따라 바뀌어요.",
+    guide:
+      "프로필 사진을 등록하고 만난 날과 화면 모드를 바꿔 보세요. 사진은 이 탭에만 남아요. 만난 날을 바꾸면 홈의 함께한 날이 따라 바뀌어요.",
     icon: GearIcon,
     id: "settings",
     label: "설정",

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const COMMENT = {
-  author: { name: "예성" },
+  author: { avatar_id: null, name: "예성" },
   author_member_id: "member-a",
   body: "기존 댓글",
   created_at: "2026-09-14T06:00:00+00:00",

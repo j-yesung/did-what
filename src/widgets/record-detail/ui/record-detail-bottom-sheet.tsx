@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 
+import type { MemberProfile } from "@/entities/member";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 
 import { RecordSheetDetail } from "./record-sheet-detail";
 
 type RecordDetailBottomSheetProps = {
-  member: { id: string; name: string };
+  member: MemberProfile;
   /** 삭제한 뒤 할 일. 넘기지 않으면 시트를 닫는다. */
   onDeleted?: () => void;
   onMissing?: () => void;

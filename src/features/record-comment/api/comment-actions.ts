@@ -53,7 +53,7 @@ export const createComment = async (input: CreateCommentInput): Promise<CommentA
   }
 
   const comment: RecordComment = {
-    author: { name: saved.author_name },
+    author: { avatar_id: member.avatar_id, name: saved.author_name },
     author_member_id: saved.author_member_id,
     body: saved.body,
     created_at: saved.created_at,

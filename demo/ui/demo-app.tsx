@@ -89,7 +89,7 @@ export function DemoApp() {
   if (route.name === "memberSelect") return <DemoMemberSelectScreen key={navigationKey.current} />;
   if (!member) return <AppLoading />;
 
-  const memberProps = { id: member.id, name: member.name };
+  const memberProps = { avatar_id: member.avatar_id, id: member.id, name: member.name };
   const screen = (() => {
     switch (route.name) {
       case "home":

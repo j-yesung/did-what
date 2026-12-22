@@ -1,5 +1,6 @@
 import { requireMember } from "@/entities/member/server";
 import { LogoutButton } from "@/features/auth";
+import { MemberAvatarSetting } from "@/features/member/edit-avatar/ui/member-avatar-setting";
 import { CurrentMemberSetting } from "@/features/member/select-member";
 import { getMetOn } from "@/features/met-on/api/met-on";
 import { MetOnSetting } from "@/features/met-on/ui/met-on-setting";
@@ -18,6 +19,9 @@ export async function SettingsPage() {
       </header>
 
       <div className="flex flex-1 flex-col">
+        <PageSection className="pt-4 pb-4">
+          <MemberAvatarSetting member={{ avatar_id: member.avatar_id, id: member.id, name: member.name }} />
+        </PageSection>
         <PageSection className="pt-4 pb-4">
           <CurrentMemberSetting member={member} members={members} />
         </PageSection>

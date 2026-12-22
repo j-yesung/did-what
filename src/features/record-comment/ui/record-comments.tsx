@@ -2,6 +2,7 @@
 
 import type { Dispatch, SetStateAction } from "react";
 
+import type { MemberProfile } from "@/entities/member";
 import { LoadErrorAlert } from "@/shared/ui/load-error-alert";
 import { LoadMoreButton } from "@/shared/ui/load-more-button";
 import { Spinner } from "@/shared/ui/spinner";
@@ -13,7 +14,7 @@ import { CommentRow } from "./comment-row";
 type RecordCommentsProps = {
   count: number;
   draft?: string;
-  member: { id: string; name: string };
+  member: MemberProfile;
   onDraftChange?: Dispatch<SetStateAction<string>>;
   recordId: string;
 };
@@ -78,8 +79,7 @@ export function RecordComments({ count, draft: initialDraft, member, onDraftChan
         <CommentCreateForm
           disabled={submitDisabled}
           draft={draft}
-          memberId={member.id}
-          memberName={member.name}
+          member={member}
           onDraftChange={setDraft}
           onSubmit={submitComment}
         />

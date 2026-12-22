@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useSearchParams } from "next/navigation";
 
+import type { MemberProfile } from "@/entities/member";
 import { NOTIFICATIONS_QUERY_KEY } from "@/entities/notification";
 import { closeRecordSheet } from "@/entities/record/model/sheet/record-sheet";
 import { readRecordNotifications } from "@/features/notification/api/read-record-notifications";
@@ -15,16 +16,14 @@ import { isUuid } from "@/shared/lib/validation/is-uuid";
 
 import { RecordDetailBottomSheet } from "./record-detail-bottom-sheet";
 
-type Member = { id: string; name: string };
-
-export function RecordRouteSheet({ member }: { member: Member }) {
+export function RecordRouteSheet({ member }: { member: MemberProfile }) {
   const params = useSearchParams();
   const recordId = params?.get("recordDetail");
   if (!recordId || !isUuid(recordId)) return null;
   return <OpenRecordSheet key={recordId} member={member} recordId={recordId} />;
 }
 
-function OpenRecordSheet({ member, recordId }: { member: Member; recordId: string }) {
+function OpenRecordSheet({ member, recordId }: { member: MemberProfile; recordId: string }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const [open, setOpen] = useState(false);

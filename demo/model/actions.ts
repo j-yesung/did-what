@@ -235,7 +235,7 @@ export const createComment = (
   if (!record || !author) return fail("잠시 후 다시 시도해 주세요.");
 
   const comment: RecordComment = {
-    author: { name: author },
+    author: { avatar_id: null, name: author },
     author_member_id: authorId,
     body: input.body,
     created_at: now,
@@ -254,6 +254,11 @@ export const createComment = (
     ),
   };
 };
+
+export const setMemberAvatar = (state: DemoState, memberId: string, avatar: string | null): DemoState =>
+  changed(state, {
+    members: state.members.map((member) => (member.id === memberId ? { ...member, avatar_id: avatar } : member)),
+  });
 
 /** 본인 댓글만 지운다. 다른 구성원 댓글은 서버 조건(author_member_id)에 걸려 실패한다. */
 export const deleteComment = (state: DemoState, input: { commentId: string; recordId: string }, memberId: string) => {

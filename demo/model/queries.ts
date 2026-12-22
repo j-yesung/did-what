@@ -298,7 +298,15 @@ export const resolveDemoQuery = (state: DemoState, queryKey: readonly unknown[],
   }
 
   if (scope === "record-comments") {
-    const comments = data.comments.filter((comment) => comment.record_id === second);
+    const comments = data.comments
+      .filter((comment) => comment.record_id === second)
+      .map((comment) => ({
+        ...comment,
+        author: {
+          ...comment.author,
+          avatar_id: data.members.find(({ id }) => id === comment.author_member_id)?.avatar_id ?? null,
+        },
+      }));
     const { nextCursor, page } = pageByCreatedAt(
       comments,
       pageParam as RecordCommentCursor | null,

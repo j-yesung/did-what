@@ -223,6 +223,7 @@ const createMembers = (createdAt: string): AccountMember[] =>
     [jimin, "지민"],
     [seojun, "서준"],
   ].map(([id, name], index) => ({
+    avatar_id: null,
     created_at: timestampOf(createdAt, index),
     id,
     is_active: true,
@@ -265,7 +266,7 @@ export const createSeedState = (today: string): DemoState => {
     body: string,
     minute: number,
   ): RecordComment => ({
-    author: { name: author === jimin ? "지민" : "서준" },
+    author: { avatar_id: null, name: author === jimin ? "지민" : "서준" },
     author_member_id: author,
     body,
     created_at: timestampOf(recordDate(recordIndex), minute),

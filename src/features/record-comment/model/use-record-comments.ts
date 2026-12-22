@@ -13,6 +13,7 @@ import {
 
 import { type InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { MemberProfile } from "@/entities/member";
 import { RECORDS_QUERY_KEY } from "@/entities/record";
 import {
   normalizeCommentBody,
@@ -29,7 +30,7 @@ import { createComment, deleteComment } from "../api/comment-actions";
 
 type UseRecordCommentsProps = {
   draft?: string;
-  member: { id: string; name: string };
+  member: MemberProfile;
   onDraftChange?: Dispatch<SetStateAction<string>>;
   recordId: string;
 };
@@ -126,7 +127,7 @@ export const useRecordComments = ({
     runOptimistic(
       {
         comment: {
-          author: { name: member.name },
+          author: { avatar_id: member.avatar_id, name: member.name },
           author_member_id: member.id,
           body,
           created_at: now,

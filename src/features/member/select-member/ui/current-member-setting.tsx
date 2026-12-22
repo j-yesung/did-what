@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { type AccountMember, MemberAvatar } from "@/entities/member";
+import { type AccountMember, MemberAvatar, type MemberProfile } from "@/entities/member";
 import { FOCUS_RING, PRESS_FEEDBACK } from "@/shared/lib/interaction";
 import { getDirectionParticle } from "@/shared/lib/text/particle";
 import { cn } from "@/shared/lib/utils";
@@ -12,13 +12,7 @@ import { FieldDescription, FieldLegend, FieldSet } from "@/shared/ui/field";
 import { useSelectMember } from "../model/use-select-member";
 import { MemberSelect } from "./member-select";
 
-export function CurrentMemberSetting({
-  member,
-  members,
-}: {
-  member: Pick<AccountMember, "id" | "name">;
-  members: AccountMember[];
-}) {
+export function CurrentMemberSetting({ member, members }: { member: MemberProfile; members: AccountMember[] }) {
   const [open, setOpen] = useState(false);
   const activeMembers = members.filter((candidate) => candidate.is_active);
   const others = activeMembers.filter((candidate) => candidate.id !== member.id);
@@ -54,8 +48,7 @@ export function CurrentMemberSetting({
                 person.id === shown.id ? "left-0 z-2" : "left-7.5 z-1 scale-86 opacity-55",
               )}
               key={person.id}
-              memberId={person.id}
-              name={person.name}
+              member={person}
             />
           ))}
         </span>

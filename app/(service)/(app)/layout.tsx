@@ -36,7 +36,7 @@ async function AuthenticatedApp({ children }: { children: ReactNode }) {
       <PageBackSlot />
       <AppRouteTransitions>{children}</AppRouteTransitions>
       <BottomNavigation initialLoading={<AppLoading />} />
-      <RecordRouteSheet member={{ id: member.id, name: member.name }} />
+      <RecordRouteSheet member={{ avatar_id: member.avatar_id, id: member.id, name: member.name }} />
     </RecordSearchProvider>
   );
 }

@@ -2,7 +2,7 @@
 
 import { CheckIcon, WarningCircleIcon } from "@phosphor-icons/react";
 
-import { type AccountMember, MemberAvatar } from "@/entities/member";
+import { MemberAvatar, type MemberProfile } from "@/entities/member";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { ListRow } from "@/shared/ui/list-row";
 import { Spinner } from "@/shared/ui/spinner";
@@ -12,7 +12,7 @@ import { useSelectMember } from "../model/use-select-member";
 type MemberSelectProps = {
   currentMemberId?: string;
   destination?: string;
-  members: AccountMember[];
+  members: MemberProfile[];
   onSelected?: () => void;
 };
 
@@ -55,7 +55,7 @@ export function MemberSelect({ currentMemberId, destination, members, onSelected
                 }
               >
                 <span className="flex items-center gap-4">
-                  <MemberAvatar className="size-13 rounded-2xl text-xl" memberId={member.id} name={member.name} />
+                  <MemberAvatar className="size-13 rounded-2xl text-xl" member={member} />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="truncate font-semibold text-base">{member.name}</span>
                     {selected ? <span className="text-muted-foreground text-xs">현재 사용 중</span> : null}
