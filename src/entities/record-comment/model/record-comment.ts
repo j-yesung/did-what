@@ -27,7 +27,7 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 export type RecordComment = {
-  author: { name: string };
+  author: { avatar_id: string | null; name: string };
   author_member_id: string;
   body: string;
   created_at: string;

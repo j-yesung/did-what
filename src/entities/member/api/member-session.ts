@@ -18,7 +18,7 @@ const ONE_YEAR = 60 * 60 * 24 * 365;
 export const getAccountMembers = async (supabase: SupabaseClient<Database>, ownerId: string) => {
   const { data, error } = await supabase
     .from("account_members")
-    .select("id, name, is_active, created_at, updated_at, owner_id")
+    .select("id, name, avatar_id, is_active, created_at, updated_at, owner_id")
     .eq("owner_id", ownerId)
     .order("created_at");
 

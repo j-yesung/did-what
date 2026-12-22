@@ -65,8 +65,7 @@ export function CommentRow({ comment, continued, currentMemberId, onDelete }: Co
           {mine ? null : (
             <MemberAvatar
               className={cn("size-7 text-xs", continued && "invisible")}
-              memberId={comment.author_member_id}
-              name={comment.author.name}
+              member={{ ...comment.author, id: comment.author_member_id }}
             />
           )}
           <div className="flex min-w-0 flex-col">

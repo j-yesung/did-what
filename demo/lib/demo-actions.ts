@@ -1,8 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 
+import { getMemberAvatarUrl, type MemberProfile } from "@/entities/member";
 import { readRecordInput, validateRecordInput } from "@/entities/record";
 import { normalizeCommentBody } from "@/entities/record-comment";
 import { logout } from "@/features/auth/api/auth-actions";
+import { deleteMemberAvatar, saveMemberAvatar } from "@/features/member/edit-avatar/api/avatar-actions";
 import { selectMember } from "@/features/member/select-member/api/select-member";
 import { saveMetOn } from "@/features/met-on/api/actions";
 import { readAllNotifications } from "@/features/notification/api/read-all-notifications";
@@ -36,6 +38,14 @@ type Dependencies = {
 };
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const readDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
 
 const actionContext = () => ({ createId: () => crypto.randomUUID(), now: new Date().toISOString() });
 
@@ -196,6 +206,26 @@ export const createDemoOverrides = ({ navigate, queryClient }: Dependencies): De
         void queryClient.invalidateQueries();
         return undefined;
       },
+    ],
+    // 체험에서는 사진을 서버로 보내지 않고 이 탭에만 둔다. avatar_id 자리에 사진 주소를 그대로 담는다.
+    [getMemberAvatarUrl, ({ avatar_id }: Pick<MemberProfile, "avatar_id">) => avatar_id],
+    [
+      saveMemberAvatar,
+      async (memberId: string, formData: FormData) => {
+        const avatar = await readDataUrl(formData.get("avatar") as File);
+        return save(() => {
+          demoStore.set(actions.setMemberAvatar(demoStore.get(), memberId, avatar));
+          return { status: "success" as const };
+        });
+      },
+    ],
+    [
+      deleteMemberAvatar,
+      (memberId: string) =>
+        save(() => {
+          demoStore.set(actions.setMemberAvatar(demoStore.get(), memberId, null));
+          return { status: "success" as const };
+        }),
     ],
     [
       saveMetOn,

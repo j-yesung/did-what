@@ -6,10 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 import { AppLoading } from "@/app/ui/app-loading";
 import { AppNotFound } from "@/app/ui/app-not-found";
+import type { MemberProfile } from "@/entities/member";
 import { RecordSearchProvider } from "@/entities/record/ui/record-search-provider";
 import { getRegion, type RegionCode } from "@/entities/region/model/region";
 import { LogoutButton } from "@/features/auth";
-import { CurrentMemberSetting, MemberSelect } from "@/features/member/select-member";
+import { MemberAvatarSetting } from "@/features/member/edit-avatar/ui/member-avatar-setting";
+import { MemberSelect, SwitchMemberButton } from "@/features/member/select-member";
 import { MetOnSetting } from "@/features/met-on/ui/met-on-setting";
 import { PushToggle } from "@/features/push-notification";
 import { toExistingRecordLocationPlace } from "@/features/record/select-record-location";
@@ -48,9 +50,7 @@ import { demoStore, useDemoState } from "../model/store";
 import { DemoAnniversariesPage, DemoAnniversaryLink } from "./demo-anniversaries";
 import { useDemo } from "./demo-context";
 
-type Member = { id: string; name: string };
-
-export function DemoAppFrame({ children, member }: { children: ReactNode; member: Member }) {
+export function DemoAppFrame({ children, member }: { children: ReactNode; member: MemberProfile }) {
   return (
     <RecordSearchProvider>
       <Toolbar memberId={member.id} />
@@ -195,7 +195,7 @@ export function DemoPlaceDetailScreen({ placeId }: { placeId: string }) {
   return <PlaceDetailContent key={placeId} placeId={placeId} />;
 }
 
-export function DemoNotificationsScreen({ member }: { member: Member }) {
+export function DemoNotificationsScreen({ member }: { member: MemberProfile }) {
   return (
     <OverscrollBack fallbackHref={toDemoHref("/")}>
       <NotificationList memberId={member.id} />
@@ -203,7 +203,7 @@ export function DemoNotificationsScreen({ member }: { member: Member }) {
   );
 }
 
-export function DemoSettingsScreen({ member }: { member: Member }) {
+export function DemoSettingsScreen({ member }: { member: MemberProfile }) {
   const { members, metOn, theme } = useDemoState();
 
   return (
@@ -214,7 +214,7 @@ export function DemoSettingsScreen({ member }: { member: Member }) {
 
       <div className="flex flex-1 flex-col">
         <PageSection className="pt-4 pb-4">
-          <CurrentMemberSetting member={member} members={members} />
+          <MemberAvatarSetting member={member} />
         </PageSection>
         <PageSection className="pt-4 pb-4">
           <MetOnSetting metOn={metOn} />
@@ -225,8 +225,9 @@ export function DemoSettingsScreen({ member }: { member: Member }) {
         <PageSection className="pt-4 pb-4">
           <PushToggle />
         </PageSection>
-        <PageSection className="mt-auto pt-4">
+        <PageSection className="mt-auto flex flex-col gap-1 pt-4">
           <LogoutButton />
+          <SwitchMemberButton currentMemberId={member.id} members={members} />
         </PageSection>
       </div>
     </PageShell>

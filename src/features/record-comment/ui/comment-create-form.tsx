@@ -2,8 +2,9 @@ import { useLayoutEffect, useRef } from "react";
 
 import { ArrowUpIcon } from "@phosphor-icons/react";
 
-import { MemberAvatar } from "@/entities/member";
+import { MemberAvatar, type MemberProfile } from "@/entities/member";
 import { MAX_COMMENT_LENGTH } from "@/entities/record-comment";
+import { getDirectionParticle } from "@/shared/lib/text/particle";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
 
@@ -13,20 +14,12 @@ const COUNTER_FROM = MAX_COMMENT_LENGTH - 100;
 type CommentCreateFormProps = {
   disabled: boolean;
   draft: string;
-  memberId: string;
-  memberName: string;
+  member: MemberProfile;
   onDraftChange: (draft: string) => void;
   onSubmit: () => void;
 };
 
-export function CommentCreateForm({
-  disabled,
-  draft,
-  memberId,
-  memberName,
-  onDraftChange,
-  onSubmit,
-}: CommentCreateFormProps) {
+export function CommentCreateForm({ disabled, draft, member, onDraftChange, onSubmit }: CommentCreateFormProps) {
   const length = [...draft].length;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -58,9 +51,10 @@ export function CommentCreateForm({
     >
       <div className="flex min-h-14 items-start gap-3 rounded-[28px] bg-muted p-1.5">
         <div className="flex min-w-0 flex-1 items-start gap-3 pt-1">
-          <MemberAvatar memberId={memberId} name={memberName} />
+          <MemberAvatar member={member} />
           <label className="sr-only" htmlFor="record-comment-body">
-            {memberName}으로 댓글 남기기
+            {member.name}
+            {getDirectionParticle(member.name)} 댓글 남기기
           </label>
           <Textarea
             className="field-sizing-fixed min-h-9 resize-none overflow-hidden border-0 bg-transparent! px-0 py-2 shadow-none transition-[height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-0 motion-reduce:transition-none"

@@ -1,6 +1,7 @@
 import { requireMember } from "@/entities/member/server";
 import { LogoutButton } from "@/features/auth";
-import { CurrentMemberSetting } from "@/features/member/select-member";
+import { MemberAvatarSetting } from "@/features/member/edit-avatar/ui/member-avatar-setting";
+import { SwitchMemberButton } from "@/features/member/select-member";
 import { getMetOn } from "@/features/met-on/api/met-on";
 import { MetOnSetting } from "@/features/met-on/ui/met-on-setting";
 import { PushToggle } from "@/features/push-notification";
@@ -19,7 +20,7 @@ export async function SettingsPage() {
 
       <div className="flex flex-1 flex-col">
         <PageSection className="pt-4 pb-4">
-          <CurrentMemberSetting member={member} members={members} />
+          <MemberAvatarSetting member={{ avatar_id: member.avatar_id, id: member.id, name: member.name }} />
         </PageSection>
         <PageSection className="pt-4 pb-4">
           <MetOnSetting metOn={metOn} />
@@ -30,8 +31,9 @@ export async function SettingsPage() {
         <PageSection className="pt-4 pb-4">
           <PushToggle />
         </PageSection>
-        <PageSection className="mt-auto pt-4">
+        <PageSection className="mt-auto flex flex-col gap-1 pt-4">
           <LogoutButton />
+          <SwitchMemberButton currentMemberId={member.id} members={members} />
         </PageSection>
       </div>
     </PageShell>

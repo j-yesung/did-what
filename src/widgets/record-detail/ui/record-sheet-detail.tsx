@@ -5,7 +5,7 @@ import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 import { DotsThreeVerticalIcon, NotePencilIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 
-import { MemberAvatar } from "@/entities/member";
+import { MemberAvatar, type MemberProfile } from "@/entities/member";
 import { RecordDetailHeader, recordDetailQueryOptions } from "@/entities/record";
 import { DeleteRecordConfirm } from "@/features/record/delete-record/ui/delete-record-confirm";
 import { RecordComments } from "@/features/record-comment/ui/record-comments";
@@ -18,7 +18,7 @@ import { RecordDetailSections } from "./record-detail-sections";
 
 type RecordSheetDetailProps = {
   draft: string;
-  member: { id: string; name: string };
+  member: MemberProfile;
   onDeleted: () => void;
   onMissing?: () => void;
   onDraftChange: Dispatch<SetStateAction<string>>;
@@ -82,8 +82,7 @@ export function RecordSheetDetail({
                   record.author ? (
                     <MemberAvatar
                       className="relative -top-0.5 mr-1 inline-flex size-6 align-middle text-xs tracking-normal"
-                      memberId={record.author.id}
-                      name={record.author.name}
+                      member={record.author}
                     />
                   ) : null
                 }
