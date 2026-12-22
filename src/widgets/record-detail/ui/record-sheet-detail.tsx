@@ -77,10 +77,10 @@ export function RecordSheetDetail({
         </div>
       </BottomSheet.Header>
       <div
-        className="flex min-h-0 flex-1 scroll-pt-[calc(var(--bottom-sheet-bar-top)+var(--toolbar-height))] scroll-pb-28 flex-col overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex min-h-0 flex-1 scroll-pt-[calc(var(--bottom-sheet-bar-top)+var(--toolbar-height))] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         onScroll={(event) => setTitleShown(event.currentTarget.scrollTop > TITLE_SCROLL_OFFSET)}
       >
-        <div className="flex grow flex-col px-6 pt-[calc(var(--bottom-sheet-bar-top)+var(--toolbar-height)+--spacing(5))]">
+        <div className="flex grow flex-col px-6 pt-[calc(var(--bottom-sheet-bar-top)+var(--toolbar-height)+--spacing(5))] pb-[max(--spacing(5),calc(env(safe-area-inset-bottom)-var(--drawer-keyboard-inset,0px)))]">
           {recordQuery.isSuccess && !record ? (
             <LoadErrorAlert icon={<NotePencilIcon aria-hidden="true" />} title="기록을 찾을 수 없어요" />
           ) : recordQuery.isError ? (
@@ -91,7 +91,7 @@ export function RecordSheetDetail({
               title="기록을 불러오지 못했어요"
             />
           ) : record ? (
-            <div className="flex grow flex-col gap-6 [&>section]:-mx-6 [&>section]:border-muted [&>section]:border-t-10 [&>section]:px-6 [&>section]:pt-6">
+            <div className="flex grow flex-col gap-6 [&>section:last-child]:mt-auto [&>section]:-mx-6 [&>section]:border-muted [&>section]:border-t-10 [&>section]:px-6 [&>section]:pt-6">
               <RecordDetailHeader
                 authorAvatar={
                   record.author ? (
@@ -108,7 +108,6 @@ export function RecordSheetDetail({
               <RecordComments
                 count={record.record_comments?.[0]?.count ?? 0}
                 draft={draft}
-                formClassName="sticky bottom-0 z-10 -mx-6 mt-auto bg-linear-to-t from-70% from-surface to-transparent px-4 pt-4 pb-[max(--spacing(4),calc(env(safe-area-inset-bottom)-6px-var(--drawer-keyboard-inset,0px)))]"
                 member={member}
                 onDraftChange={onDraftChange}
                 recordId={record.id}

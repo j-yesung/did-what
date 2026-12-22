@@ -12,7 +12,6 @@ import { Textarea } from "@/shared/ui/textarea";
 const COUNTER_FROM = MAX_COMMENT_LENGTH - 100;
 
 type CommentCreateFormProps = {
-  className?: string;
   disabled: boolean;
   draft: string;
   member: MemberProfile;
@@ -20,14 +19,7 @@ type CommentCreateFormProps = {
   onSubmit: () => void;
 };
 
-export function CommentCreateForm({
-  className,
-  disabled,
-  draft,
-  member,
-  onDraftChange,
-  onSubmit,
-}: CommentCreateFormProps) {
+export function CommentCreateForm({ disabled, draft, member, onDraftChange, onSubmit }: CommentCreateFormProps) {
   const length = [...draft].length;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -51,7 +43,7 @@ export function CommentCreateForm({
 
   return (
     <form
-      className={className}
+      className="mt-5"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();
@@ -65,7 +57,7 @@ export function CommentCreateForm({
             {getDirectionParticle(member.name)} 댓글 남기기
           </label>
           <Textarea
-            className="field-sizing-fixed max-h-32 min-h-9 resize-none overflow-y-auto border-0 bg-transparent! px-0 py-2 shadow-none transition-[height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-0 motion-reduce:transition-none"
+            className="field-sizing-fixed min-h-9 resize-none overflow-hidden border-0 bg-transparent! px-0 py-2 shadow-none transition-[height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-0 motion-reduce:transition-none"
             aria-describedby={length >= COUNTER_FROM ? "record-comment-count" : undefined}
             id="record-comment-body"
             maxLength={MAX_COMMENT_LENGTH}
