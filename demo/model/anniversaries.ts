@@ -18,10 +18,10 @@ export const getAnniversaryCardStyle = (value: string | null): DemoAnniversaryCa
   ANNIVERSARY_CARD_STYLES.find((style) => style.value === value)?.value ?? "night";
 
 export const saveAnniversary = (state: DemoState, draft: AnniversaryDraft): DemoActionResult => {
-  const { anniversary, message } = prepareAnniversary(draft, state.today);
+  const current = state.anniversaries.find(({ id }) => id === draft.id);
+  const { anniversary, message } = prepareAnniversary(draft, state.today, current?.date);
   if (!anniversary) return { message, ok: false };
-  const exists = state.anniversaries.some(({ id }) => id === anniversary.id);
-  const anniversaries = exists
+  const anniversaries = current
     ? state.anniversaries.map((item) => (item.id === anniversary.id ? anniversary : item))
     : [...state.anniversaries, anniversary];
   return { ok: true, state: { ...state, anniversaries, changed: true } };

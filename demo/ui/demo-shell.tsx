@@ -46,7 +46,7 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
-    guide: "홈의 기념일 카드를 눌러 목록을 열어 보세요. 목록에서 기념일을 추가하거나 삭제할 수 있어요.",
+    guide: "홈의 기념일 카드를 눌러 목록을 열어 보세요. 목록에서 기념일을 추가하거나 수정·삭제할 수 있어요.",
     icon: HouseIcon,
     id: "home",
     label: "홈",

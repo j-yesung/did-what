@@ -6,7 +6,7 @@ import { ANNIVERSARIES_QUERY_KEY, anniversariesQueryOptions } from "@/entities/a
 import { LoadErrorAlert } from "@/shared/ui/load-error-alert";
 import { Spinner } from "@/shared/ui/spinner";
 
-import { createAnniversary, deleteAnniversary } from "../api/actions";
+import { createAnniversary, deleteAnniversary, updateAnniversary } from "../api/actions";
 import { AnniversaryManagement } from "./anniversary-management";
 
 export function AnniversaryManager({ today }: { today: string }) {
@@ -28,6 +28,11 @@ export function AnniversaryManager({ today }: { today: string }) {
       today={today}
       onCreate={async (draft) => {
         const result = await createAnniversary(draft);
+        if (result.status === "success") await queryClient.invalidateQueries({ queryKey: ANNIVERSARIES_QUERY_KEY });
+        return result;
+      }}
+      onUpdate={async (draft) => {
+        const result = await updateAnniversary(draft);
         if (result.status === "success") await queryClient.invalidateQueries({ queryKey: ANNIVERSARIES_QUERY_KEY });
         return result;
       }}

@@ -2,7 +2,7 @@
 
 import { type ReactNode, useState } from "react";
 
-import { TrashIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
 import type { Anniversary, AnniversaryActionResult, AnniversaryDraft } from "@/entities/anniversary/model/types";
 import { formatMonthDay } from "@/shared/lib/date/format-date";
@@ -20,6 +20,7 @@ type AnniversaryManagementProps = {
   renderListLabel?: (anniversary: Anniversary) => ReactNode;
   formStyle?: "night" | "date" | "line";
   onCreate: (anniversary: AnniversaryDraft) => Promise<AnniversaryActionResult>;
+  onUpdate: (anniversary: AnniversaryDraft) => Promise<AnniversaryActionResult>;
   onDelete: (id: string) => Promise<AnniversaryActionResult>;
 };
 
@@ -29,6 +30,7 @@ export function AnniversaryManagement({
   renderListLabel,
   formStyle,
   onCreate,
+  onUpdate,
   onDelete,
 }: AnniversaryManagementProps) {
   const [removal, setRemoval] = useState<{ anniversary: Anniversary; open: boolean } | null>(null);
@@ -73,26 +75,52 @@ export function AnniversaryManagement({
                   title={anniversary.name}
                 />
               )}
-              <IconButton
-                aria-label={`${anniversary.name} 삭제`}
-                className="size-13"
-                disabled={deleting}
-                icon={TrashIcon}
-                iconSize={18}
-                onClick={() => {
-                  setError("");
-                  setRemoval({ anniversary, open: true });
-                }}
-                type="button"
-                variant="danger"
-              />
+              <div className="-mr-3 flex shrink-0">
+                <AnniversarySheet
+                  anniversary={anniversary}
+                  formStyle={formStyle}
+                  onSave={onUpdate}
+                  today={today}
+                  trigger={
+                    <IconButton
+                      aria-label={`${anniversary.name} 수정`}
+                      disabled={deleting}
+                      icon={PencilSimpleIcon}
+                      iconSize={18}
+                      type="button"
+                    />
+                  }
+                />
+                <IconButton
+                  aria-label={`${anniversary.name} 삭제`}
+                  disabled={deleting}
+                  icon={TrashIcon}
+                  iconSize={18}
+                  onClick={() => {
+                    setError("");
+                    setRemoval({ anniversary, open: true });
+                  }}
+                  type="button"
+                  variant="danger"
+                />
+              </div>
             </li>
           ))}
         </ul>
       )}
       <div aria-hidden="true" className="h-16 shrink-0" />
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-(--app-width) bg-[linear-gradient(transparent,var(--color-background)_32px)] px-5 pt-8 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] [&>*]:pointer-events-auto">
-        <AnniversarySheet formStyle={formStyle} onCreate={onCreate} today={today} />
+        <AnniversarySheet
+          formStyle={formStyle}
+          onSave={onCreate}
+          today={today}
+          trigger={
+            <Button fullWidth size="large" type="button">
+              <PlusIcon aria-hidden="true" data-icon="inline-start" />
+              기념일 추가
+            </Button>
+          }
+        />
       </div>
       <ConfirmDialog
         cancelButton={

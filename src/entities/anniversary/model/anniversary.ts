@@ -15,13 +15,13 @@ const getNextDate = (monthDay: string, from: string) => {
   return null;
 };
 
-export const prepareAnniversary = (input: AnniversaryDraft, today: string) => {
+export const prepareAnniversary = (input: AnniversaryDraft, today: string, currentDate = today) => {
   if (typeof input?.name !== "string" || !input.name.trim()) return { message: "기념일 이름을 입력해 주세요." };
   if (typeof input.monthDay !== "string" || !isIsoDate(`2000-${input.monthDay}`)) {
     return { message: "올바른 날짜를 골라 주세요." };
   }
 
-  const date = getNextDate(input.monthDay, today);
+  const date = getNextDate(input.monthDay, currentDate < today ? currentDate : today);
   if (!date) return { message: "올바른 날짜를 골라 주세요." };
   return { anniversary: { date, id: input.id, name: input.name.trim() } satisfies Anniversary };
 };

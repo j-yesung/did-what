@@ -1,22 +1,22 @@
 "use client";
 
-import { type FormEvent, useId, useState } from "react";
+import { type FormEvent, type ReactElement, useId, useState } from "react";
 
-import { PlusIcon } from "@phosphor-icons/react";
-
-import type { AnniversaryActionResult, AnniversaryDraft } from "@/entities/anniversary/model/types";
+import type { Anniversary, AnniversaryActionResult, AnniversaryDraft } from "@/entities/anniversary/model/types";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
 
 import { AnniversaryFields } from "./anniversary-fields";
 
 type AnniversarySheetProps = {
+  anniversary?: Anniversary;
   today: string;
   formStyle?: "night" | "date" | "line";
-  onCreate: (anniversary: AnniversaryDraft) => Promise<AnniversaryActionResult>;
+  onSave: (anniversary: AnniversaryDraft) => Promise<AnniversaryActionResult>;
+  trigger: ReactElement;
 };
 
-export function AnniversarySheet({ today, formStyle, onCreate }: AnniversarySheetProps) {
+export function AnniversarySheet({ anniversary, today, formStyle, onSave, trigger }: AnniversarySheetProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<AnniversaryDraft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -27,7 +27,11 @@ export function AnniversarySheet({ today, formStyle, onCreate }: AnniversaryShee
     if (busy) return;
     if (nextOpen) {
       setError("");
-      setDraft({ monthDay: today.slice(5), id: crypto.randomUUID(), name: "" });
+      setDraft({
+        id: anniversary?.id ?? crypto.randomUUID(),
+        monthDay: (anniversary?.date ?? today).slice(5),
+        name: anniversary?.name ?? "",
+      });
     }
     setOpen(nextOpen);
   };
@@ -38,7 +42,7 @@ export function AnniversarySheet({ today, formStyle, onCreate }: AnniversaryShee
     setBusy(true);
     setError("");
     try {
-      const result = await onCreate(draft);
+      const result = await onSave(draft);
       if (result.status === "error") setError(result.message ?? "기념일을 저장하지 못했어요.");
       else setOpen(false);
     } catch {
@@ -50,15 +54,12 @@ export function AnniversarySheet({ today, formStyle, onCreate }: AnniversaryShee
 
   return (
     <BottomSheet onOpenChange={handleOpenChange} open={open} showSwipeHandle>
-      <BottomSheet.Trigger render={<Button fullWidth size="large" type="button" />}>
-        <PlusIcon aria-hidden="true" data-icon="inline-start" />
-        기념일 추가
-      </BottomSheet.Trigger>
+      <BottomSheet.Trigger render={trigger} />
       <BottomSheet.VirtualKeyboardProvider>
         <BottomSheet.Content>
           <BottomSheet.Header>
             <BottomSheet.Title className="text-left font-bold text-xl tracking-[-0.03em]">
-              기념일 추가
+              {anniversary ? "기념일 수정" : "기념일 추가"}
             </BottomSheet.Title>
           </BottomSheet.Header>
           <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-4">
