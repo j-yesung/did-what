@@ -1,0 +1,727 @@
+diff --git a/dist/index.d.cts b/dist/index.d.cts
+--- a/dist/index.d.cts
++++ b/dist/index.d.cts
+@@ -1,5 +1,7 @@
+ 
+ import { ButtonHTMLAttributes, CSSProperties, ElementType, ForwardRefExoticComponent, HTMLAttributes, InputHTMLAttributes, LiHTMLAttributes, ReactElement, ReactNode, RefAttributes, SelectHTMLAttributes } from "react";
++export declare function usePress(ref: React.RefObject<HTMLElement | null>, active?: boolean, ignoreSelector?: string): void;
+ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
++  as?: ElementType;
+   /** Shown before the label. On its own, the button is a circle; give it an `aria-label`. */
+   icon?: ReactNode;
+@@ -59,4 +61,6 @@
+ export declare const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<HTMLInputElement>>;
+ interface MenuItem {
++  href?: string;
++  selected?: boolean;
+   label: ReactNode;
+   /** Drawn ahead of the label. Where any action has one, the labels of all line up past it. */
+@@ -135,4 +139,5 @@
+ export declare const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInputElement>>;
+ interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
++  link?: ElementType;
+   items: MenuEntry[];
+   /** Names the trigger and the menu for assistive technology. */
+diff --git a/dist/index.js b/dist/index.js
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -82,5 +82,6 @@
+ 		s.paint(s.value);
+ 	}
+-	if (moving.size) frame = requestAnimationFrame(tick$2);
++	// A spring can start another spring while painting this frame.
++	if (moving.size && !frame) frame = requestAnimationFrame(tick$2);
+ }
+ function prefersReducedMotion() {
+@@ -97,4 +98,5 @@
+ 	};
+ 	return {
++		get velocity() { return s.velocity; },
+ 		paint: () => paint(s.value),
+ 		set(target, instant = false, velocity) {
+@@ -3197,6 +3199,5 @@
+ 		observer.observe(document.documentElement, {
+ 			attributes: true,
+-			attributeFilter: ["data-theme"],
+-			subtree: true
++			attributeFilter: ["data-theme", "class"]
+ 		});
+ 		const scheme = matchMedia("(prefers-color-scheme: dark)");
+@@ -4135,5 +4136,5 @@
+ const HELD = 120;
+ /** `active` turns it off for glass that only sometimes answers a press. */
+-function usePress(ref, active = true) {
++function usePress(ref, active = true, ignoreSelector) {
+ 	useEffect(() => {
+ 		const el = ref.current;
+@@ -4208,4 +4209,5 @@
+ 		};
+ 		const down = (event) => {
++			if (ignoreSelector && event.target instanceof Element && event.target.closest(ignoreSelector)) return;
+ 			if (!event.isPrimary || event.button !== 0 || pointer || el.matches(":disabled, [aria-disabled='true']")) return;
+ 			lift();
+@@ -4246,4 +4248,5 @@
+ 		};
+ 		const keyDown = (event) => {
++			if (ignoreSelector && event.target instanceof Element && event.target.closest(ignoreSelector)) return;
+ 			if (event.repeat || key || pointer || event.metaKey || event.ctrlKey || event.altKey) return;
+ 			if (event.key !== "Enter" && event.key !== " ") return;
+@@ -4326,5 +4329,5 @@
+ 			el.style.removeProperty("translate");
+ 		};
+-	}, [ref, active]);
++	}, [ref, active, ignoreSelector]);
+ }
+ // src/spinner.tsx
+@@ -4354,5 +4357,5 @@
+ /** How wide it's laid out, to the fraction of a pixel, whatever a press has scaled it to. */
+ const widthOf = (el) => parseFloat(getComputedStyle(el).width) || el.offsetWidth;
+-const Button = /* @__PURE__ */ forwardRef(function Button({ icon, variant = "glass", destructive, tint, loading, size, children, className, style, type = "button", onClick, ...props }, forwardedRef) {
++const Button = /* @__PURE__ */ forwardRef(function Button({ as: Root = "button", icon, variant = "glass", destructive, tint, loading, size, children, className, style, type = "button", onClick, ...props }, forwardedRef) {
+ 	const ref = useRef(null);
+ 	useImperativeHandle(forwardedRef, () => ref.current);
+@@ -4456,5 +4459,5 @@
+ 		spin
+ 	]);
+-	return /* @__PURE__ */ jsxs("button", {
++	return /* @__PURE__ */ jsxs(Root, {
+ 		ref,
+ 		type,
+@@ -5006,5 +5009,5 @@
+ }
+ /** What a menu's card lists, over the plate that lights the row under the pointer. */
+-function Rows({ items, plate }) {
++function Rows({ items, plate, link = "a" }) {
+ 	const icons = items.some((item) => item !== "separator" && item.icon != null);
+ 	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
+@@ -5015,7 +5018,9 @@
+ 		role: "separator",
+ 		className: "lg-menu-separator"
+-	}, index) : /* @__PURE__ */ jsxs("button", {
+-		type: "button",
+-		role: "menuitem",
++	}, index) : /* @__PURE__ */ jsxs(item.href && !item.disabled ? link : "button", {
++		type: item.href && !item.disabled ? void 0 : "button",
++		href: item.disabled ? void 0 : item.href,
++		role: item.selected == null ? "menuitem" : "menuitemradio",
++		"aria-checked": item.selected,
+ 		className: "lg-menu-item",
+ 		"data-index": index,
+@@ -5063,4 +5068,7 @@
+ */
+ function listen(card, highlight, on) {
++	const content = card.querySelector(".lg-menu-content");
++	const resize = new ResizeObserver(() => card.toggleAttribute("data-scrollable", content.scrollHeight > content.clientHeight + 1));
++	if (content) resize.observe(content);
+ 	const rows = () => [...card.querySelectorAll(".lg-menu-item:not(:disabled)")];
+ 	const offset = {
+@@ -5094,5 +5102,5 @@
+ 	};
+ 	const down = (event) => {
+-		if (!event.isPrimary || event.button !== 0) return;
++		if (!event.isPrimary || event.button !== 0 || (event.pointerType === "touch" && card.hasAttribute("data-scrollable"))) return;
+ 		gesture = {
+ 			id: event.pointerId,
+@@ -5185,4 +5193,5 @@
+ 			y
+ 		].forEach((spring) => spring.stop());
++		resize.disconnect();
+ 		card.removeEventListener("pointerdown", down);
+ 		card.removeEventListener("pointermove", move);
+@@ -5837,5 +5846,5 @@
+ 	]
+ });
+-const Menu = /* @__PURE__ */ forwardRef(function Menu({ items, "aria-label": label, icon = ellipsis, align = "end", className, ...props }, ref) {
++const Menu = /* @__PURE__ */ forwardRef(function Menu({ link, items, "aria-label": label, icon = ellipsis, align = "end", className, ...props }, ref) {
+ 	const [phase, setPhase] = useState("closed");
+ 	const triggerRef = useRef(null);
+@@ -6029,4 +6038,5 @@
+ 					children: /* @__PURE__ */ jsx(Rows, {
+ 						items,
++						link,
+ 						plate: plateRef
+ 					})
+@@ -6612,8 +6622,8 @@
+ ];
+ const REST = [
+-	1024,
+-	58.9,
+-	676,
+-	47.8
++	438.65,
++	41.888,
++	438.65,
++	41.888
+ ];
+ const UNDER = .5;
+@@ -6654,4 +6664,8 @@
+ 	let growX = 16;
+ 	let growY = 12;
++	let squashX = 0;
++	let travel = 0;
++	let goal = 0;
++	let squash = 0;
+ 	let active = -1;
+ 	let shown = false;
+@@ -6662,6 +6676,6 @@
+ 		lift: 0
+ 	};
+-	const refraction = createLens(lens, lensed, options, labels);
+-	const backdrop = bendsBackdrop && refractsBackdrop() ? createBackdropLens(lens, options) : null;
++	const refraction = lens && createLens(lens, lensed, options, labels);
++	const backdrop = lens && bendsBackdrop && refractsBackdrop() ? createBackdropLens(lens, options) : null;
+ 	let lensing = false;
+ 	const mark = () => bar.toggleAttribute("data-away", active < 0 || Math.abs(state.x - active * slot) > .5);
+@@ -6672,5 +6686,7 @@
+ 		inset = parseFloat(style.getPropertyValue("--lg-thumb-inset")) || 0;
+ 		width = slot - 2 * inset;
++		if (!lens) return;
+ 		height = lens.offsetHeight;
++		squashX = parseFloat(style.getPropertyValue("--lg-lens-squash")) || 0;
+ 		growX = parseFloat(style.getPropertyValue("--lg-lens-grow-x")) || 0;
+ 		growY = parseFloat(style.getPropertyValue("--lg-lens-grow-y")) || 0;
+@@ -6678,6 +6694,12 @@
+ 	const paint = () => {
+ 		const { x, lift } = state;
+-		const sx = 1 + growX / width * lift;
+-		const sy = 1 + growY / height * lift;
++		if (!lens) {
++			tint.style.transform = `translateX(${x}px)`;
++			mark();
++			return;
++		}
++		const stretch = 1 + squashX / Math.max(width, 1) * squash;
++		const sx = (1 + growX / width * lift) * stretch;
++		const sy = (1 + growY / height * lift) / stretch;
+ 		const transform = `translateX(${x}px) scale(${sx}, ${sy})`;
+ 		lens.style.transform = tint.style.transform = transform;
+@@ -6701,18 +6723,40 @@
+ 		backdrop?.update(under);
+ 	};
++	let pending = false;
++	let disposed = false;
++	const schedulePaint = () => {
++		if (pending || disposed) return;
++		pending = true;
++		queueMicrotask(() => {
++			pending = false;
++			if (!disposed) paint();
++		});
++	};
++	const flex = createSpring(0, 300, 14, (value) => {
++		squash = value;
++		schedulePaint();
++	});
+ 	const x = createSpring(0, REST[0], REST[1], (value) => {
+ 		state.x = value;
+-		paint();
++		if (squashX) {
++			const impulse = travel && Math.abs(goal - value) < slot * .15;
++			flex.set(Math.min(1, Math.abs(x.velocity) / Math.max(slot, 1) / 8), false, impulse ? -30 * travel : void 0);
++			if (impulse) travel = 0;
++		}
++		schedulePaint();
+ 	});
+ 	const lift = createSpring(0, REST[2], REST[3], (value) => {
+ 		state.lift = value;
+-		paint();
++		schedulePaint();
+ 	});
+ 	const move = (target, lifted, instant = false) => {
+-		const [slideStiffness, slideDamping, liftStiffness, liftDamping] = gesture ? DRAG : REST;
++		const [, , liftStiffness, liftDamping] = gesture ? DRAG : REST;
++		const [slideStiffness, slideDamping] = gesture?.moved ? DRAG : REST;
+ 		x.tune(slideStiffness, slideDamping);
+ 		lift.tune(liftStiffness, liftDamping);
++		goal = target;
++		if (instant) travel = 0;
+ 		x.set(target, instant);
+-		lift.set(lifted ? 1 : 0, instant);
++		if (lens) lift.set(lifted ? 1 : 0, instant);
+ 	};
+ 	const settle = (instant = false) => {
+@@ -6727,4 +6771,5 @@
+ 	const position = (event) => clamp$1(gesture.anchor + (event.clientX - gesture.x) / gesture.scale, 0, slot * (tabs.length - 1));
+ 	const light = (event, box, scale) => {
++		if (!lens) return;
+ 		const x = (event.clientX - box.left) / scale;
+ 		glass.style.setProperty("--lg-x", `${clamp$1(x / (box.width / scale) * 100, 0, 100)}%`);
+@@ -6735,5 +6780,5 @@
+ 		gesture = null;
+ 		delete bar.dataset.lifted;
+-		delete lens.dataset.pressed;
++		if (lens) delete lens.dataset.pressed;
+ 		if (old && bar.hasPointerCapture(old.id)) bar.releasePointerCapture(old.id);
+ 		return old;
+@@ -6742,5 +6787,5 @@
+ 	const fit = () => {
+ 		measure();
+-		bar.toggleAttribute("data-light", parseFloat(getComputedStyle(lens).getPropertyValue("--lg-lens-shine")) < 0);
++		if (lens) bar.toggleAttribute("data-light", parseFloat(getComputedStyle(lens).getPropertyValue("--lg-lens-shine")) < 0);
+ 		backdrop?.refit();
+ 	};
+@@ -6753,18 +6798,24 @@
+ 		fit();
+ 		const box = bar.getBoundingClientRect();
++		const scale = bar.offsetWidth && box.width ? box.width / bar.offsetWidth : 1;
++		const offset = (event.clientX - box.left) / scale - padding - inset - state.x;
++		const caught = shown && Math.abs(x.velocity) > 1 && offset >= 0 && offset < width;
++		if (caught) x.set(state.x, true);
++		const distance = Math.abs(tabs.indexOf(tab) * slot - state.x) / Math.max(slot, 1);
++		travel = squashX && shown && !caught && distance >= .5 ? Math.min(distance, 1) : 0;
+ 		gesture = {
+ 			id: event.pointerId,
+ 			x: event.clientX,
+-			anchor: tabs.indexOf(tab) * slot,
++			anchor: caught ? state.x : tabs.indexOf(tab) * slot,
+ 			moved: false,
+ 			box,
+-			scale: bar.offsetWidth && box.width ? box.width / bar.offsetWidth : 1,
++			scale,
+ 			at: performance.now()
+ 		};
+ 		suppressClick = false;
+ 		bar.dataset.lifted = "";
+-		bar.dataset.refracting = "";
++		if (lens) bar.dataset.refracting = "";
+ 		delete bar.dataset.hidden;
+-		lens.dataset.pressed = "";
++		if (lens) lens.dataset.pressed = "";
+ 		light(event, box, gesture.scale);
+ 		move(gesture.anchor, true, !shown);
+@@ -6775,4 +6826,5 @@
+ 		if (!gesture.moved && Math.abs(event.clientX - gesture.x) > 6) {
+ 			gesture.moved = true;
++			travel = 0;
+ 			bar.setPointerCapture(event.pointerId);
+ 		}
+@@ -6851,5 +6903,5 @@
+ 	window.addEventListener("blur", reset);
+ 	observer.observe(bar);
+-	const ready = ahead ? rehearse$2(bar, options, bendsBackdrop, () => gesture ? -1 : active) : () => {};
++	const ready = lens && ahead ? rehearse$2(bar, options, bendsBackdrop, () => gesture ? -1 : active) : () => {};
+ 	return {
+ 		setActive(index) {
+@@ -6866,9 +6918,11 @@
+ 		},
+ 		destroy() {
++			disposed = true;
+ 			ready();
+ 			cancelAnimationFrame(settleFrame);
+ 			x.stop();
+ 			lift.stop();
+-			refraction.destroy();
++			flex.stop();
++			refraction?.destroy();
+ 			backdrop?.destroy();
+ 			observer.disconnect();
+@@ -6967,4 +7021,5 @@
+ const Segments = /* @__PURE__ */ forwardRef(function Segments({ kind, items, value: valueProp, defaultValue = null, onValueChange, link: Link = "a", className, style, ...props }, forwardedRef) {
+ 	const segmented = kind === "segmented";
++	const plain = !segmented && props["data-plain"] === "";
+ 	const barRef = useRef(null);
+ 	useImperativeHandle(forwardedRef, () => barRef.current);
+@@ -7016,5 +7071,5 @@
+ 			controller.current = null;
+ 		};
+-	}, [signature, segmented]);
++	}, [signature, segmented, plain]);
+ 	useLayout(() => {
+ 		controller.current?.setActive(selected);
+@@ -7032,5 +7087,5 @@
+ 		...props,
+ 		children: [
+-			/* @__PURE__ */ jsx("span", {
++			!plain && /* @__PURE__ */ jsx("span", {
+ 				ref: glassRef,
+ 				className: "lg-glass lg-tab-bar-glass",
+@@ -7070,5 +7125,5 @@
+ 				}, item.value))
+ 			}),
+-			/* @__PURE__ */ jsx("span", {
++			!plain && /* @__PURE__ */ jsx("span", {
+ 				ref: lensedRef,
+ 				className: "lg-tab-labels lg-tab-lensed",
+@@ -7084,5 +7139,5 @@
+ 				className: "lg-tab-tint",
+ 				"aria-hidden": true,
+-				children: /* @__PURE__ */ jsx("span", {
++				children: !plain && /* @__PURE__ */ jsx("span", {
+ 					ref: rowRef,
+ 					className: "lg-tab-row",
+@@ -7093,5 +7148,5 @@
+ 				})
+ 			}),
+-			/* @__PURE__ */ jsx("span", {
++			!plain && /* @__PURE__ */ jsx("span", {
+ 				ref: lensRef,
+ 				className: "lg-glass lg-tab-lens",
+@@ -8847,3 +8902,3 @@
+ // src/index.ts
+ insertStyles(styles_default);
+-export { Button, Checkbox, Combobox, ContextMenu, Dialog, Glass, Input, Menu, Modal, ModalAction, ModalBody, ModalClose, ModalFooter, ModalHeader, ModalTitle, Progress, RadioGroup, ScrollArea, SearchField, SegmentedControl, Select, Sheet, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarSeparator, SidebarTrigger, Slider, Spinner, Stepper, Switch, TabBar, Toolbar, ToolbarTitle, useSidebar };
++export { usePress, Button, Checkbox, Combobox, ContextMenu, Dialog, Glass, Input, Menu, Modal, ModalAction, ModalBody, ModalClose, ModalFooter, ModalHeader, ModalTitle, Progress, RadioGroup, ScrollArea, SearchField, SegmentedControl, Select, Sheet, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarSeparator, SidebarTrigger, Slider, Spinner, Stepper, Switch, TabBar, Toolbar, ToolbarTitle, useSidebar };
+diff --git a/dist/index.cjs b/dist/index.cjs
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -83,5 +83,6 @@
+ 		s.paint(s.value);
+ 	}
+-	if (moving.size) frame = requestAnimationFrame(tick$2);
++	// A spring can start another spring while painting this frame.
++	if (moving.size && !frame) frame = requestAnimationFrame(tick$2);
+ }
+ function prefersReducedMotion() {
+@@ -98,4 +99,5 @@
+ 	};
+ 	return {
++		get velocity() { return s.velocity; },
+ 		paint: () => paint(s.value),
+ 		set(target, instant = false, velocity) {
+@@ -3198,6 +3200,5 @@
+ 		observer.observe(document.documentElement, {
+ 			attributes: true,
+-			attributeFilter: ["data-theme"],
+-			subtree: true
++			attributeFilter: ["data-theme", "class"]
+ 		});
+ 		const scheme = matchMedia("(prefers-color-scheme: dark)");
+@@ -4136,5 +4137,5 @@
+ const HELD = 120;
+ /** `active` turns it off for glass that only sometimes answers a press. */
+-function usePress(ref, active = true) {
++function usePress(ref, active = true, ignoreSelector) {
+ 	(0, react.useEffect)(() => {
+ 		const el = ref.current;
+@@ -4209,4 +4210,5 @@
+ 		};
+ 		const down = (event) => {
++			if (ignoreSelector && event.target instanceof Element && event.target.closest(ignoreSelector)) return;
+ 			if (!event.isPrimary || event.button !== 0 || pointer || el.matches(":disabled, [aria-disabled='true']")) return;
+ 			lift();
+@@ -4247,4 +4249,5 @@
+ 		};
+ 		const keyDown = (event) => {
++			if (ignoreSelector && event.target instanceof Element && event.target.closest(ignoreSelector)) return;
+ 			if (event.repeat || key || pointer || event.metaKey || event.ctrlKey || event.altKey) return;
+ 			if (event.key !== "Enter" && event.key !== " ") return;
+@@ -4327,5 +4330,5 @@
+ 			el.style.removeProperty("translate");
+ 		};
+-	}, [ref, active]);
++	}, [ref, active, ignoreSelector]);
+ }
+ // src/spinner.tsx
+@@ -4355,5 +4358,5 @@
+ /** How wide it's laid out, to the fraction of a pixel, whatever a press has scaled it to. */
+ const widthOf = (el) => parseFloat(getComputedStyle(el).width) || el.offsetWidth;
+-const Button = /* @__PURE__ */ (0, react.forwardRef)(function Button({ icon, variant = "glass", destructive, tint, loading, size, children, className, style, type = "button", onClick, ...props }, forwardedRef) {
++const Button = /* @__PURE__ */ (0, react.forwardRef)(function Button({ as: Root = "button", icon, variant = "glass", destructive, tint, loading, size, children, className, style, type = "button", onClick, ...props }, forwardedRef) {
+ 	const ref = (0, react.useRef)(null);
+ 	(0, react.useImperativeHandle)(forwardedRef, () => ref.current);
+@@ -4457,5 +4460,5 @@
+ 		spin
+ 	]);
+-	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
++	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Root, {
+ 		ref,
+ 		type,
+@@ -5007,5 +5010,5 @@
+ }
+ /** What a menu's card lists, over the plate that lights the row under the pointer. */
+-function Rows({ items, plate }) {
++function Rows({ items, plate, link = "a" }) {
+ 	const icons = items.some((item) => item !== "separator" && item.icon != null);
+ 	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+@@ -5016,7 +5019,9 @@
+ 		role: "separator",
+ 		className: "lg-menu-separator"
+-	}, index) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+-		type: "button",
+-		role: "menuitem",
++	}, index) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(item.href && !item.disabled ? link : "button", {
++		type: item.href && !item.disabled ? void 0 : "button",
++		href: item.disabled ? void 0 : item.href,
++		role: item.selected == null ? "menuitem" : "menuitemradio",
++		"aria-checked": item.selected,
+ 		className: "lg-menu-item",
+ 		"data-index": index,
+@@ -5064,4 +5069,7 @@
+ */
+ function listen(card, highlight, on) {
++	const content = card.querySelector(".lg-menu-content");
++	const resize = new ResizeObserver(() => card.toggleAttribute("data-scrollable", content.scrollHeight > content.clientHeight + 1));
++	if (content) resize.observe(content);
+ 	const rows = () => [...card.querySelectorAll(".lg-menu-item:not(:disabled)")];
+ 	const offset = {
+@@ -5095,5 +5103,5 @@
+ 	};
+ 	const down = (event) => {
+-		if (!event.isPrimary || event.button !== 0) return;
++		if (!event.isPrimary || event.button !== 0 || (event.pointerType === "touch" && card.hasAttribute("data-scrollable"))) return;
+ 		gesture = {
+ 			id: event.pointerId,
+@@ -5186,4 +5194,5 @@
+ 			y
+ 		].forEach((spring) => spring.stop());
++		resize.disconnect();
+ 		card.removeEventListener("pointerdown", down);
+ 		card.removeEventListener("pointermove", move);
+@@ -5838,5 +5847,5 @@
+ 	]
+ });
+-const Menu = /* @__PURE__ */ (0, react.forwardRef)(function Menu({ items, "aria-label": label, icon = ellipsis, align = "end", className, ...props }, ref) {
++const Menu = /* @__PURE__ */ (0, react.forwardRef)(function Menu({ link, items, "aria-label": label, icon = ellipsis, align = "end", className, ...props }, ref) {
+ 	const [phase, setPhase] = (0, react.useState)("closed");
+ 	const triggerRef = (0, react.useRef)(null);
+@@ -6030,4 +6039,5 @@
+ 					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Rows, {
+ 						items,
++						link,
+ 						plate: plateRef
+ 					})
+@@ -6613,8 +6623,8 @@
+ ];
+ const REST = [
+-	1024,
+-	58.9,
+-	676,
+-	47.8
++	438.65,
++	41.888,
++	438.65,
++	41.888
+ ];
+ const UNDER = .5;
+@@ -6655,4 +6665,8 @@
+ 	let growX = 16;
+ 	let growY = 12;
++	let squashX = 0;
++	let travel = 0;
++	let goal = 0;
++	let squash = 0;
+ 	let active = -1;
+ 	let shown = false;
+@@ -6663,6 +6677,6 @@
+ 		lift: 0
+ 	};
+-	const refraction = createLens(lens, lensed, options, labels);
+-	const backdrop = bendsBackdrop && refractsBackdrop() ? createBackdropLens(lens, options) : null;
++	const refraction = lens && createLens(lens, lensed, options, labels);
++	const backdrop = lens && bendsBackdrop && refractsBackdrop() ? createBackdropLens(lens, options) : null;
+ 	let lensing = false;
+ 	const mark = () => bar.toggleAttribute("data-away", active < 0 || Math.abs(state.x - active * slot) > .5);
+@@ -6673,5 +6687,7 @@
+ 		inset = parseFloat(style.getPropertyValue("--lg-thumb-inset")) || 0;
+ 		width = slot - 2 * inset;
++		if (!lens) return;
+ 		height = lens.offsetHeight;
++		squashX = parseFloat(style.getPropertyValue("--lg-lens-squash")) || 0;
+ 		growX = parseFloat(style.getPropertyValue("--lg-lens-grow-x")) || 0;
+ 		growY = parseFloat(style.getPropertyValue("--lg-lens-grow-y")) || 0;
+@@ -6679,6 +6695,12 @@
+ 	const paint = () => {
+ 		const { x, lift } = state;
+-		const sx = 1 + growX / width * lift;
+-		const sy = 1 + growY / height * lift;
++		if (!lens) {
++			tint.style.transform = `translateX(${x}px)`;
++			mark();
++			return;
++		}
++		const stretch = 1 + squashX / Math.max(width, 1) * squash;
++		const sx = (1 + growX / width * lift) * stretch;
++		const sy = (1 + growY / height * lift) / stretch;
+ 		const transform = `translateX(${x}px) scale(${sx}, ${sy})`;
+ 		lens.style.transform = tint.style.transform = transform;
+@@ -6702,18 +6724,40 @@
+ 		backdrop?.update(under);
+ 	};
++	let pending = false;
++	let disposed = false;
++	const schedulePaint = () => {
++		if (pending || disposed) return;
++		pending = true;
++		queueMicrotask(() => {
++			pending = false;
++			if (!disposed) paint();
++		});
++	};
++	const flex = createSpring(0, 300, 14, (value) => {
++		squash = value;
++		schedulePaint();
++	});
+ 	const x = createSpring(0, REST[0], REST[1], (value) => {
+ 		state.x = value;
+-		paint();
++		if (squashX) {
++			const impulse = travel && Math.abs(goal - value) < slot * .15;
++			flex.set(Math.min(1, Math.abs(x.velocity) / Math.max(slot, 1) / 8), false, impulse ? -30 * travel : void 0);
++			if (impulse) travel = 0;
++		}
++		schedulePaint();
+ 	});
+ 	const lift = createSpring(0, REST[2], REST[3], (value) => {
+ 		state.lift = value;
+-		paint();
++		schedulePaint();
+ 	});
+ 	const move = (target, lifted, instant = false) => {
+-		const [slideStiffness, slideDamping, liftStiffness, liftDamping] = gesture ? DRAG : REST;
++		const [, , liftStiffness, liftDamping] = gesture ? DRAG : REST;
++		const [slideStiffness, slideDamping] = gesture?.moved ? DRAG : REST;
+ 		x.tune(slideStiffness, slideDamping);
+ 		lift.tune(liftStiffness, liftDamping);
++		goal = target;
++		if (instant) travel = 0;
+ 		x.set(target, instant);
+-		lift.set(lifted ? 1 : 0, instant);
++		if (lens) lift.set(lifted ? 1 : 0, instant);
+ 	};
+ 	const settle = (instant = false) => {
+@@ -6728,4 +6772,5 @@
+ 	const position = (event) => clamp$1(gesture.anchor + (event.clientX - gesture.x) / gesture.scale, 0, slot * (tabs.length - 1));
+ 	const light = (event, box, scale) => {
++		if (!lens) return;
+ 		const x = (event.clientX - box.left) / scale;
+ 		glass.style.setProperty("--lg-x", `${clamp$1(x / (box.width / scale) * 100, 0, 100)}%`);
+@@ -6736,5 +6781,5 @@
+ 		gesture = null;
+ 		delete bar.dataset.lifted;
+-		delete lens.dataset.pressed;
++		if (lens) delete lens.dataset.pressed;
+ 		if (old && bar.hasPointerCapture(old.id)) bar.releasePointerCapture(old.id);
+ 		return old;
+@@ -6743,5 +6788,5 @@
+ 	const fit = () => {
+ 		measure();
+-		bar.toggleAttribute("data-light", parseFloat(getComputedStyle(lens).getPropertyValue("--lg-lens-shine")) < 0);
++		if (lens) bar.toggleAttribute("data-light", parseFloat(getComputedStyle(lens).getPropertyValue("--lg-lens-shine")) < 0);
+ 		backdrop?.refit();
+ 	};
+@@ -6754,18 +6799,24 @@
+ 		fit();
+ 		const box = bar.getBoundingClientRect();
++		const scale = bar.offsetWidth && box.width ? box.width / bar.offsetWidth : 1;
++		const offset = (event.clientX - box.left) / scale - padding - inset - state.x;
++		const caught = shown && Math.abs(x.velocity) > 1 && offset >= 0 && offset < width;
++		if (caught) x.set(state.x, true);
++		const distance = Math.abs(tabs.indexOf(tab) * slot - state.x) / Math.max(slot, 1);
++		travel = squashX && shown && !caught && distance >= .5 ? Math.min(distance, 1) : 0;
+ 		gesture = {
+ 			id: event.pointerId,
+ 			x: event.clientX,
+-			anchor: tabs.indexOf(tab) * slot,
++			anchor: caught ? state.x : tabs.indexOf(tab) * slot,
+ 			moved: false,
+ 			box,
+-			scale: bar.offsetWidth && box.width ? box.width / bar.offsetWidth : 1,
++			scale,
+ 			at: performance.now()
+ 		};
+ 		suppressClick = false;
+ 		bar.dataset.lifted = "";
+-		bar.dataset.refracting = "";
++		if (lens) bar.dataset.refracting = "";
+ 		delete bar.dataset.hidden;
+-		lens.dataset.pressed = "";
++		if (lens) lens.dataset.pressed = "";
+ 		light(event, box, gesture.scale);
+ 		move(gesture.anchor, true, !shown);
+@@ -6776,4 +6827,5 @@
+ 		if (!gesture.moved && Math.abs(event.clientX - gesture.x) > 6) {
+ 			gesture.moved = true;
++			travel = 0;
+ 			bar.setPointerCapture(event.pointerId);
+ 		}
+@@ -6852,5 +6904,5 @@
+ 	window.addEventListener("blur", reset);
+ 	observer.observe(bar);
+-	const ready = ahead ? rehearse$2(bar, options, bendsBackdrop, () => gesture ? -1 : active) : () => {};
++	const ready = lens && ahead ? rehearse$2(bar, options, bendsBackdrop, () => gesture ? -1 : active) : () => {};
+ 	return {
+ 		setActive(index) {
+@@ -6867,9 +6919,11 @@
+ 		},
+ 		destroy() {
++			disposed = true;
+ 			ready();
+ 			cancelAnimationFrame(settleFrame);
+ 			x.stop();
+ 			lift.stop();
+-			refraction.destroy();
++			flex.stop();
++			refraction?.destroy();
+ 			backdrop?.destroy();
+ 			observer.disconnect();
+@@ -6968,4 +7022,5 @@
+ const Segments = /* @__PURE__ */ (0, react.forwardRef)(function Segments({ kind, items, value: valueProp, defaultValue = null, onValueChange, link: Link = "a", className, style, ...props }, forwardedRef) {
+ 	const segmented = kind === "segmented";
++	const plain = !segmented && props["data-plain"] === "";
+ 	const barRef = (0, react.useRef)(null);
+ 	(0, react.useImperativeHandle)(forwardedRef, () => barRef.current);
+@@ -7017,5 +7072,5 @@
+ 			controller.current = null;
+ 		};
+-	}, [signature, segmented]);
++	}, [signature, segmented, plain]);
+ 	useLayout(() => {
+ 		controller.current?.setActive(selected);
+@@ -7033,5 +7088,5 @@
+ 		...props,
+ 		children: [
+-			/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
++			!plain && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+ 				ref: glassRef,
+ 				className: "lg-glass lg-tab-bar-glass",
+@@ -7071,5 +7126,5 @@
+ 				}, item.value))
+ 			}),
+-			/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
++			!plain && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+ 				ref: lensedRef,
+ 				className: "lg-tab-labels lg-tab-lensed",
+@@ -7085,5 +7140,5 @@
+ 				className: "lg-tab-tint",
+ 				"aria-hidden": true,
+-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
++				children: !plain && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+ 					ref: rowRef,
+ 					className: "lg-tab-row",
+@@ -7094,5 +7149,5 @@
+ 				})
+ 			}),
+-			/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
++			!plain && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+ 				ref: lensRef,
+ 				className: "lg-glass lg-tab-lens",
+@@ -8848,4 +8903,5 @@
+ // src/index.ts
+ insertStyles(styles_default);
++exports.usePress = usePress;
+ exports.Button = Button;
+ exports.Checkbox = Checkbox;
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -1,5 +1,7 @@
+ 
+ import { ButtonHTMLAttributes, CSSProperties, ElementType, ForwardRefExoticComponent, HTMLAttributes, InputHTMLAttributes, LiHTMLAttributes, ReactElement, ReactNode, RefAttributes, SelectHTMLAttributes } from "react";
++export declare function usePress(ref: React.RefObject<HTMLElement | null>, active?: boolean, ignoreSelector?: string): void;
+ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
++  as?: ElementType;
+   /** Shown before the label. On its own, the button is a circle; give it an `aria-label`. */
+   icon?: ReactNode;
+@@ -59,4 +61,6 @@
+ export declare const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<HTMLInputElement>>;
+ interface MenuItem {
++  href?: string;
++  selected?: boolean;
+   label: ReactNode;
+   /** Drawn ahead of the label. Where any action has one, the labels of all line up past it. */
+@@ -135,4 +139,5 @@
+ export declare const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInputElement>>;
+ interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
++  link?: ElementType;
+   items: MenuEntry[];
+   /** Names the trigger and the menu for assistive technology. */

@@ -80,6 +80,7 @@ export function BottomNavigation({ initialLoading }: { initialLoading: ReactNode
           <TabBar
             aria-label="주요 메뉴"
             className="bottom-navigation-glisse"
+            data-plain=""
             items={items}
             link={TabLink}
             value={pathname}

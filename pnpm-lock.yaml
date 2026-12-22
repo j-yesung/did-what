@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  glisse@0.5.0: 2f1e64ef348e9a0d969cff1be1d6750313ef0c0b0714c05121a6d42cd66621a8
+  glisse@1.0.2: 58a235a2486b1897ef4fd2cee966036cc6898c8ad143cf720772c962df82d5a7
 
 importers:
 
@@ -48,8 +48,8 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
       glisse:
-        specifier: 0.5.0
-        version: 0.5.0(patch_hash=2f1e64ef348e9a0d969cff1be1d6750313ef0c0b0714c05121a6d42cd66621a8)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 1.0.2
+        version: 1.0.2(patch_hash=58a235a2486b1897ef4fd2cee966036cc6898c8ad143cf720772c962df82d5a7)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       motion:
         specifier: ^13.3.0
         version: 13.3.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -1405,8 +1405,8 @@ packages:
     resolution: {integrity: sha512-kVCxPF3vQM/N0B1PmoqVUqgHP+EeVjmZSQn+1oCRPxd2P21P2F19lIgbR3HBosbB1PUhOAoctJnfEn2GbN2eZA==}
     engines: {node: '>=18'}
 
-  glisse@0.5.0:
-    resolution: {integrity: sha512-FVL7wBj6JS9hx7FrikqLGiJojy4RX1sIRlBSUDZW/3f9+LwILqX9hsILHPgi54PsKSfHFL+C4k6YB411f0mJhA==}
+  glisse@1.0.2:
+    resolution: {integrity: sha512-Z7/f1/CdeQqp2iL3ahbFg9dCAbKHiEpmCbIFrHPgYSMrhD1dbYRIElfABm2nG76yN6hGNqPPlrpWqsRqZrMZQA==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -3529,7 +3529,7 @@ snapshots:
       '@sec-ant/readable-stream': 0.4.1
       is-stream: 4.0.1
 
-  glisse@0.5.0(patch_hash=2f1e64ef348e9a0d969cff1be1d6750313ef0c0b0714c05121a6d42cd66621a8)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
+  glisse@1.0.2(patch_hash=58a235a2486b1897ef4fd2cee966036cc6898c8ad143cf720772c962df82d5a7)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
     dependencies:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)

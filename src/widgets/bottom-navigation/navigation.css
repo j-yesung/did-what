@@ -1,89 +1,50 @@
 .bottom-navigation-glisse,
 .bottom-navigation-static {
+  --nav-inset: 4px;
+  --nav-radius: calc(var(--nav-height) / 2);
   pointer-events: auto;
   width: calc(100% - 32px);
   max-width: calc(var(--app-width) - 32px);
   height: var(--nav-height);
   margin-inline: auto;
-  border-radius: calc(var(--nav-height) / 2);
+  border-radius: var(--nav-radius);
   font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 
 .bottom-navigation-glisse.lg-tab-bar {
-  --lg-foreground: var(--foreground);
-  --lg-muted: var(--navigation-label);
-  --lg-glass: var(--tab-bar-glass);
-  --lg-selection: var(--navigation-selection);
-  --lg-tab-selected: var(--navigation-selected);
   --lg-ring: var(--ring);
-  --lg-edge: var(--navigation-edge);
-  --lg-drop: transparent;
-  --lg-lens: var(--navigation-lens);
-  --lg-lens-drop: var(--navigation-lens-shadow);
-  --lg-lens-shine: var(--nav-lens-shine);
-  --lg-rim-shine: var(--nav-rim-shine);
-  --lg-blur: var(--glass-navigation-blur);
-  --lg-glass-bend: 0.3;
-  --lg-glass-dispersion: 0.2;
-  --lg-tab-bend: 0.2;
-  --lg-tab-bend-y: 0.05;
-  --lg-tab-dispersion: 0.5;
-  --lg-tab-inset: 4px;
-  --lg-tab-height: calc(var(--nav-height) - 8px);
+  --lg-tab-inset: var(--nav-inset);
+  --lg-tab-height: calc(var(--nav-height) - 2 * var(--nav-inset));
   --lg-tab-width: calc(100cqw / 4);
-  --lg-lens-grow-x: 18px;
-  --lg-lens-grow-y: 20px;
-  --lg-lens-squash: 16px;
-  --lg-tab-wobble: 2;
-  --lg-contour: 1;
   overflow: visible;
   touch-action: none;
   container-type: inline-size;
   display: block;
 }
 
-.bottom-navigation-glisse .lg-tab-labels {
-  --lg-room-x: 24px;
-  --lg-room-y: 20px;
-}
-
-.bottom-navigation-glisse.lg-tab-bar[data-icons] .lg-tab-lens.lg-glass {
-  z-index: 2;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background-image: none;
-  background-color: transparent;
-  box-shadow: none;
-}
-
-.bottom-navigation-glisse .lg-tab-contour {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.bottom-navigation-glisse.lg-tab-bar .lg-tab-lens::before,
-.bottom-navigation-glisse.lg-tab-bar .lg-tab-lens::after {
-  content: none;
-}
-
-.bottom-navigation-glisse.lg-tab-bar[data-settled]:has(.lg-tab[data-selected]:focus-visible) .lg-tab-lens {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-
-.bottom-navigation-glisse .lg-tab-bar-glass,
+.bottom-navigation-glisse.lg-tab-bar,
 .bottom-navigation-static {
-  box-shadow: var(--glass-edge), var(--navigation-shadow);
+  background: var(--tab-bar-glass);
+  -webkit-backdrop-filter: blur(var(--glass-navigation-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-navigation-blur)) saturate(1.5);
+  box-shadow:
+    inset 0 0 0 1px var(--navigation-edge),
+    var(--navigation-shadow);
+}
+
+.bottom-navigation-glisse.lg-tab-bar :is(.lg-tab-tint, .lg-tab),
+.bottom-navigation-static a {
+  border-radius: calc(var(--nav-radius) - var(--nav-inset));
+}
+
+.bottom-navigation-glisse.lg-tab-bar .lg-tab-tint {
+  z-index: 0;
+  background-color: var(--navigation-selection);
 }
 
 .bottom-navigation-glisse .lg-tab-labels > .lg-tab,
-.bottom-navigation-glisse .lg-tab-copy,
 .bottom-navigation-static a {
-  gap: 3px;
+  gap: 2px;
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -102,19 +63,6 @@
   }
 }
 
-.bottom-navigation-glisse .lg-tab-bar-glass::before {
-  background: radial-gradient(
-    circle 110px at var(--lg-x, 50%) 50%,
-    var(--glass-glow),
-    var(--glass-halo) 42%,
-    transparent
-  );
-}
-
-.bottom-navigation-glisse[data-lifted] .lg-tab-bar-glass::before {
-  transition-duration: 0s;
-}
-
 .bottom-navigation-static a:active {
   box-shadow: inset 0 0 0 2px var(--navigation-edge);
 }
@@ -129,13 +77,17 @@
 
 .bottom-navigation-glisse .lg-tab-icon > svg,
 .bottom-navigation-static svg {
-  width: 1.625rem;
-  height: 1.625rem;
+  width: 1.375rem;
+  height: 1.375rem;
   flex-shrink: 0;
 }
 
-.bottom-navigation-glisse .lg-tab [data-tab-icon="fill"],
-.bottom-navigation-glisse .lg-tab-copy [data-tab-icon="line"],
+.bottom-navigation-glisse.lg-tab-bar .lg-tab[data-selected] > .lg-tab-face {
+  color: var(--navigation-selected);
+}
+
+.bottom-navigation-glisse .lg-tab:not([data-selected]) [data-tab-icon="fill"],
+.bottom-navigation-glisse .lg-tab[data-selected] [data-tab-icon="line"],
 .bottom-navigation-static a:not([aria-current="page"]) [data-tab-icon="fill"],
 .bottom-navigation-static a[aria-current="page"] [data-tab-icon="line"] {
   display: none;
@@ -151,10 +103,7 @@
 .bottom-navigation-static {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 4px;
-  background: var(--tab-bar-glass);
-  -webkit-backdrop-filter: blur(var(--glass-navigation-blur)) saturate(1.5);
-  backdrop-filter: blur(var(--glass-navigation-blur)) saturate(1.5);
+  padding: var(--nav-inset);
 }
 
 .bottom-navigation-static a {
@@ -163,7 +112,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: inherit;
+
   color: var(--navigation-label);
 }
 
@@ -178,40 +127,17 @@
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
-  .bottom-navigation-glisse.lg-tab-bar[data-icons] :is(.lg-tab, .lg-tab-copy),
+  .bottom-navigation-glisse.lg-tab-bar[data-icons] .lg-tab,
   .bottom-navigation-static a {
     flex-direction: row;
     gap: 6px;
   }
-
-  .bottom-navigation-glisse .lg-tab-icon > svg,
-  .bottom-navigation-static svg {
-    width: 1.375rem;
-    height: 1.375rem;
-  }
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .bottom-navigation-glisse,
-  .bottom-navigation-static {
-    --lg-glass-bend: 0;
-    --lg-glass-dispersion: 0;
-    --lg-tab-bend: 0;
-    --lg-tab-bend-y: 0;
-    --lg-tab-dispersion: 0;
-    --tab-bar-glass: var(--navigation-solid);
-    --navigation-label: var(--foreground);
-  }
-
-  .bottom-navigation-glisse .lg-tab-bar-glass,
+  .bottom-navigation-glisse.lg-tab-bar,
   .bottom-navigation-static {
     background: var(--navigation-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: inset 0 0 0 1px var(--foreground);
-  }
-
-  .bottom-navigation-glisse .lg-tab-lens.lg-glass {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
