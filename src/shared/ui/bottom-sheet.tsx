@@ -87,9 +87,10 @@ function BottomSheetContent({
   className,
   children,
   fullHeight = false,
+  fullScreen = false,
   overlayHandle = false,
   ...props
-}: BottomSheetPrimitive.Popup.Props & { fullHeight?: boolean; overlayHandle?: boolean }) {
+}: BottomSheetPrimitive.Popup.Props & { fullHeight?: boolean; fullScreen?: boolean; overlayHandle?: boolean }) {
   const { hasSnapPoints, modal, showSwipeHandle } = useBottomSheet();
   return (
     <BottomSheetPortal data-slot="bottom-sheet-portal">
@@ -106,9 +107,11 @@ function BottomSheetContent({
           className={cn(
             "group/bottom-sheet-popup transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] pointer-events-auto fixed z-50 flex min-h-0 select-none flex-col overflow-clip rounded-t-(--bottom-sheet-radius) rounded-b-(--bottom-sheet-bottom-radius) bg-surface text-foreground text-sm outline-none transition-[transform,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [interpolate-size:allow-keywords] motion-reduce:transition-none",
             "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
-            "[--bottom-sheet-bottom-radius:min(calc(var(--bottom-sheet-radius)+env(safe-area-inset-bottom)),48px)] [--bottom-sheet-gap:8px] [--bottom-sheet-inset:calc(var(--drawer-keyboard-inset,0px)+var(--bottom-sheet-gap))] [--bottom-sheet-radius:calc(var(--radius)+--spacing(5))]",
+            "[--bottom-sheet-bar-top:--spacing(7)] [--bottom-sheet-bottom-radius:min(calc(var(--bottom-sheet-radius)+env(safe-area-inset-bottom)),48px)] [--bottom-sheet-gap:8px] [--bottom-sheet-inset:calc(var(--drawer-keyboard-inset,0px)+var(--bottom-sheet-gap))] [--bottom-sheet-radius:calc(var(--radius)+--spacing(5))]",
             "[--sheet-available:calc(100%-env(safe-area-inset-top)-16px-var(--bottom-sheet-inset))]",
-            fullHeight || hasSnapPoints
+            fullScreen &&
+              "[--bottom-sheet-bar-top:calc(env(safe-area-inset-top)+--spacing(2))] [--bottom-sheet-bottom-radius:0px] [--bottom-sheet-gap:0px] [--bottom-sheet-radius:clamp(0px,calc((env(safe-area-inset-top)-20px)*2),calc(var(--radius)+--spacing(5)))] [--sheet-available:calc(100%-var(--bottom-sheet-inset))]",
+            fullHeight || fullScreen || hasSnapPoints
               ? "h-(--sheet-available) max-h-(--sheet-available)"
               : "h-(--drawer-height,auto) max-h-[min(var(--sheet-available),calc(75dvh-var(--bottom-sheet-inset)))]",
             "[--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
@@ -177,7 +180,7 @@ function BottomSheetHeader({
       className={cn(
         "flex shrink-0 flex-col gap-0.5 px-5 pt-4 pb-0 group-data-[swipe-axis=y]/bottom-sheet-popup:text-center md:text-left",
         glass ? "sticky top-0 z-10" : "relative",
-        glass === true && "min-h-[calc(--spacing(7)+var(--toolbar-height))]",
+        glass === true && "min-h-[calc(var(--bottom-sheet-bar-top)+var(--toolbar-height))]",
         glass !== true && "[&>[data-slot=bottom-sheet-title]]:pr-11",
         below && "bg-surface",
         className,
@@ -187,7 +190,10 @@ function BottomSheetHeader({
       {glass ? <BottomSheetGlass below={below} className="-z-10" data-slot="bottom-sheet-glass" /> : null}
       <BottomSheetCloseButton
         label="닫기"
-        className={cn(glass === true ? "top-7" : "top-2", closeSide === "left" && "right-auto left-5")}
+        className={cn(
+          glass === true ? "top-(--bottom-sheet-bar-top)" : "top-2",
+          closeSide === "left" && "right-auto left-5",
+        )}
       />
       {children}
     </div>

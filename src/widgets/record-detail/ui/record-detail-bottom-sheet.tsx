@@ -38,10 +38,9 @@ export function RecordDetailBottomSheet({
         onCloseComplete?.();
       }}
       open={open}
-      showSwipeHandle
     >
       <BottomSheet.VirtualKeyboardProvider>
-        <BottomSheet.Content overlayHandle fullHeight>
+        <BottomSheet.Content fullScreen>
           {recordId ? (
             <RecordSheetDetail
               draft={draft}
