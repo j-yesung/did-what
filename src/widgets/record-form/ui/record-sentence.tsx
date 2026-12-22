@@ -18,6 +18,7 @@ import {
   WeatherIcon,
 } from "@/entities/record";
 import { getRecordCategoryLabel, RECORD_CATEGORY_BADGE } from "@/entities/record/model/options/category";
+import { RECORD_WEATHER_PHRASE } from "@/entities/record/model/options/weather";
 import { RECORD_CATEGORY_ICON } from "@/entities/record/ui/category-icon";
 import { toVisitedRegions } from "@/features/record/select-record-location/model/location-picker";
 import { FOCUS_RING, PRESS_FEEDBACK } from "@/shared/lib/interaction";
@@ -25,7 +26,7 @@ import { getDirectionParticle } from "@/shared/lib/text/particle";
 import { cn } from "@/shared/lib/utils";
 
 import type { RecordFormDraft, RecordFormSlot } from "../model/record-form-draft";
-import { formatRecordDateSlot, getRecordLocationSummary, RECORD_WEATHER_PHRASE } from "../model/record-sentence";
+import { formatRecordDateSlot, getRecordLocationSummary } from "../model/record-sentence";
 
 const SHAKE_KEYFRAMES = [0, -6, 6, -4, 4, 0].map((x) => ({ transform: `translateX(${x}px)` }));
 
@@ -123,7 +124,7 @@ export function RecordSentence({
             )}
             finalFocus={categoryFinalFocus}
             invalid={invalid("category")}
-            label={category ? `카테고리: ${category}` : "카테고리 고르기"}
+            label={category ? `카테고리: ${category}` : "카테고리 고르기, 선택 사항"}
             onOpenChange={onCategoryOpenChange}
             open={categoryOpen}
             popupLabel="카테고리"
@@ -166,13 +167,18 @@ export function RecordSentence({
             </div>
           </SlotPopover>
           {getDirectionParticle(category ?? "무슨 일")}
+          {category ? null : (
+            <span aria-hidden="true" className="ml-2 font-medium text-muted-foreground text-sm tracking-normal">
+              선택 사항
+            </span>
+          )}
         </p>
         <textarea
           aria-describedby={hint ? "record-form-hint" : undefined}
           aria-invalid={invalid("activity")}
           aria-label="뭐 했는지"
           className={cn(
-            "field-sizing-content mt-1 block w-full resize-none rounded-none border-b-2 bg-transparent p-0 outline-none transition-colors duration-200 placeholder:text-muted-foreground/60 focus:border-primary",
+            "field-sizing-content mt-1 block w-full resize-none rounded-none border-b-2 bg-transparent p-0 outline-none transition-colors duration-200 placeholder:text-muted-foreground/80 focus:border-primary",
             draft.activity ? "border-primary" : "border-muted-foreground/30",
             invalid("activity") && "border-destructive placeholder:text-destructive/60 focus:border-destructive",
           )}
@@ -238,7 +244,7 @@ const getSlotClassName = (invalid: boolean, empty?: boolean, tone?: string) =>
     FOCUS_RING,
     PRESS_FEEDBACK,
     tone,
-    empty && "bg-muted text-muted-foreground/60",
+    empty && "bg-muted text-muted-foreground/80",
     invalid && "bg-destructive/10 text-destructive ring-2 ring-destructive",
   );
 

@@ -33,6 +33,15 @@ test("월·일만 등록하면 오늘 이후 첫 날짜부터 달력에 표시�
   assert.deepEqual(getAnniversaryNamesForDate([anniversary], "2028-12-25"), ["크리스마스"]);
 });
 
+test("수정하면 지난 표시는 지키고, 앞당긴 날짜는 올해부터 표시한다", () => {
+  const dateOf = (monthDay, currentDate) =>
+    prepareAnniversary({ ...draft, monthDay }, "2026-12-22", currentDate).anniversary.date;
+  assert.equal(dateOf("03-05", "2025-03-05"), "2025-03-05");
+  assert.equal(dateOf("03-06", "2025-03-05"), "2025-03-06");
+  assert.equal(dateOf("01-01", "2027-01-01"), "2027-01-01");
+  assert.equal(dateOf("12-25", "2027-01-01"), "2026-12-25");
+});
+
 test("잘못된 이름과 월·일을 거절한다", () => {
   for (const input of [null, { ...draft, name: "  " }, { ...draft, monthDay: "02-30" }]) {
     assert.ok(prepareAnniversary(input, "2026-11-26").message);

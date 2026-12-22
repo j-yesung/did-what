@@ -1,11 +1,11 @@
-import { type KeyboardEvent, useEffect, useRef } from "react";
+import type { KeyboardEvent } from "react";
 
 import { PlaceIconTile } from "@/entities/place";
 import type { PlaceClassification } from "@/entities/place/model/place-kind";
 import { FOCUS_RING } from "@/shared/lib/interaction";
 import { cn } from "@/shared/lib/utils";
-import { CheckIcon, type CheckIconHandle } from "@/shared/ui/animated-icons";
 import { Badge } from "@/shared/ui/badge";
+import { Checkbox } from "@/shared/ui/checkbox";
 
 type SelectablePlaceCardProps = {
   address: string;
@@ -31,19 +31,6 @@ export function SelectablePlaceCard({
   resolving = false,
   selected,
 }: SelectablePlaceCardProps) {
-  const checkRef = useRef<CheckIconHandle>(null);
-  const previousSelected = useRef(selected);
-  useEffect(() => {
-    const justSelected = selected && !previousSelected.current;
-    previousSelected.current = selected;
-
-    if (justSelected && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      checkRef.current?.startAnimation();
-    } else {
-      checkRef.current?.stopAnimation();
-    }
-  }, [selected]);
-
   const select = () => {
     if (!disabled) onSelect();
   };
@@ -89,15 +76,12 @@ export function SelectablePlaceCard({
             </p>
           </div>
         </div>
-        <CheckIcon
+        <Checkbox
           aria-hidden="true"
-          className={cn(
-            "size-5 shrink-0 transition-colors duration-150",
-            selected ? "text-accent-text" : "text-muted-foreground opacity-35",
-          )}
-          duration={0.7}
-          isAnimated={false}
-          ref={checkRef}
+          checked={selected}
+          className="pointer-events-none size-6"
+          tabIndex={-1}
+          variant="circle"
         />
       </div>
     </li>

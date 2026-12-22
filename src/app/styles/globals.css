@@ -131,8 +131,8 @@
   --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
 
   --map-line: var(--neutral-400);
-  --map-level-1: var(--brand-blue-200);
-  --map-level-2: var(--brand-blue-300);
+  --map-level-1: var(--brand-blue-300);
+  --map-level-2: color-mix(in srgb, var(--brand-blue-300), var(--brand-blue-500));
   --map-level-3: var(--brand-blue-500);
   --map-level-4: var(--brand-blue-700);
   --map-glow: var(--brand-blue-500);
@@ -305,8 +305,8 @@
   --place-attraction: var(--sky-300);
 
   --map-line: var(--neutral-400);
-  --map-level-1: color-mix(in srgb, var(--brand-blue-700) 65%, var(--fill-base));
-  --map-level-2: var(--brand-blue-700);
+  --map-level-1: var(--brand-blue-700);
+  --map-level-2: color-mix(in srgb, var(--brand-blue-700), var(--brand-blue-500));
   --map-level-3: var(--brand-blue-500);
   --map-level-4: var(--brand-blue-300);
   --map-glow: var(--brand-blue-100);
@@ -367,8 +367,8 @@
     --place-attraction: var(--sky-300);
 
     --map-line: var(--neutral-400);
-    --map-level-1: color-mix(in srgb, var(--brand-blue-700) 65%, var(--fill-base));
-    --map-level-2: var(--brand-blue-700);
+    --map-level-1: var(--brand-blue-700);
+    --map-level-2: color-mix(in srgb, var(--brand-blue-700), var(--brand-blue-500));
     --map-level-3: var(--brand-blue-500);
     --map-level-4: var(--brand-blue-300);
     --map-glow: var(--brand-blue-100);

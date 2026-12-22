@@ -25,7 +25,7 @@ export function RecordDateGroups<T extends { id: string; recorded_at: string }>(
               {date.slice(0, 4)}년
             </p>
           )}
-          <h2 className="font-medium text-[12px] text-muted-foreground/75">
+          <h2 className="font-medium text-[12px] text-muted-foreground">
             <time dateTime={date}>{formatRecordTimelineDate(date)}</time>
           </h2>
           <ul className="-mt-0.5">

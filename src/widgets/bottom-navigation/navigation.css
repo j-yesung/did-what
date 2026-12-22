@@ -55,14 +55,6 @@
   color: var(--navigation-label);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .bottom-navigation-glisse.lg-tab-bar:not([data-lifted]) .lg-tab:not([data-selected]):hover,
-  .bottom-navigation-static a:not([aria-current]):hover {
-    background-color: var(--glass-hover-overlay);
-    color: var(--foreground);
-  }
-}
-
 .bottom-navigation-static a:active {
   box-shadow: inset 0 0 0 2px var(--navigation-edge);
 }

@@ -83,7 +83,7 @@ export function MetOnSetting({ metOn }: { metOn: string | null }) {
               </span>
             </BottomSheet.Description>
           </BottomSheet.Header>
-          <div className="px-5 pt-4 pb-7">
+          <div className="px-5 pt-4 pb-5">
             <DateWheelPicker
               aria-label="우리가 처음 만난 날"
               max={today}

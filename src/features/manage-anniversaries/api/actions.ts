@@ -28,6 +28,26 @@ export const createAnniversary = async (input: AnniversaryDraft): Promise<Annive
   return { status: "success" };
 };
 
+export const updateAnniversary = async (input: AnniversaryDraft): Promise<AnniversaryActionResult> => {
+  if (!isUuid(input?.id)) return { message: "기념일을 확인할 수 없어요.", status: "error" };
+  const { supabase, user } = await requireMember();
+  const current = await supabase
+    .from("anniversaries")
+    .select("date")
+    .eq("id", input.id)
+    .eq("owner_id", user.id)
+    .maybeSingle();
+  if (current.error) return { message: "기념일을 수정하지 못했어요.", status: "error" };
+  if (!current.data) return { message: "이미 삭제된 기념일이에요.", status: "error" };
+  const result = prepareAnniversary(input, getToday(), current.data.date);
+  if (!result.anniversary) return { message: result.message, status: "error" };
+  const { date, id, name } = result.anniversary;
+  const { error } = await supabase.from("anniversaries").update({ date, name }).eq("id", id).eq("owner_id", user.id);
+  if (error) return { message: "기념일을 수정하지 못했어요.", status: "error" };
+  revalidatePath("/");
+  return { status: "success" };
+};
+
 export const deleteAnniversary = async (id: string): Promise<AnniversaryActionResult> => {
   if (!isUuid(id)) return { message: "기념일을 확인할 수 없어요.", status: "error" };
   const { supabase, user } = await requireMember();

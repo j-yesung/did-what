@@ -3,6 +3,7 @@ import { getRegionCode, REGIONS, type RegionCode } from "@/entities/region/model
 import type { HomeRecord, RegionSummary, TopPlace } from "./types";
 
 const TOP_PLACE_COUNT = 3;
+const MIN_TOP_PLACE_VISITS = 2;
 
 export const summarizeRegions = (records: readonly HomeRecord[]): RegionSummary[] =>
   REGIONS.map(({ code, label, name }) => ({
@@ -58,6 +59,7 @@ export const rankPlaces = (records: readonly HomeRecord[]): TopPlace[] => {
     }
   }
   return [...places.values()]
+    .filter(({ count }) => count >= MIN_TOP_PLACE_VISITS)
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"))
     .slice(0, TOP_PLACE_COUNT);
 };

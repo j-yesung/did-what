@@ -5,6 +5,7 @@ import { type ReactNode, useMemo } from "react";
 import { CaretRightIcon } from "@phosphor-icons/react";
 
 import { DotLandMap } from "@/entities/region/ui/dot-land";
+import { countDaysSince } from "@/shared/lib/date/count-days";
 import { FOCUS_RING, PRESS_FEEDBACK } from "@/shared/lib/interaction";
 import { cn } from "@/shared/lib/utils";
 import { PressLink } from "@/shared/ui/press-link";
@@ -20,6 +21,15 @@ function Section({ children, title }: { children: ReactNode; title: string }) {
       <h2 className="px-1 font-bold text-[17px] tracking-[-0.03em]">{title}</h2>
       {children}
     </section>
+  );
+}
+
+export function DaysTogether({ metOn, today }: { metOn: string; today: string }) {
+  return (
+    <p className="flex h-full items-center gap-1 px-1 font-bold text-lg tracking-[-0.02em]">
+      함께한 지
+      <span className="text-accent-text tabular-nums">{countDaysSince(metOn, today).toLocaleString("ko-KR")}일</span>
+    </p>
   );
 }
 
@@ -98,6 +108,7 @@ export function TopPlaces({ places }: { places: TopPlace[] }) {
               <span className="min-w-0 flex-1 truncate font-bold text-[16px] leading-[22px] tracking-[-0.03em]">
                 {place.name}
               </span>
+              <span className="shrink-0 text-muted-foreground text-sm tabular-nums">{place.count}번</span>
               <CaretRightIcon aria-hidden="true" className="text-muted-foreground" />
             </PressLink>
           </li>

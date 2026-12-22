@@ -159,7 +159,7 @@ export function PlacePickerPanel({
         )}
       </div>
 
-      <div className="relative shrink-0 bg-surface px-5 pt-2 pb-4">
+      <div className="relative shrink-0 bg-surface px-5 pt-2 pb-5">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-full h-(--location-footer-fade) bg-linear-to-t from-surface to-transparent"
@@ -174,6 +174,7 @@ export function PlacePickerPanel({
           type="button"
           fullWidth
           size="xlarge"
+          disabled={!selectionCount}
           loading={addQueued}
           aria-label={selectionCount ? `확인, 위치 ${selectionCount}곳 선택` : undefined}
           onClick={addSelection}
