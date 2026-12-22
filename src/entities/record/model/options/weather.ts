@@ -8,6 +8,14 @@ export const RECORD_WEATHER_OPTIONS = [
 
 export type RecordWeather = (typeof RECORD_WEATHER_OPTIONS)[number]["value"];
 
+export const RECORD_WEATHER_PHRASE: Record<RecordWeather, string> = {
+  cloudy: "흐린 날",
+  partly_cloudy: "구름 낀 날",
+  rainy: "비 오는 날",
+  snowy: "눈 오는 날",
+  sunny: "맑은 날",
+};
+
 export const DEFAULT_RECORD_WEATHER: RecordWeather = "sunny";
 
 export const isRecordWeather = (value: unknown): value is RecordWeather => {
@@ -16,8 +24,4 @@ export const isRecordWeather = (value: unknown): value is RecordWeather => {
 
 export const normalizeRecordWeather = (value: unknown): RecordWeather => {
   return isRecordWeather(value) ? value : DEFAULT_RECORD_WEATHER;
-};
-
-export const getRecordWeatherLabel = (weather: RecordWeather) => {
-  return RECORD_WEATHER_OPTIONS.find((option) => option.value === weather)?.label ?? "맑음";
 };

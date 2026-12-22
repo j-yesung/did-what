@@ -1,4 +1,4 @@
-import { getDirectionParticle } from "@/shared/lib/text/particle";
+import { getDirectionParticle, getSubjectParticle } from "@/shared/lib/text/particle";
 import { formatRecordDateSlot, getRecordLocationSummary } from "@/widgets/record-form/model/record-sentence";
 
 import assert from "node:assert/strict";
@@ -39,4 +39,10 @@ test("장소가 있으면 첫 장소, '외 N곳'은 장소와 장소가 없는 �
     ),
     { more: 2, name: "카페 어니언 성수" },
   );
+});
+
+test("남긴 사람 이름의 받침에 맞는 조사를 붙인다", () => {
+  assert.equal(getSubjectParticle("서준"), "이");
+  assert.equal(getSubjectParticle("지우"), "가");
+  assert.equal(getSubjectParticle("Alex"), "가");
 });

@@ -5,6 +5,7 @@ import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 import { DotsThreeVerticalIcon, NotePencilIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 
+import { MemberAvatar } from "@/entities/member";
 import { RecordDetailHeader, recordDetailQueryOptions } from "@/entities/record";
 import { DeleteRecordConfirm } from "@/features/record/delete-record/ui/delete-record-confirm";
 import { RecordComments } from "@/features/record-comment/ui/record-comments";
@@ -76,7 +77,19 @@ export function RecordSheetDetail({
             />
           ) : record ? (
             <div className="flex grow flex-col gap-6 [&>*+*]:-mx-6 [&>*+*]:border-muted [&>*+*]:border-t-10 [&>*+*]:px-6 [&>*+*]:pt-6 [&>*:last-child]:mt-auto">
-              <RecordDetailHeader record={record} titleId="sheet-record-activity-title" />
+              <RecordDetailHeader
+                authorAvatar={
+                  record.author ? (
+                    <MemberAvatar
+                      className="relative -top-0.5 mr-1 inline-flex size-6 align-middle text-xs tracking-normal"
+                      memberId={record.author.id}
+                      name={record.author.name}
+                    />
+                  ) : null
+                }
+                record={record}
+                titleId="sheet-record-activity-title"
+              />
               <RecordDetailSections memo={record.memo} places={record.record_places} />
               <RecordComments
                 count={record.record_comments?.[0]?.count ?? 0}

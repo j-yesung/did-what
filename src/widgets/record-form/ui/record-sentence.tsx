@@ -18,6 +18,7 @@ import {
   WeatherIcon,
 } from "@/entities/record";
 import { getRecordCategoryLabel, RECORD_CATEGORY_BADGE } from "@/entities/record/model/options/category";
+import { RECORD_WEATHER_PHRASE } from "@/entities/record/model/options/weather";
 import { RECORD_CATEGORY_ICON } from "@/entities/record/ui/category-icon";
 import { toVisitedRegions } from "@/features/record/select-record-location/model/location-picker";
 import { FOCUS_RING, PRESS_FEEDBACK } from "@/shared/lib/interaction";
@@ -25,7 +26,7 @@ import { getDirectionParticle } from "@/shared/lib/text/particle";
 import { cn } from "@/shared/lib/utils";
 
 import type { RecordFormDraft, RecordFormSlot } from "../model/record-form-draft";
-import { formatRecordDateSlot, getRecordLocationSummary, RECORD_WEATHER_PHRASE } from "../model/record-sentence";
+import { formatRecordDateSlot, getRecordLocationSummary } from "../model/record-sentence";
 
 const SHAKE_KEYFRAMES = [0, -6, 6, -4, 4, 0].map((x) => ({ transform: `translateX(${x}px)` }));
 
