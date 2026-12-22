@@ -16,6 +16,8 @@ import { Spinner } from "@/shared/ui/spinner";
 
 import { RecordDetailSections } from "./record-detail-sections";
 
+const TITLE_SCROLL_OFFSET = 48;
+
 type RecordSheetDetailProps = {
   draft: string;
   member: MemberProfile;
@@ -34,6 +36,7 @@ export function RecordSheetDetail({
   recordId,
 }: RecordSheetDetailProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [titleShown, setTitleShown] = useState(false);
 
   const recordQuery = useQuery(recordDetailQueryOptions(recordId));
   const record = recordQuery.data;
@@ -44,7 +47,7 @@ export function RecordSheetDetail({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="pointer-events-none absolute inset-x-5 top-7 z-20 flex items-center justify-end [&>*]:pointer-events-auto">
+      <div className="pointer-events-none absolute inset-x-5 top-(--bottom-sheet-bar-top) z-20 flex items-center justify-end [&>*]:pointer-events-auto">
         {record ? (
           <LiquidGlassMenu
             label="기록 작업"
@@ -61,11 +64,23 @@ export function RecordSheetDetail({
           />
         ) : null}
       </div>
-      <BottomSheet.Header className="absolute inset-x-0 top-0 pt-7 text-left" closeSide="left" glass>
+      <BottomSheet.Header className="absolute inset-x-0 top-0 text-left" closeSide="left" glass>
         <BottomSheet.Title className="sr-only">{record?.activity ?? "기록 상세"}</BottomSheet.Title>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -bottom-4 -z-10 bg-linear-to-b from-75% from-surface to-transparent px-20 pt-(--bottom-sheet-bar-top) opacity-0 transition-opacity duration-200 data-shown:opacity-100"
+          data-shown={titleShown || undefined}
+        >
+          <p className="truncate text-center font-bold text-base leading-(--toolbar-height) tracking-[-0.03em]">
+            {record?.activity}
+          </p>
+        </div>
       </BottomSheet.Header>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="flex grow flex-col px-6 pt-[calc(--spacing(13)+var(--toolbar-height))]">
+      <div
+        className="flex min-h-0 flex-1 scroll-pt-[calc(var(--bottom-sheet-bar-top)+var(--toolbar-height))] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onScroll={(event) => setTitleShown(event.currentTarget.scrollTop > TITLE_SCROLL_OFFSET)}
+      >
+        <div className="flex grow flex-col px-6 pt-[calc(var(--bottom-sheet-bar-top)+var(--toolbar-height)+--spacing(5))] pb-[max(--spacing(5),calc(env(safe-area-inset-bottom)-var(--drawer-keyboard-inset,0px)))]">
           {recordQuery.isSuccess && !record ? (
             <LoadErrorAlert icon={<NotePencilIcon aria-hidden="true" />} title="기록을 찾을 수 없어요" />
           ) : recordQuery.isError ? (
@@ -76,7 +91,7 @@ export function RecordSheetDetail({
               title="기록을 불러오지 못했어요"
             />
           ) : record ? (
-            <div className="flex grow flex-col gap-6 [&>*+*]:-mx-6 [&>*+*]:border-muted [&>*+*]:border-t-10 [&>*+*]:px-6 [&>*+*]:pt-6 [&>*:last-child]:mt-auto">
+            <div className="flex grow flex-col gap-6 [&>section:last-child]:mt-auto [&>section]:-mx-6 [&>section]:border-muted [&>section]:border-t-10 [&>section]:px-6 [&>section]:pt-6">
               <RecordDetailHeader
                 authorAvatar={
                   record.author ? (

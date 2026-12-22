@@ -165,9 +165,9 @@
 
   --app-width: 430px;
 
-  --nav-height: max(52px, 3.25rem);
+  --nav-height: max(58px, 3.625rem);
   --nav-bottom-gap: 8px;
-  --nav-bottom-offset: max(var(--nav-bottom-gap), env(safe-area-inset-bottom));
+  --nav-bottom-offset: max(var(--nav-bottom-gap), calc(env(safe-area-inset-bottom) - 14px));
   --nav-content-gap: 16px;
   --nav-clearance: calc(var(--nav-height) + var(--nav-bottom-offset) + var(--nav-content-gap));
 
