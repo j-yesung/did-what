@@ -11,7 +11,7 @@ import { RecordSearchProvider } from "@/entities/record/ui/record-search-provide
 import { getRegion, type RegionCode } from "@/entities/region/model/region";
 import { LogoutButton } from "@/features/auth";
 import { MemberAvatarSetting } from "@/features/member/edit-avatar/ui/member-avatar-setting";
-import { CurrentMemberSetting, MemberSelect } from "@/features/member/select-member";
+import { MemberSelect, SwitchMemberButton } from "@/features/member/select-member";
 import { MetOnSetting } from "@/features/met-on/ui/met-on-setting";
 import { PushToggle } from "@/features/push-notification";
 import { toExistingRecordLocationPlace } from "@/features/record/select-record-location";
@@ -217,9 +217,6 @@ export function DemoSettingsScreen({ member }: { member: MemberProfile }) {
           <MemberAvatarSetting member={member} />
         </PageSection>
         <PageSection className="pt-4 pb-4">
-          <CurrentMemberSetting member={member} members={members} />
-        </PageSection>
-        <PageSection className="pt-4 pb-4">
           <MetOnSetting metOn={metOn} />
         </PageSection>
         <PageSection className="pt-4 pb-4">
@@ -228,8 +225,9 @@ export function DemoSettingsScreen({ member }: { member: MemberProfile }) {
         <PageSection className="pt-4 pb-4">
           <PushToggle />
         </PageSection>
-        <PageSection className="mt-auto pt-4">
+        <PageSection className="mt-auto flex flex-col gap-1 pt-4">
           <LogoutButton />
+          <SwitchMemberButton currentMemberId={member.id} members={members} />
         </PageSection>
       </div>
     </PageShell>
