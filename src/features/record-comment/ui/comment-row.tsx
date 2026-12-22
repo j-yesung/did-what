@@ -1,13 +1,17 @@
-import { useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 
 import { XIcon } from "@phosphor-icons/react";
 
 import { MemberAvatar } from "@/entities/member";
 import { formatCommentTime, type RecordComment } from "@/entities/record-comment";
+import { PRESS_FEEDBACK } from "@/shared/lib/interaction";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog, ConfirmDialogCancelButton } from "@/shared/ui/confirm-dialog";
 import { IconButton } from "@/shared/ui/icon-button";
+
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_MOVE_LIMIT = 10;
 
 type CommentRowProps = {
   comment: RecordComment;
@@ -20,6 +24,29 @@ export function CommentRow({ comment, continued, currentMemberId, onDelete }: Co
   const [deleteOpen, setDeleteOpen] = useState(false);
   const mine = comment.author_member_id === currentMemberId;
   const showName = !mine && !continued;
+  const canDelete = mine && !comment.pending;
+  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
+
+  const cancelPress = () => {
+    window.clearTimeout(press.current?.timer);
+    press.current = null;
+  };
+  const startPress = (event: PointerEvent) => {
+    cancelPress();
+    if (event.button !== 0 || !event.isPrimary) return;
+    press.current = {
+      timer: window.setTimeout(() => setDeleteOpen(true), LONG_PRESS_MS),
+      x: event.clientX,
+      y: event.clientY,
+    };
+  };
+  const trackPress = (event: PointerEvent) => {
+    if (!press.current) return;
+    const { x, y } = press.current;
+    if (Math.hypot(event.clientX - x, event.clientY - y) > LONG_PRESS_MOVE_LIMIT) cancelPress();
+  };
+
+  useEffect(() => () => window.clearTimeout(press.current?.timer), []);
 
   return (
     <>
@@ -48,7 +75,20 @@ export function CommentRow({ comment, continued, currentMemberId, onDelete }: Co
             ) : (
               <span className="sr-only">{mine ? "내 댓글" : comment.author.name}</span>
             )}
-            <div className="relative">
+            <div
+              className={cn("relative rounded-[20px]", canDelete && [PRESS_FEEDBACK, "after:hidden"])}
+              {...(canDelete && {
+                onContextMenu: (event) => {
+                  event.preventDefault();
+                  setDeleteOpen(true);
+                },
+                onPointerCancel: cancelPress,
+                onPointerDown: startPress,
+                onPointerLeave: cancelPress,
+                onPointerMove: trackPress,
+                onPointerUp: cancelPress,
+              })}
+            >
               <p
                 className={cn(
                   "wrap-break-word whitespace-pre-wrap rounded-[20px] px-3.5 py-2.5 text-[15px] leading-[1.45] transition-opacity",
@@ -61,7 +101,7 @@ export function CommentRow({ comment, continued, currentMemberId, onDelete }: Co
               {mine ? (
                 <IconButton
                   aria-label="내 댓글 삭제"
-                  className="absolute -top-2 -left-2 size-6 rounded-full bg-muted text-foreground/70 shadow-sm before:-inset-2.5 active:bg-input"
+                  className="pointer-events-none absolute -top-2 -left-2 size-6 rounded-full bg-muted text-foreground/70 opacity-0 shadow-sm focus-visible:opacity-100"
                   disabled={comment.pending}
                   icon={XIcon}
                   iconSize={12}
