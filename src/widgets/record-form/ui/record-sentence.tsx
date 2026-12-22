@@ -123,7 +123,7 @@ export function RecordSentence({
             )}
             finalFocus={categoryFinalFocus}
             invalid={invalid("category")}
-            label={category ? `카테고리: ${category}` : "카테고리 고르기"}
+            label={category ? `카테고리: ${category}` : "카테고리 고르기, 선택 사항"}
             onOpenChange={onCategoryOpenChange}
             open={categoryOpen}
             popupLabel="카테고리"
@@ -166,6 +166,11 @@ export function RecordSentence({
             </div>
           </SlotPopover>
           {getDirectionParticle(category ?? "무슨 일")}
+          {category ? null : (
+            <span aria-hidden="true" className="ml-2 font-medium text-muted-foreground text-sm tracking-normal">
+              선택 사항
+            </span>
+          )}
         </p>
         <textarea
           aria-describedby={hint ? "record-form-hint" : undefined}
