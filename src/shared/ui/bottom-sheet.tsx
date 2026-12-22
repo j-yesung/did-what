@@ -104,9 +104,9 @@ function BottomSheetContent({
           data-swipe-axis="y"
           data-snap-points={hasSnapPoints ? "" : undefined}
           className={cn(
-            "group/bottom-sheet-popup transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] pointer-events-auto fixed z-50 flex min-h-0 select-none flex-col overflow-clip rounded-(--bottom-sheet-radius) bg-surface text-foreground text-sm outline-none transition-[transform,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [interpolate-size:allow-keywords] motion-reduce:transition-none",
+            "group/bottom-sheet-popup transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] pointer-events-auto fixed z-50 flex min-h-0 select-none flex-col overflow-clip rounded-t-(--bottom-sheet-radius) rounded-b-(--bottom-sheet-bottom-radius) bg-surface text-foreground text-sm outline-none transition-[transform,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [interpolate-size:allow-keywords] motion-reduce:transition-none",
             "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
-            "[--bottom-sheet-gap:8px] [--bottom-sheet-inset:max(env(safe-area-inset-bottom),calc(var(--drawer-keyboard-inset,0px)+var(--bottom-sheet-gap)))] [--bottom-sheet-radius:calc(var(--radius)+--spacing(5))]",
+            "[--bottom-sheet-bottom-radius:min(calc(var(--bottom-sheet-radius)+env(safe-area-inset-bottom)),48px)] [--bottom-sheet-gap:8px] [--bottom-sheet-inset:calc(var(--drawer-keyboard-inset,0px)+var(--bottom-sheet-gap))] [--bottom-sheet-radius:calc(var(--radius)+--spacing(5))]",
             "[--sheet-available:calc(100%-env(safe-area-inset-top)-16px-var(--bottom-sheet-inset))]",
             fullHeight || hasSnapPoints
               ? "h-(--sheet-available) max-h-(--sheet-available)"
