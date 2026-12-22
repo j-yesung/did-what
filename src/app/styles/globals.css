@@ -107,29 +107,28 @@
 
   --border-default: var(--neutral-100);
   --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.08);
-  --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.16);
+  --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.08);
   --nav-glass-highlight: rgb(255 255 255 / 0.92);
   --glass-hover: color-mix(in srgb, var(--fill-nav-glass) 94%, var(--foreground));
   --glass-hover-overlay: color-mix(in srgb, var(--navigation-selection) 55%, transparent);
   --glass-glow: light-dark(rgb(255 255 255 / 0.68), rgb(255 255 255 / 0.2));
   --glass-halo: light-dark(rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.07));
-  --glass-control-blur: 12px;
-  --glass-navigation-blur: 20px;
+  --glass-control-blur: 6px;
+  --glass-navigation-blur: 4px;
   --glass-panel-filter: blur(28px) saturate(1.35);
   --glass-edge: inset 0 1px 0 var(--nav-glass-highlight), 0 0 0 0.5px var(--navigation-edge);
   --glass-control-shadow: var(--glass-edge), 0 2px 6px var(--navigation-lens-shadow);
   --nav-lens-shine: -1.5;
   --nav-rim-shine: 0.66;
   --navigation-glass: rgb(248 248 250 / 0.88);
-  --tab-bar-glass: rgb(255 255 255 / 0.72);
+  --tab-bar-glass: rgb(255 255 255 / 0.46);
   --navigation-solid: rgb(248 248 250);
   --navigation-label: rgb(60 60 67 / 0.88);
   --navigation-selected: var(--neutral-750);
   --navigation-selection: rgb(0 0 0 / 0.12);
   --navigation-edge: rgb(0 0 0 / 0.16);
-  --navigation-lens: rgb(255 255 255 / 0.03);
-  --navigation-lens-shadow: rgb(0 0 0 / 0.16);
-  --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.1);
+  --navigation-lens-shadow: rgb(0 0 0 / 0.04);
+  --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
 
   --map-line: var(--neutral-400);
   --map-level-1: var(--brand-blue-200);
@@ -166,7 +165,7 @@
 
   --app-width: 430px;
 
-  --nav-height: max(64px, 4rem);
+  --nav-height: max(52px, 3.25rem);
   --nav-bottom-gap: 8px;
   --nav-bottom-offset: max(var(--nav-bottom-gap), env(safe-area-inset-bottom));
   --nav-content-gap: 16px;
@@ -279,20 +278,19 @@
   --text-accent: var(--brand-blue-300);
   --border-default: rgb(244 246 244 / 0.08);
   --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.28);
-  --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.42);
+  --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.21);
   --nav-glass-highlight: rgb(255 255 255 / 0.32);
   --nav-lens-shine: 1;
   --nav-rim-shine: 0.36;
   --navigation-glass: rgb(30 30 33 / 0.9);
-  --tab-bar-glass: rgb(36 36 40 / 0.78);
+  --tab-bar-glass: rgb(36 36 40 / 0.52);
   --navigation-solid: rgb(21 21 23);
   --navigation-label: rgb(235 235 245 / 0.86);
   --navigation-selected: var(--neutral-0);
   --navigation-selection: rgb(255 255 255 / 0.12);
   --navigation-edge: rgb(0 0 0 / 0.46);
-  --navigation-lens: rgb(255 255 255 / 0.055);
-  --navigation-lens-shadow: rgb(0 0 0 / 0.32);
-  --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.24), 0 8px 24px rgb(0 0 0 / 0.28);
+  --navigation-lens-shadow: rgb(0 0 0 / 0.08);
+  --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.16);
 
   --input: var(--mono-600);
 
@@ -342,20 +340,19 @@
     --text-accent: var(--brand-blue-300);
     --border-default: rgb(244 246 244 / 0.08);
     --shadow-toast: 0 4px 16px rgb(0 0 0 / 0.28);
-    --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.42);
+    --shadow-bottom-sheet: 0 12px 40px rgb(0 0 0 / 0.21);
     --nav-glass-highlight: rgb(255 255 255 / 0.32);
     --nav-lens-shine: 1;
     --nav-rim-shine: 0.36;
     --navigation-glass: rgb(30 30 33 / 0.9);
-    --tab-bar-glass: rgb(36 36 40 / 0.78);
+    --tab-bar-glass: rgb(36 36 40 / 0.52);
     --navigation-solid: rgb(21 21 23);
     --navigation-label: rgb(235 235 245 / 0.86);
     --navigation-selected: var(--neutral-0);
     --navigation-selection: rgb(255 255 255 / 0.12);
     --navigation-edge: rgb(0 0 0 / 0.46);
-    --navigation-lens: rgb(255 255 255 / 0.055);
-    --navigation-lens-shadow: rgb(0 0 0 / 0.32);
-    --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.24), 0 8px 24px rgb(0 0 0 / 0.28);
+    --navigation-lens-shadow: rgb(0 0 0 / 0.08);
+    --navigation-shadow: 0 2px 8px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.16);
 
     --input: var(--mono-600);
 
@@ -622,11 +619,5 @@ body:has([data-record-search="open"]) .hide-during-record-search {
     --category-anniversary: var(--violet-600);
     --category-gathering: var(--teal-600);
     --category-uncategorized: var(--neutral-500);
-  }
-}
-
-@media (orientation: landscape) and (max-height: 500px) {
-  :root {
-    --nav-height: max(52px, 3.25rem);
   }
 }

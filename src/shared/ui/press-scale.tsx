@@ -17,7 +17,7 @@ type PressScaleProps = {
 
 export function PressScale({ "aria-label": ariaLabel, children, className, disabled, role }: PressScaleProps) {
   const ref = useRef<HTMLDivElement>(null);
-  usePress(ref, "[data-press-scale-exempt]");
+  usePress(ref, !disabled, "[data-press-scale-exempt]");
 
   return (
     <div

@@ -8,11 +8,11 @@
   pointer-events: auto;
 }
 
-.liquid-glass-menu:has(.lg-menu-card) {
+.liquid-glass-menu:has(.lg-menu-card:not([data-phase="ahead"])) {
   z-index: 40;
 }
 
-.liquid-glass-menu:has(.lg-menu-card)::before {
+.liquid-glass-menu:has(.lg-menu-card:not([data-phase="ahead"]))::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -63,7 +63,7 @@
   text-decoration: none;
 }
 
-.liquid-glass-menu .lg-menu-item > svg {
+.liquid-glass-menu .lg-menu-icon > svg {
   width: 20px;
   height: 20px;
 }
