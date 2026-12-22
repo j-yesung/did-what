@@ -22,6 +22,7 @@ import { PlaceSearchBottomSheet } from "@/pages/place/list/ui/place-search-botto
 import { SavedPlaceList } from "@/pages/place/list/ui/saved-place-list";
 import { getRecordViewFromParams } from "@/pages/record/list/model/record-view";
 import { RecordsContent } from "@/pages/record/list/ui/records-content";
+import { getToday } from "@/shared/lib/date/get-today";
 import { toSafeReturnTo } from "@/shared/lib/navigation/return-to";
 import { isIsoDate } from "@/shared/lib/validation/is-iso-date";
 import { isUuid } from "@/shared/lib/validation/is-uuid";
@@ -73,7 +74,14 @@ export function DemoHomeScreen() {
   const records = useMemo(() => getDemoHomeRecords(state), [state]);
   const style = getAnniversaryCardStyle(searchParams?.get(ANNIVERSARY_CARD_STYLE_PARAM) ?? null);
 
-  return <HomeDashboard anniversaryCard={<DemoAnniversaryLink style={style} />} records={records} />;
+  return (
+    <HomeDashboard
+      anniversaryCard={<DemoAnniversaryLink style={style} />}
+      metOn={state.metOn}
+      records={records}
+      today={getToday()}
+    />
+  );
 }
 
 export function DemoAnniversariesScreen() {

@@ -8,14 +8,16 @@ import { PageShell } from "@/shared/ui/layouts";
 
 import { rankPlaces, summarizeRegions } from "../model/retrospect";
 import type { HomeRecord } from "../model/types";
-import { RegionOverview, TopPlaces } from "./home-sections";
+import { DaysTogether, RegionOverview, TopPlaces } from "./home-sections";
 
 type HomeDashboardProps = {
   anniversaryCard: ReactNode;
+  metOn: string | null;
   records: HomeRecord[];
+  today: string;
 };
 
-export function HomeDashboard({ anniversaryCard, records }: HomeDashboardProps) {
+export function HomeDashboard({ anniversaryCard, metOn, records, today }: HomeDashboardProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   useScrollRestoration(scrollRef);
   const regions = summarizeRegions(records);
@@ -26,6 +28,7 @@ export function HomeDashboard({ anniversaryCard, records }: HomeDashboardProps) 
       <PageShell className="gap-5" withBottomNavigation>
         <header className="h-(--toolbar-height)">
           <h1 className="sr-only">홈</h1>
+          {metOn ? <DaysTogether metOn={metOn} today={today} /> : null}
         </header>
         {anniversaryCard}
         {records.length > 0 ? (

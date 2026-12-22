@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { anniversariesQueryOptions, fetchAnniversaries } from "@/entities/anniversary/api/anniversaries";
 import { requireMember } from "@/entities/member/server";
 import { getRegion } from "@/entities/region/model/region";
+import { getMetOn } from "@/features/met-on/api/met-on";
 import { createQueryClient } from "@/shared/lib/react-query/query-client";
 
 import { fetchHomeData, homeQueryOptions } from "./api/home-data";
@@ -22,7 +23,8 @@ export async function HomePage({
   }
   const queryClient = createQueryClient();
   const { supabase } = await requireMember();
-  await Promise.all([
+  const [metOn] = await Promise.all([
+    getMetOn().catch(() => null),
     queryClient.prefetchQuery({
       ...homeQueryOptions,
       queryFn: () => fetchHomeData(supabase),
@@ -35,7 +37,7 @@ export async function HomePage({
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <HomeScreen />
+      <HomeScreen metOn={metOn} />
     </HydrationBoundary>
   );
 }
