@@ -52,22 +52,32 @@ import { useDemo } from "./demo-context";
 import { DemoActions, DemoRegions, useHomeStyle } from "./demo-home";
 
 export function DemoAppFrame({ children, member }: { children: ReactNode; member: MemberProfile }) {
-  const style = useHomeStyle();
   const home = usePathname() === "/";
+  const homeStyle = useHomeStyle();
+  const preview = home ? homeStyle : null;
   const tabStyle = useSearchParams()?.get("tabStyle");
-  const createStyle = tabStyle === "soft" || tabStyle === "separate" ? tabStyle : "plain";
+  const createStyle =
+    preview === "maps" && tabStyle !== "separate" ? (tabStyle === "soft" ? "soft" : "plain") : "separate";
+  const createHref =
+    preview === "maps"
+      ? `/records/new?from=tab-bar&homeStyle=maps&tabStyle=${createStyle}`
+      : "/records/new?from=tab-bar";
   return (
     <RecordSearchProvider>
       <ToolbarProvider
-        actions={home && style ? <DemoActions memberId={member.id} style={style} /> : <Toolbar memberId={member.id} />}
+        actions={
+          preview ? (
+            <DemoActions memberId={member.id} style={preview} />
+          ) : (
+            <Toolbar memberId={member.id} createInNavigation />
+          )
+        }
       >
         <PageBackSlot />
         {children}
       </ToolbarProvider>
       <BottomNavigation
-        createHref={
-          home && style === "maps" ? `/records/new?from=tab-bar&homeStyle=maps&tabStyle=${createStyle}` : undefined
-        }
+        createHref={preview === "cards" || preview === "bars" ? undefined : createHref}
         createStyle={createStyle}
         initialLoading={<AppLoading />}
       />
@@ -150,7 +160,7 @@ export function DemoRecordNewScreen() {
     <PageShell tabEntrance={fromTab} className="h-(--screen-height) min-h-0 gap-0 overflow-hidden px-0 pt-0 pb-0">
       <RecordForm
         action={createRecord}
-        fallbackHref={toDemoHref(fromTab ? "/?homeStyle=maps" : "/")}
+        fallbackHref={toDemoHref(fromTab && searchParams?.get("homeStyle") === "maps" ? "/?homeStyle=maps" : "/")}
         mode="create"
         {...props}
       />
