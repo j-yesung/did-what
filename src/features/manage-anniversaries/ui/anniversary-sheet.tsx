@@ -13,10 +13,18 @@ type AnniversarySheetProps = {
   today: string;
   formStyle?: "night" | "date" | "line";
   onSave: (anniversary: AnniversaryDraft) => Promise<AnniversaryActionResult>;
+  onRequestDelete?: () => void;
   trigger: ReactElement;
 };
 
-export function AnniversarySheet({ anniversary, today, formStyle, onSave, trigger }: AnniversarySheetProps) {
+export function AnniversarySheet({
+  anniversary,
+  today,
+  formStyle,
+  onSave,
+  onRequestDelete,
+  trigger,
+}: AnniversarySheetProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<AnniversaryDraft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -80,16 +88,22 @@ export function AnniversarySheet({ anniversary, today, formStyle, onSave, trigge
             )}
           </div>
           <BottomSheet.Footer>
-            <div className="grid grid-cols-2 gap-2">
-              <BottomSheet.Close
-                render={<Button color="dark" disabled={busy} size="large" type="button" variant="weak" />}
+            <Button form={formId} fullWidth loading={busy} size="large" type="submit">
+              저장
+            </Button>
+            {onRequestDelete && (
+              <Button
+                color="danger"
+                disabled={busy}
+                fullWidth
+                onClick={onRequestDelete}
+                size="large"
+                type="button"
+                variant="weak"
               >
-                취소
-              </BottomSheet.Close>
-              <Button form={formId} loading={busy} size="large" type="submit">
-                저장
+                기념일 삭제
               </Button>
-            </div>
+            )}
           </BottomSheet.Footer>
         </BottomSheet.Content>
       </BottomSheet.VirtualKeyboardProvider>
