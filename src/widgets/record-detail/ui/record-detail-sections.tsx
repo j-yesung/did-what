@@ -28,6 +28,9 @@ export function RecordDetailSections({ memo, places }: RecordDetailSectionsProps
 
   return (
     <>
+      {memo ? (
+        <p className="wrap-anywhere whitespace-pre-wrap text-[15px] leading-[1.65] tracking-[-0.01em]">{memo}</p>
+      ) : null}
       {places.length > 0 ? (
         <section aria-labelledby="sheet-record-places-title">
           <h3 className={RECORD_SECTION_TITLE} id="sheet-record-places-title">
@@ -62,14 +65,6 @@ export function RecordDetailSections({ memo, places }: RecordDetailSectionsProps
               </li>
             ))}
           </ul>
-        </section>
-      ) : null}
-      {memo ? (
-        <section aria-labelledby="sheet-record-memo-title">
-          <h3 className={RECORD_SECTION_TITLE} id="sheet-record-memo-title">
-            메모
-          </h3>
-          <p className="mt-3 whitespace-pre-wrap text-[15px] leading-[1.65] tracking-[-0.01em]">{memo}</p>
         </section>
       ) : null}
     </>
