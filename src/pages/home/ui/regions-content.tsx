@@ -205,7 +205,7 @@ function RegionList({ records, regions }: { records: HomeRecord[]; regions: Regi
         <PageHeader back="/" />
         <section className="flex items-center gap-3">
           <h1 className="min-w-0 flex-1 font-extrabold text-[28px] leading-[1.3] tracking-[-0.035em]">
-            {regions.length}개 시·도 중
+            {regions.length}개 지역 중
             <br />
             <span className="text-accent-text">{visited.length}곳</span>을 함께
             <br />
