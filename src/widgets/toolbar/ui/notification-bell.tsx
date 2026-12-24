@@ -4,9 +4,7 @@ import { BellIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 
 import { unreadNotificationCountQueryOptions } from "@/entities/notification";
-import { ICON_WEIGHT_MEDIUM } from "@/shared/lib/interaction";
-import { cn } from "@/shared/lib/utils";
-import { IconButton } from "@/shared/ui/icon-button";
+import { LiquidGlassButton } from "@/shared/ui/liquid-glass/button/liquid-glass-button";
 import { PressLink } from "@/shared/ui/press-link";
 
 type NotificationBellProps = {
@@ -20,25 +18,16 @@ export function NotificationBell({ memberId }: NotificationBellProps) {
   const accessibilityLabel = count > 0 ? "새 알림 있음" : "알림";
 
   return (
-    <span className="relative inline-flex">
-      <IconButton
-        aria-label={accessibilityLabel}
-        className={cn("size-11 rounded-full text-foreground", ICON_WEIGHT_MEDIUM)}
-        icon={BellIcon}
-        iconSize={24}
-        iconWeight="regular"
-        nativeButton={false}
-        render={<PressLink href="/notifications" prefetch />}
-        size="lg"
-        variant="clear"
-      />
-      {/* 버튼 모서리가 아니라 종 그림의 오른쪽 어깨에 붙인다. 떨어져 있으면 알림의 표시로 읽히지 않는다. */}
-      {count > 0 ? (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-2.5 right-3 size-2 rounded-full bg-primary"
-        />
-      ) : null}
-    </span>
+    <LiquidGlassButton
+      aria-label={accessibilityLabel}
+      nativeButton={false}
+      render={<PressLink href="/notifications" prefetch />}
+      shape="circle"
+    >
+      <span className="relative">
+        <BellIcon aria-hidden="true" />
+        {count > 0 && <span aria-hidden="true" className="absolute top-0 right-0.5 size-2 rounded-full bg-primary" />}
+      </span>
+    </LiquidGlassButton>
   );
 }

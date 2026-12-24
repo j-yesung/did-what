@@ -3,10 +3,13 @@
 import { type ComponentProps, type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 
 import { GearIcon, HouseIcon, MapPinIcon, NotepadIcon } from "@phosphor-icons/react";
-import { TabBar } from "glisse";
-import { usePathname } from "next/navigation";
+import { TabBar, type TabBarItem } from "glisse";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 
+import { NotePencilRoundedIcon } from "@/shared/assets/icons/note-pencil-rounded";
 import { cn } from "@/shared/lib/utils";
+import { LiquidGlassButton } from "@/shared/ui/liquid-glass/button/liquid-glass-button";
 import { PressLink } from "@/shared/ui/press-link";
 
 import "./navigation.css";
@@ -31,13 +34,19 @@ const subscribeSimplifiedNavigation = (onChange: () => void) => {
 const getSimplifiedNavigation = () => window.matchMedia(SIMPLIFIED_NAVIGATION_QUERY).matches;
 const getServerSimplifiedNavigation = () => false;
 
-export function BottomNavigation({ initialLoading }: { initialLoading: ReactNode }) {
+type BottomNavigationProps = {
+  initialLoading: ReactNode;
+  createHref?: string;
+  createStyle?: "plain" | "soft" | "separate";
+};
+export function BottomNavigation({ initialLoading, createHref, createStyle = "plain" }: BottomNavigationProps) {
   const [starting, setStarting] = useState(true);
   useEffect(() => {
     const frame = requestAnimationFrame(() => setStarting(false));
     return () => cancelAnimationFrame(frame);
   }, []);
   const pathname = usePathname() ?? "";
+  const router = useRouter();
   const simplifiedNavigation = useSyncExternalStore(
     subscribeSimplifiedNavigation,
     getSimplifiedNavigation,
@@ -46,7 +55,7 @@ export function BottomNavigation({ initialLoading }: { initialLoading: ReactNode
 
   if (!TABS.some((tab) => tab.href === pathname)) return null;
 
-  const items = TABS.map(({ href, icon: TabIcon, label }) => ({
+  const items: (TabBarItem & { href: string })[] = TABS.map(({ href, icon: TabIcon, label }) => ({
     href,
     value: href,
     label,
@@ -58,6 +67,26 @@ export function BottomNavigation({ initialLoading }: { initialLoading: ReactNode
     ),
   }));
 
+  const separate = createHref && createStyle === "separate";
+  if (createHref && !separate) {
+    items.splice(2, 0, {
+      href: createHref,
+      value: "/records/new",
+      label: <span className="sr-only">기록 남기기</span>,
+      icon: (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "grid size-10 place-items-center rounded-full text-foreground",
+            createStyle === "soft" && "bg-foreground/8",
+          )}
+        >
+          <NotePencilRoundedIcon className="size-6" />
+        </span>
+      ),
+    });
+  }
+
   return (
     <>
       {starting && <div className="fixed inset-0 z-50">{initialLoading}</div>}
@@ -67,25 +96,52 @@ export function BottomNavigation({ initialLoading }: { initialLoading: ReactNode
           "bottom-(--nav-bottom-offset) [body:not(:has(main))_&]:invisible",
         )}
       >
-        {simplifiedNavigation ? (
-          <nav aria-label="주요 메뉴" className="bottom-navigation-static">
-            {items.map(({ href, icon, label }) => (
-              <TabLink aria-current={href === pathname ? "page" : undefined} href={href} key={href}>
-                {icon}
-                <span>{label}</span>
-              </TabLink>
-            ))}
-          </nav>
-        ) : (
-          <TabBar
-            aria-label="주요 메뉴"
-            className="bottom-navigation-glisse"
-            data-plain=""
-            items={items}
-            link={TabLink}
-            value={pathname}
-          />
-        )}
+        <div className={separate ? "navigation-with-action" : "contents"}>
+          {simplifiedNavigation ? (
+            <nav
+              aria-label="주요 메뉴"
+              className="bottom-navigation-static"
+              data-create={(createHref && !separate) || undefined}
+            >
+              {items.map(({ href, icon, label, value }) => (
+                <TabLink aria-current={value === pathname ? "page" : undefined} href={href} key={href}>
+                  {icon}
+                  <span>{label}</span>
+                </TabLink>
+              ))}
+            </nav>
+          ) : (
+            <TabBar
+              aria-label="주요 메뉴"
+              className="bottom-navigation-glisse"
+              data-create={(createHref && !separate) || undefined}
+              data-plain=""
+              items={items}
+              link={TabLink}
+              value={pathname}
+            />
+          )}
+          {separate && (
+            <LiquidGlassButton
+              aria-label="기록 남기기"
+              className="pointer-events-auto size-(--nav-height) shrink-0"
+              nativeButton={false}
+              render={
+                <Link
+                  href={createHref}
+                  onNavigate={(event) => {
+                    event.preventDefault();
+                    router.push(createHref);
+                  }}
+                  prefetch
+                />
+              }
+              shape="circle"
+            >
+              <NotePencilRoundedIcon aria-hidden="true" />
+            </LiquidGlassButton>
+          )}
+        </div>
       </div>
     </>
   );

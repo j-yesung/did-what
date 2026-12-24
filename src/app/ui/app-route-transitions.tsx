@@ -5,9 +5,9 @@ import { type ReactNode, useState } from "react";
 import { Ssgoi, type SsgoiConfig, type SsgoiFramework, SsgoiLayoutBoundary } from "@ssgoi/react";
 import { drill, IntegratorProvider, type MultiAnimation, type PhysicsOptions } from "@ssgoi/react/view-transitions";
 import { useReducedMotion } from "motion/react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
-import { DRILL_ROUTES, isDrill, isDrillPath } from "@/app/model/drill-routes";
+import { DRILL_ROUTES, isDrill, isDrillPath, TAB_CREATE_ROUTES } from "@/app/model/drill-routes";
 import { restoreTransitionScroll } from "@/shared/lib/navigation/use-scroll-restoration";
 import { cn } from "@/shared/lib/utils";
 
@@ -29,14 +29,16 @@ const withPhysics =
     }
   };
 
-const config: SsgoiConfig = {
-  transitions: DRILL_ROUTES.map((route) => ({
+const createConfig = (routes: typeof DRILL_ROUTES): SsgoiConfig => ({
+  transitions: routes.map((route) => ({
     ...route,
     transition: drill(undefined, {
       override: { backward: withPhysics(BACKWARD_PHYSICS), forward: withPhysics(FORWARD_PHYSICS) },
     }),
   })),
-};
+});
+const config = createConfig(DRILL_ROUTES);
+const tabCreateConfig = createConfig(TAB_CREATE_ROUTES);
 const reducedMotionConfig: SsgoiConfig = { transitions: [] };
 
 const framework: SsgoiFramework = {
@@ -48,12 +50,24 @@ const framework: SsgoiFramework = {
 
 export function AppRouteTransitions({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const fromTabBar = pathname === "/records/new" && searchParams?.get("from") === "tab-bar";
   const reduceMotion = useReducedMotion();
-  const [visit, setVisit] = useState<{ pathname: string | null; from: string | null }>({ pathname, from: null });
+  const [visit, setVisit] = useState({
+    pathname,
+    from: null as string | null,
+    fromTabBar,
+    previousFromTabBar: false,
+  });
 
-  const from = visit.pathname === pathname ? visit.from : visit.pathname;
+  const changed = visit.pathname !== pathname;
+  const from = changed ? visit.pathname : visit.from;
+  const previousFromTabBar = changed ? visit.fromTabBar : visit.previousFromTabBar;
+  const tabCreate = fromTabBar || previousFromTabBar;
+  const routes = tabCreate ? TAB_CREATE_ROUTES : DRILL_ROUTES;
+  const transitionConfig = tabCreate ? tabCreateConfig : config;
 
-  if (visit.pathname !== pathname) setVisit({ pathname, from });
+  if (changed || visit.fromTabBar !== fromTabBar) setVisit({ pathname, from, fromTabBar, previousFromTabBar });
 
   return (
     <div
@@ -61,9 +75,9 @@ export function AppRouteTransitions({ children }: { children: ReactNode }) {
         "relative z-0 min-h-dvh overflow-x-clip [&[data-suppress-page-entrance]_main]:animate-none",
         isDrillPath(pathname) && "mx-auto w-full max-w-(--app-width)",
       )}
-      data-suppress-page-entrance={isDrill(from, pathname) || isDrill(pathname, from) || undefined}
+      data-suppress-page-entrance={isDrill(from, pathname, routes) || isDrill(pathname, from, routes) || undefined}
     >
-      <Ssgoi config={reduceMotion ? reducedMotionConfig : config} framework={framework}>
+      <Ssgoi config={reduceMotion ? reducedMotionConfig : transitionConfig} framework={framework}>
         <SsgoiLayoutBoundary>{children}</SsgoiLayoutBoundary>
       </Ssgoi>
     </div>
