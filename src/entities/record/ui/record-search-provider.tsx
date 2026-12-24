@@ -28,8 +28,10 @@ const useSearchState = () => {
   const pathname = usePathname();
   const params = useSearchParams();
   const search = params?.toString() ?? "";
-  const searchable = pathname === "/records";
-  const initialLocation = useRef({ searchable });
+  const records = pathname === "/records";
+  const places = pathname === "/places";
+  const [placeOpen, setPlaceOpen] = useState(false);
+  const initialLocation = useRef({ searchable: records });
   useLayoutEffect(() => {
     const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
     const initial = initialLocation.current;
@@ -37,14 +39,15 @@ const useSearchState = () => {
       resetRecordSearch(window.history, window.location.search, window.location.pathname);
     }
   }, []);
-  const query = searchable ? readRecordQuery(params) : "";
-  const active = searchable && Boolean(params?.has("search") || query);
+  const query = records ? readRecordQuery(params) : "";
+  const active = records && Boolean(params?.has("search") || query);
   const [collapsed, setCollapsed] = useState(false);
-  const open = active && !collapsed;
+  const open = places ? placeOpen : active && !collapsed;
   const [draft, setDraft] = useState(query);
   const nextQuery = parseRecordFilters({ q: draft }).query;
   const [synced, setSynced] = useState({ pathname, query });
   if (synced.pathname !== pathname || synced.query !== query) {
+    if (synced.pathname !== pathname) setPlaceOpen(false);
     setSynced({ pathname, query });
     if (synced.pathname !== pathname || nextQuery !== query) setDraft(query);
   }
@@ -52,7 +55,7 @@ const useSearchState = () => {
   const rowRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  useDebouncedSearch(open && !params?.has("recordDetail") ? nextQuery : query, query, (value) => {
+  useDebouncedSearch(records && open && !params?.has("recordDetail") ? nextQuery : query, query, (value) => {
     applyRecordSearch(window.history, search, value);
   });
   useEffect(() => {
@@ -61,21 +64,26 @@ const useSearchState = () => {
 
   const openSearch = () => {
     setCollapsed(false);
-    if (!open) setDraft(query);
+    if (places) setPlaceOpen(true);
+    else if (!open) setDraft(query);
     const row = rowRef.current;
     if (row) {
       const style = getComputedStyle(row);
       setWidth(row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
     }
-    if (!active) beginRecordSearch(window.history, search);
+    if (records && !active) beginRecordSearch(window.history, search);
     inputRef.current?.focus({ preventScroll: true });
   };
   const closeSearch = () => {
     setCollapsed(false);
-    clearRecordSearch(window.history, search);
+    if (places) {
+      setPlaceOpen(false);
+      setDraft("");
+    } else clearRecordSearch(window.history, search);
     triggerRef.current?.focus({ preventScroll: true });
   };
   const collapseSearch = useCallback(() => {
+    setPlaceOpen(false);
     setCollapsed(true);
     inputRef.current?.blur();
   }, []);
@@ -101,7 +109,8 @@ const useSearchState = () => {
     if (event.key === "Escape") return closeSearch();
     if (event.key !== "Enter") return;
     event.preventDefault();
-    if (nextQuery !== query) applyRecordSearch(window.history, search, nextQuery);
+    if (places) inputRef.current?.blur();
+    else if (nextQuery !== query) applyRecordSearch(window.history, search, nextQuery);
   };
   return {
     query,
@@ -110,7 +119,8 @@ const useSearchState = () => {
     open,
     active,
     collapseSearch,
-    searchable,
+    searchable: records || places,
+    places,
     rowRef,
     inputRef,
     triggerRef,

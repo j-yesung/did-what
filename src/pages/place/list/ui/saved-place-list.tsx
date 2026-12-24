@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
@@ -13,14 +11,13 @@ import {
   placesQueryOptions,
   type SavedPlaceRow,
 } from "@/entities/place";
-import { useDebouncedSearch } from "@/shared/lib/use-debounced-search";
+import { useRecordSearch } from "@/entities/record/ui/record-search-provider";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { buttonVariants } from "@/shared/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/ui/empty";
 import { LoadErrorAlert } from "@/shared/ui/load-error-alert";
 import { PressLink } from "@/shared/ui/press-link";
-import { SearchField } from "@/shared/ui/search-field";
 
 type SavedPlaceListItemProps = {
   onDetailPrefetch: (place: SavedPlaceRow) => void;
@@ -66,9 +63,8 @@ function SavedPlaceListItem({ onDetailPrefetch, place }: SavedPlaceListItemProps
 }
 
 export function SavedPlaceList() {
-  const [draft, setDraft] = useState("");
-  const [query, setQuery] = useState("");
-  useDebouncedSearch(draft, query, setQuery);
+  const { draft, closeSearch } = useRecordSearch();
+  const query = draft.trim();
   const router = useRouter();
   const queryClient = useQueryClient();
   const placesQuery = useQuery(placesQueryOptions);
@@ -81,7 +77,7 @@ export function SavedPlaceList() {
   };
 
   const places = placesQuery.data ?? [];
-  const normalizedQuery = query.trim().toLocaleLowerCase("ko-KR");
+  const normalizedQuery = query.toLocaleLowerCase("ko-KR");
   const visiblePlaces = places.filter((place) =>
     [place.name, place.address, place.region_name].some((value) =>
       value?.toLocaleLowerCase("ko-KR").includes(normalizedQuery),
@@ -90,16 +86,14 @@ export function SavedPlaceList() {
 
   return (
     <>
-      <SearchField
-        aria-label="저장한 장소 검색"
-        maxLength={100}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.nativeEvent.isComposing) setQuery(draft);
-        }}
-        onValueChange={setDraft}
-        placeholder="저장한 장소 이름 또는 주소"
-        value={draft}
-      />
+      {query && (
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="truncate font-semibold text-base">“{query}” 검색 결과</h2>
+          <button type="button" className={buttonVariants({ variant: "ghost", size: "small" })} onClick={closeSearch}>
+            검색 해제
+          </button>
+        </div>
+      )}
       {placesQuery.isPending ? null : placesQuery.isError ? (
         <LoadErrorAlert
           onRetry={() => void placesQuery.refetch()}
@@ -110,10 +104,10 @@ export function SavedPlaceList() {
         <Empty className="flex-1 py-10">
           <EmptyHeader>
             <EmptyTitle className="font-semibold text-base">
-              {query.trim() ? "검색 결과가 없어요" : "저장한 장소가 없어요"}
+              {query ? "검색 결과가 없어요" : "저장한 장소가 없어요"}
             </EmptyTitle>
             <EmptyDescription className="text-sm/normal">
-              {query.trim() ? "장소 이름이나 주소를 바꿔 보세요." : "새 장소를 찾아 저장해 보세요."}
+              {query ? "장소 이름이나 주소를 바꿔 보세요." : "새 장소를 찾아 저장해 보세요."}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -122,7 +116,7 @@ export function SavedPlaceList() {
           aria-label={`저장한 장소 ${visiblePlaces.length}곳`}
           className="flex flex-col gap-4 pb-[calc(var(--toolbar-height)+--spacing(4))]"
         >
-          <h2 className="font-semibold text-base">저장한 장소</h2>
+          {!query && <h2 className="font-semibold text-base">저장한 장소</h2>}
           <ul className="grid grid-cols-3 items-start gap-x-3 gap-y-6">
             {visiblePlaces.map((place) => (
               <SavedPlaceListItem key={place.id} onDetailPrefetch={prefetchDetail} place={place} />
