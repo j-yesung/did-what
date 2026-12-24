@@ -8,12 +8,11 @@ import { DotLandMap } from "@/entities/region/ui/dot-land";
 import { countDaysSince } from "@/shared/lib/date/count-days";
 import { FOCUS_RING, PRESS_FEEDBACK } from "@/shared/lib/interaction";
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 import { PressLink } from "@/shared/ui/press-link";
 
-import { countSubregions, getSubregions, toVisitPoints } from "../model/retrospect";
+import { toVisitPoints } from "../model/retrospect";
 import type { HomeRecord, RegionSummary, TopPlace } from "../model/types";
-
-const PRESS_SURFACE = cn(PRESS_FEEDBACK, "after:hidden");
 
 function Section({ children, title }: { children: ReactNode; title: string }) {
   return (
@@ -44,7 +43,19 @@ export function RegionOverview({ records, regions, renderRegions }: RegionOvervi
   const visits = useMemo(() => toVisitPoints(records), [records]);
   const visited = regions.filter(({ records }) => records.length).sort((a, b) => b.records.length - a.records.length);
   return (
-    <>
+    <section>
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 px-1">
+        <h2 className="font-bold text-[17px] tracking-[-0.03em]">함께 다녀온 곳</h2>
+        <Button
+          className="ml-auto"
+          nativeButton={false}
+          render={<PressLink href="/regions" />}
+          size="small"
+          variant="neutral"
+        >
+          지역별 보기 <CaretRightIcon aria-hidden="true" data-icon="inline-end" weight="bold" />
+        </Button>
+      </div>
       <div
         role="img"
         aria-label={`다녀온 곳 지도: ${visited.map(({ label }) => label).join(", ")}`}
@@ -52,41 +63,8 @@ export function RegionOverview({ records, regions, renderRegions }: RegionOvervi
       >
         <DotLandMap visits={visits} />
       </div>
-      <section className="px-1 pt-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold text-[17px]">함께 다녀온 곳</h2>
-          <PressLink
-            href="/regions"
-            className={cn(
-              "flex min-h-11 items-center gap-1 font-semibold text-accent-text text-sm",
-              PRESS_SURFACE,
-              FOCUS_RING,
-            )}
-          >
-            전체 보기 <CaretRightIcon aria-hidden="true" weight="bold" />
-          </PressLink>
-        </div>
-        {renderRegions?.(visited.slice(0, OVERVIEW_LIMIT)) ?? (
-          <ul>
-            {visited.slice(0, OVERVIEW_LIMIT).map(({ code, label, records }) => {
-              const names = countSubregions(getSubregions(records, code)).map(([name]) => name);
-              return (
-                <li key={code}>
-                  <PressLink
-                    href={`/regions/${code}`}
-                    className={cn("flex min-h-12 w-full items-center gap-3 text-left", PRESS_SURFACE, FOCUS_RING)}
-                  >
-                    <span className="font-bold">{label}</span>
-                    <span className="min-w-0 flex-1 truncate text-muted-foreground text-sm">{names.join(" · ")}</span>
-                    <CaretRightIcon aria-hidden="true" className="text-muted-foreground" />
-                  </PressLink>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-    </>
+      {renderRegions?.(visited.slice(0, OVERVIEW_LIMIT))}
+    </section>
   );
 }
 
@@ -94,28 +72,21 @@ export function TopPlaces({ places }: { places: TopPlace[] }) {
   return (
     <Section title="자주 간 곳">
       <ol>
-        {places.map((place, index) => (
+        {places.map((place) => (
           <li key={place.id}>
             <PressLink
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-2xl px-1 py-2.5 after:-inset-x-2 after:inset-y-0",
+                "flex min-h-[76px] items-center gap-3 rounded-2xl px-1 py-3 after:-inset-x-2 after:inset-y-0",
                 PRESS_FEEDBACK,
                 FOCUS_RING,
               )}
               href={`/places/${place.id}`}
             >
-              <span
-                className={cn(
-                  "grid size-10 shrink-0 place-items-center rounded-full font-extrabold text-[16px] tabular-nums",
-                  index === 0 ? "bg-primary/10 text-accent-text" : "bg-muted text-muted-foreground",
-                )}
-              >
-                {index + 1}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold text-base">{place.name}</span>
+                <span className="mt-1 block truncate text-muted-foreground text-sm">{place.last.activity}</span>
               </span>
-              <span className="min-w-0 flex-1 truncate font-bold text-[16px] leading-[22px] tracking-[-0.03em]">
-                {place.name}
-              </span>
-              <span className="shrink-0 text-muted-foreground text-sm tabular-nums">{place.count}번</span>
+              <span className="shrink-0 text-muted-foreground text-sm tabular-nums">{place.count}회 방문</span>
               <CaretRightIcon aria-hidden="true" className="text-muted-foreground" />
             </PressLink>
           </li>
