@@ -19,6 +19,12 @@ type RecordFilterFormProps = {
   onFiltersChange: (filters: RecordFilters) => void;
 };
 
+const CATEGORY_TABS = [
+  { label: "전체", value: "all" },
+  ...RECORD_CATEGORY_OPTIONS.filter(({ value }) => value !== "daily"),
+  ...RECORD_CATEGORY_OPTIONS.filter(({ value }) => value === "daily"),
+];
+
 const formatFilterDate = (value: string) => format(parseISO(value), "M/d");
 
 const getPeriodChipLabel = (period: Pick<RecordFilters, "from" | "to">) => formatDateRange(period, formatFilterDate);
@@ -35,19 +41,17 @@ export function RecordFilterForm({ filters, onFiltersChange }: RecordFilterFormP
       <div className="flex items-center gap-2 border-border border-b">
         <ToggleGroup
           aria-label="기록 카테고리"
-          className="flex min-w-0 flex-1 gap-4 overflow-x-auto px-1"
-          render={<motion.div layoutScroll />}
+          className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-1"
           onValueChange={(values) => {
-            if (values.length === 0) return;
             const category = values[0];
             updateFilters({ category: isRecordCategory(category) ? category : "" });
           }}
           value={[filters.category || "all"]}
         >
-          {[{ label: "전체", value: "all" }, ...RECORD_CATEGORY_OPTIONS].map((option) => (
+          {CATEGORY_TABS.map((option) => (
             <Toggle
               className={cn(
-                "relative h-11 shrink-0 px-1 text-[13px] text-muted-foreground data-pressed:font-semibold data-pressed:text-foreground",
+                "relative h-11 shrink-0 whitespace-nowrap px-0.5 text-[13px] text-muted-foreground data-pressed:font-semibold data-pressed:text-foreground",
                 FOCUS_RING,
               )}
               key={option.value}

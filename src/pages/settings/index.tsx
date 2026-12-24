@@ -8,13 +8,15 @@ import { PushToggle } from "@/features/push-notification";
 import { ThemeSelect } from "@/features/switch-theme";
 import { getTheme } from "@/features/switch-theme/server";
 import { PageSection, PageShell } from "@/shared/ui/layouts";
+import { HeaderActions } from "@/widgets/toolbar/ui/toolbar";
 
 export async function SettingsPage() {
   const [{ member, members }, theme, metOn] = await Promise.all([requireMember(), getTheme(), getMetOn()]);
 
   return (
     <PageShell className="gap-4" withBottomNavigation>
-      <header className="min-h-13">
+      <header className="relative min-h-13">
+        <HeaderActions />
         <h1 className="sr-only">설정</h1>
       </header>
 

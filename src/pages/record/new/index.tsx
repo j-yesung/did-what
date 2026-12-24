@@ -9,11 +9,16 @@ import { createRecordFormDraft } from "@/widgets/record-form/model/record-form-d
 import { RecordForm } from "@/widgets/record-form/ui/record-form";
 
 type RecordNewPageProps = {
-  searchParams: Promise<{ date?: string | string[]; placeId?: string | string[]; region?: string | string[] }>;
+  searchParams: Promise<{
+    date?: string | string[];
+    placeId?: string | string[];
+    region?: string | string[];
+    from?: string | string[];
+  }>;
 };
 
 export async function RecordNewPage({ searchParams }: RecordNewPageProps) {
-  const { date, placeId: rawPlaceId, region: rawRegion } = await searchParams;
+  const { date, placeId: rawPlaceId, region: rawRegion, from } = await searchParams;
   const searchRegion = typeof rawRegion === "string" ? getRegion(rawRegion) : undefined;
   const today = getToday();
   const defaultRecordedAt = typeof date === "string" && isIsoDate(date) ? date : today;
@@ -27,7 +32,10 @@ export async function RecordNewPage({ searchParams }: RecordNewPageProps) {
       : calendarHref;
 
   return (
-    <PageShell className="h-(--screen-height) min-h-0 gap-0 overflow-hidden px-0 pt-0 pb-0">
+    <PageShell
+      tabEntrance={from === "tab-bar"}
+      className="h-(--screen-height) min-h-0 gap-0 overflow-hidden px-0 pt-0 pb-0"
+    >
       <RecordForm
         action={createRecord}
         initialValues={createRecordFormDraft(defaultRecordedAt, defaultPlace ?? undefined)}

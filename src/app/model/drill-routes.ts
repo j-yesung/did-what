@@ -9,13 +9,17 @@ export const DRILL_ROUTES = [
   { from: ["/", "/places", "/regions/*"], to: "/places/*" },
 ];
 
+export const TAB_CREATE_ROUTES = DRILL_ROUTES.map((route) =>
+  route.to === "/records/new" ? { ...route, from: route.from.filter((path) => !TOOLBAR_PATHS.includes(path)) } : route,
+);
+
 const matchesRoute = (pattern: string, path: string | null) => {
   if (path === null) return false;
   return pattern.endsWith("/*") ? path.startsWith(pattern.slice(0, -1)) : path === pattern;
 };
 
-export const isDrill = (from: string | null, to: string | null) => {
-  return DRILL_ROUTES.some(
+export const isDrill = (from: string | null, to: string | null, routes = DRILL_ROUTES) => {
+  return routes.some(
     (route) => matchesRoute(route.to, to) && route.from.some((pattern) => matchesRoute(pattern, from)),
   );
 };

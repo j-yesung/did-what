@@ -35,7 +35,12 @@ export function DaysTogether({ metOn, today }: { metOn: string; today: string })
 
 const OVERVIEW_LIMIT = 5;
 
-export function RegionOverview({ records, regions }: { records: HomeRecord[]; regions: RegionSummary[] }) {
+export type RegionOverviewProps = {
+  records: HomeRecord[];
+  regions: RegionSummary[];
+  renderRegions?: (regions: RegionSummary[]) => ReactNode;
+};
+export function RegionOverview({ records, regions, renderRegions }: RegionOverviewProps) {
   const visits = useMemo(() => toVisitPoints(records), [records]);
   const visited = regions.filter(({ records }) => records.length).sort((a, b) => b.records.length - a.records.length);
   return (
@@ -61,23 +66,25 @@ export function RegionOverview({ records, regions }: { records: HomeRecord[]; re
             전체 보기 <CaretRightIcon aria-hidden="true" weight="bold" />
           </PressLink>
         </div>
-        <ul>
-          {visited.slice(0, OVERVIEW_LIMIT).map(({ code, label, records }) => {
-            const names = countSubregions(getSubregions(records, code)).map(([name]) => name);
-            return (
-              <li key={code}>
-                <PressLink
-                  href={`/regions/${code}`}
-                  className={cn("flex min-h-12 w-full items-center gap-3 text-left", PRESS_SURFACE, FOCUS_RING)}
-                >
-                  <span className="font-bold">{label}</span>
-                  <span className="min-w-0 flex-1 truncate text-muted-foreground text-sm">{names.join(" · ")}</span>
-                  <CaretRightIcon aria-hidden="true" className="text-muted-foreground" />
-                </PressLink>
-              </li>
-            );
-          })}
-        </ul>
+        {renderRegions?.(visited.slice(0, OVERVIEW_LIMIT)) ?? (
+          <ul>
+            {visited.slice(0, OVERVIEW_LIMIT).map(({ code, label, records }) => {
+              const names = countSubregions(getSubregions(records, code)).map(([name]) => name);
+              return (
+                <li key={code}>
+                  <PressLink
+                    href={`/regions/${code}`}
+                    className={cn("flex min-h-12 w-full items-center gap-3 text-left", PRESS_SURFACE, FOCUS_RING)}
+                  >
+                    <span className="font-bold">{label}</span>
+                    <span className="min-w-0 flex-1 truncate text-muted-foreground text-sm">{names.join(" · ")}</span>
+                    <CaretRightIcon aria-hidden="true" className="text-muted-foreground" />
+                  </PressLink>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
     </>
   );

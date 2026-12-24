@@ -3,7 +3,6 @@
 import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
-  ArrowSquareOutIcon,
   BellIcon,
   CaretDownIcon,
   ChatCircleIcon,
@@ -37,7 +36,6 @@ import { clearDemoStorage } from "../model/store";
 type EntryId = "comments" | "create" | "home" | "notifications" | "places" | "records" | "settings";
 
 type Entry = {
-  guide: string;
   icon: ComponentType<IconProps>;
   id: EntryId;
   label: string;
@@ -46,54 +44,42 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
-    guide: "홈의 기념일 카드를 눌러 목록을 열어 보세요. 목록에서 기념일을 추가하거나 수정·삭제할 수 있어요.",
     icon: HouseIcon,
     id: "home",
     label: "홈",
     path: "/",
   },
   {
-    guide:
-      "검색과 필터로 기록을 찾고 오른쪽 위 버튼으로 달력과 목록을 바꿔 보세요. 기록 상세의 ⋮를 누르면 수정·삭제 버튼이 나타나고, 내 댓글은 길게 누르면 지울 수 있어요. 상세 화면은 아래로 끌어내려 닫아요.",
     icon: NotepadIcon,
     id: "records",
     label: "기록 둘러보기",
     path: "/records?view=list",
   },
   {
-    guide:
-      "빈칸을 눌러 문장을 채우면 하루가 남아요. 장소를 고르면 카테고리, 한 일 칸이 이어서 열리고, 쓰다가 나가면 확인 창이 떠요. 장소는 ‘카페’, ‘해변’으로 찾아보세요(샘플 결과).",
     icon: NotePencilIcon,
     id: "create",
     label: "하루 기록하기",
     path: "/records/new",
   },
   {
-    guide:
-      "저장한 장소를 눌러 그곳의 기록을 보고, 장소 상세의 휴지통 버튼으로 저장을 해제해 보세요. ‘카페’로 검색하면 샘플 장소를 저장할 수 있어요.",
     icon: MapPinIcon,
     id: "places",
     label: "장소 모아보기",
     path: "/places",
   },
   {
-    guide:
-      "지금 사용자 이름으로 댓글을 남겨 보세요. 내 댓글만 길게 눌러 지울 수 있어요. 사용자를 바꾸면 차이를 볼 수 있어요.",
     icon: ChatCircleIcon,
     id: "comments",
     label: "댓글 남기기",
     path: `/records/${DEMO_RECORD_IDS.hangang}`,
   },
   {
-    guide: "알림을 눌러 연결된 기록과 댓글을 본 뒤 아래로 끌어내려 돌아와 보세요. ‘모두 읽음’으로 점을 지울 수 있어요.",
     icon: BellIcon,
     id: "notifications",
     label: "알림에서 이동",
     path: "/notifications",
   },
   {
-    guide:
-      "프로필 사진을 등록하고 만난 날과 화면 모드를 바꿔 보세요. 사진은 이 탭에만 남아요. 만난 날을 바꾸면 홈의 함께한 날이 따라 바뀌어요.",
     icon: GearIcon,
     id: "settings",
     label: "설정",
@@ -168,6 +154,8 @@ function ActionButton({ children, onClick }: { children: ReactNode; onClick: () 
 }
 
 export function DemoShell({ initialPath }: { initialPath: string }) {
+  const previewStyle = new URL(initialPath, "http://demo.invalid").searchParams.get("homeStyle");
+  const isPreview = previewStyle === "maps" || previewStyle === "cards" || previewStyle === "bars";
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [src] = useState(() => toDemoHref(initialPath));
   const [snapshot, setSnapshot] = useState<DemoSnapshot | null>(null);
@@ -224,101 +212,138 @@ export function DemoShell({ initialPath }: { initialPath: string }) {
     else reset();
   };
 
-  const selected = ENTRIES.find((entry) => entry.id === selectedId) ?? ENTRIES[0];
-  const ready = snapshot !== null;
-  const anniversaryStyle = getAnniversaryCardStyle(
-    new URL(snapshot?.path ?? initialPath, "http://demo.invalid").searchParams.get(ANNIVERSARY_CARD_STYLE_PARAM),
+  const appScreen = (
+    <iframe
+      className={
+        isPreview
+          ? "min-h-0 w-full flex-1 bg-background"
+          : "h-[max(560px,calc(100dvh-7rem))] w-full max-w-[430px] rounded-2xl border bg-background shadow-sm lg:h-[calc(100dvh-6rem)] lg:min-h-[560px]"
+      }
+      ref={iframeRef}
+      src={src}
+      title="뭐했지 체험용 앱"
+    />
   );
+  const ready = snapshot !== null;
+  const homeParams = new URL(snapshot?.path ?? initialPath, "http://demo.invalid").searchParams;
+  const anniversaryStyle = getAnniversaryCardStyle(homeParams.get(ANNIVERSARY_CARD_STYLE_PARAM));
+  const selectHomeStyle = (key: string, value: string) => {
+    const params = new URLSearchParams(homeParams);
+    params.set(key, value);
+    if (key === "tabStyle") params.set("homeStyle", "maps");
+    send({ name: "navigate", path: "/?" + params.toString() });
+  };
 
   return (
     <div className="min-h-dvh bg-muted/50 text-foreground">
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1280px] items-center gap-x-3 px-4 py-2">
-          <h1 className="font-bold text-base tracking-[-0.02em]">뭐했지? · 체험하기</h1>
-          <span className="rounded-md bg-primary px-2 py-0.5 font-semibold text-[11px] text-primary-foreground">
-            체험용 데모
-          </span>
-          <a
-            className={cn(
-              "ml-auto inline-flex min-h-9 items-center gap-1 rounded-lg px-2 font-medium text-accent-text text-sm hover:bg-muted",
-              FOCUS_RING,
-            )}
-            href="/"
-          >
-            실제 서비스로 이동
-            <ArrowSquareOutIcon aria-hidden="true" className="size-4" />
-          </a>
-        </div>
+        <h1 className="mx-auto max-w-[1280px] px-4 py-3.5 font-bold text-base tracking-[-0.02em]">뭐했지?</h1>
       </header>
 
       <div className="mx-auto grid max-w-[1280px] gap-4 px-4 py-4 lg:grid-cols-[minmax(220px,260px)_minmax(390px,430px)_minmax(220px,260px)] lg:justify-center lg:gap-6">
         <nav
-          aria-label="체험할 기능"
+          aria-label="데모 메뉴"
           className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
         >
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <h2 className="hidden px-3 font-semibold text-muted-foreground text-xs lg:block">체험할 기능</h2>
-            <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
-              {ENTRIES.map((entry) => {
-                const current = entry.id === selected.id;
-                const Icon = entry.icon;
-                return (
-                  <li className="shrink-0" key={entry.id}>
-                    <button
-                      aria-current={current ? "true" : undefined}
-                      className={cn(
-                        "relative flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm disabled:opacity-50",
-                        current ? "bg-primary/10 font-semibold text-accent-text" : "hover:bg-muted",
-                        FOCUS_RING,
-                      )}
+          <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
+            {ENTRIES.map((entry) => {
+              const current = entry.id === selectedId;
+              const Icon = entry.icon;
+              return (
+                <li className="shrink-0" key={entry.id}>
+                  <button
+                    aria-current={current ? "true" : undefined}
+                    className={cn(
+                      "relative flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm disabled:opacity-50",
+                      current ? "bg-primary/10 font-semibold text-accent-text" : "hover:bg-muted",
+                      FOCUS_RING,
+                    )}
+                    disabled={!ready}
+                    onClick={() => openEntry(entry)}
+                    type="button"
+                  >
+                    <Icon aria-hidden="true" className="size-5 shrink-0" weight={current ? "fill" : "regular"} />
+                    <span className="whitespace-nowrap">{entry.label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {isPreview && selectedId === "home" && (
+            <section aria-label="시안 선택">
+              <h3 className="mt-3 font-semibold text-xs">탭 바 시안</h3>
+              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="탭 바 시안">
+                {Object.entries({ plain: "중앙 기본", soft: "중앙 음영", separate: "우측 분리" }).map(
+                  ([value, label]) => (
+                    <ChoiceButton
+                      key={value}
                       disabled={!ready}
-                      onClick={() => openEntry(entry)}
-                      type="button"
+                      pressed={
+                        homeParams.get("homeStyle") === "maps" && (homeParams.get("tabStyle") ?? "plain") === value
+                      }
+                      onClick={() => selectHomeStyle("tabStyle", value)}
                     >
-                      <Icon aria-hidden="true" className="size-5 shrink-0" weight={current ? "fill" : "regular"} />
-                      <span className="whitespace-nowrap">{entry.label}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          <section aria-labelledby="demo-guide-title" className="rounded-xl border bg-background p-3">
-            <h2 className="font-semibold text-xs" id="demo-guide-title">
-              지금 볼 부분 · {selected.label}
-            </h2>
-            <p aria-live="polite" className="mt-1 text-muted-foreground text-sm leading-relaxed">
-              {selected.guide}
-            </p>
-            {selected.id === "home" && (
+                      {label}
+                    </ChoiceButton>
+                  ),
+                )}
+              </div>
+              <h3 className="mt-3 font-semibold text-xs">작성 버튼 · 함께 다녀온 곳</h3>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {Object.entries({
+                  original: "현재",
+                  maps: "A 하단 작성",
+                  cards: "B 가로 카드",
+                  bars: "C 기록 수",
+                }).map(([value, label]) => (
+                  <ChoiceButton
+                    key={value}
+                    disabled={!ready}
+                    pressed={(homeParams.get("homeStyle") ?? "original") === value}
+                    onClick={() => selectHomeStyle("homeStyle", value)}
+                  >
+                    {label}
+                  </ChoiceButton>
+                ))}
+              </div>
+              <h3 className="mt-3 font-semibold text-xs">기념일 카드</h3>
               <div aria-label="기념일 카드 시안" className="mt-3 flex flex-wrap gap-1.5" role="group">
                 {ANNIVERSARY_CARD_STYLES.map(({ label, value }) => (
                   <ChoiceButton
                     disabled={!ready}
                     key={value}
-                    onClick={() =>
-                      send({
-                        name: "navigate",
-                        path: value === "night" ? "/" : `/?${ANNIVERSARY_CARD_STYLE_PARAM}=${value}`,
-                      })
-                    }
+                    onClick={() => selectHomeStyle(ANNIVERSARY_CARD_STYLE_PARAM, value)}
                     pressed={anniversaryStyle === value}
                   >
                     {label}
                   </ChoiceButton>
                 ))}
               </div>
-            )}
-          </section>
+            </section>
+          )}
         </nav>
 
         <section aria-label="실제로 조작하는 앱 화면" className="flex min-w-0 justify-center">
-          <iframe
-            className="h-[max(560px,calc(100dvh-7rem))] w-full max-w-[430px] rounded-2xl border bg-background shadow-sm lg:h-[calc(100dvh-6rem)] lg:min-h-[560px]"
-            ref={iframeRef}
-            src={src}
-            title="뭐했지 체험용 앱"
-          />
+          {isPreview ? (
+            <div className="flex aspect-[402/874] w-full max-w-[402px] flex-col overflow-hidden rounded-[3rem] border-[6px] border-zinc-900 bg-background shadow-lg ring-1 ring-zinc-500">
+              <div
+                aria-hidden="true"
+                className="relative flex h-12 shrink-0 items-center px-6 pt-1 font-semibold text-xs tabular-nums"
+              >
+                <span>9:41</span>
+                <span className="absolute top-2 left-1/2 h-7 w-25 -translate-x-1/2 rounded-full bg-black" />
+                <span className="ml-auto flex h-3 w-5 items-center rounded-[4px] border border-current p-0.5">
+                  <span className="h-full w-full rounded-[2px] bg-current" />
+                </span>
+              </div>
+              {appScreen}
+              <div aria-hidden="true" className="grid h-6 shrink-0 place-items-center">
+                <span className="h-1 w-28 rounded-full bg-foreground" />
+              </div>
+            </div>
+          ) : (
+            appScreen
+          )}
         </section>
 
         <aside

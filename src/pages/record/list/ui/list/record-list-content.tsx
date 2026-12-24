@@ -31,7 +31,7 @@ export function RecordListContent() {
       <div data-record-filters inert={Boolean(recordSearch.query)}>
         <RecordFilterForm filters={filters} onFiltersChange={changeFilters} />
       </div>
-      <div className={recordSearch.query ? "invisible" : undefined} inert={Boolean(recordSearch.query)}>
+      <div className="inert:invisible flex flex-1 flex-col" inert={Boolean(recordSearch.query)}>
         <RecordList filters={filters} onFiltersReset={() => changeFilters(parseRecordFilters({}))} />
       </div>
     </>

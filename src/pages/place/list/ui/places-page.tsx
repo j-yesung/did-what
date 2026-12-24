@@ -4,6 +4,7 @@ import { requireMember } from "@/entities/member/server";
 import { fetchPlaces, placesQueryOptions } from "@/entities/place";
 import { createQueryClient } from "@/shared/lib/react-query/query-client";
 import { PageShell } from "@/shared/ui/layouts";
+import { HeaderActions } from "@/widgets/toolbar/ui/toolbar";
 
 import { PlaceSearchBottomSheet } from "./place-search-bottom-sheet";
 import { SavedPlaceList } from "./saved-place-list";
@@ -18,7 +19,8 @@ export async function PlacesPage({ searchParams }: PlacesPageProps) {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <PageShell className="gap-4" withBottomNavigation>
-        <header className="min-h-13">
+        <header className="relative min-h-13">
+          <HeaderActions />
           <h1 className="sr-only">내 장소</h1>
         </header>
         <SavedPlaceList />

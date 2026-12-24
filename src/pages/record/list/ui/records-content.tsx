@@ -4,7 +4,8 @@ import { useRecordSearch } from "@/entities/record/ui/record-search-provider";
 import type { RecordView } from "@/features/record/switch-record-view/model/record-view-preference";
 import { RecordViewToggle } from "@/features/record/switch-record-view/ui/record-view-toggle";
 import { cn } from "@/shared/lib/utils";
-import { FixedToolbar, PageShell } from "@/shared/ui/layouts";
+import { PageShell } from "@/shared/ui/layouts";
+import { HeaderActions } from "@/widgets/toolbar/ui/toolbar";
 
 import { RecordCalendar } from "./calendar/record-calendar";
 import { RecordListContent } from "./list/record-list-content";
@@ -19,12 +20,13 @@ export function RecordsContent({ anniversaryNamesForDate, view }: RecordsContent
   const search = useRecordSearch();
   return (
     <>
-      <FixedToolbar className="hide-during-record-search items-start">
-        <RecordViewToggle view={view} />
-      </FixedToolbar>
       <PageShell className={cn("gap-4", view === "calendar" && "h-(--screen-height)")} withBottomNavigation>
-        <header className="min-h-13">
+        <header className="relative min-h-13">
+          <HeaderActions />
           <h1 className="sr-only">우리의 기록</h1>
+          <div className="hide-during-record-search flex w-fit">
+            <RecordViewToggle view={view} />
+          </div>
         </header>
         <div
           inert={view === "calendar" && Boolean(search.query)}

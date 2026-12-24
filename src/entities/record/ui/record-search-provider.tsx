@@ -81,8 +81,16 @@ const useSearchState = () => {
   }, []);
   useEffect(() => {
     if (!open) return;
+    const handleOutsidePress = (event: PointerEvent) => {
+      const row = rowRef.current;
+      if (row && !event.composedPath().includes(row)) collapseSearch();
+    };
+    document.addEventListener("pointerdown", handleOutsidePress, true);
     window.addEventListener("scroll", collapseSearch, { passive: true });
-    return () => window.removeEventListener("scroll", collapseSearch);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsidePress, true);
+      window.removeEventListener("scroll", collapseSearch);
+    };
   }, [open, collapseSearch]);
   const clearDraft = () => {
     setDraft("");
