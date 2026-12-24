@@ -67,6 +67,7 @@ export function RecordComments({ count, draft: initialDraft, member, onDraftChan
             {comments.map((comment, index) => (
               <CommentRow
                 comment={comment}
+                lastByAuthor={comments[index + 1]?.author_member_id !== comment.author_member_id}
                 continued={comments[index - 1]?.author_member_id === comment.author_member_id}
                 currentMemberId={member.id}
                 key={comment.id}

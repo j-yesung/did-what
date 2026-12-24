@@ -13,7 +13,6 @@ import {
 } from "@/entities/place";
 import { useRecordSearch } from "@/entities/record/ui/record-search-provider";
 import { cn } from "@/shared/lib/utils";
-import { Badge } from "@/shared/ui/badge";
 import { buttonVariants } from "@/shared/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/ui/empty";
 import { LoadErrorAlert } from "@/shared/ui/load-error-alert";
@@ -47,16 +46,7 @@ function SavedPlaceListItem({ onDetailPrefetch, place }: SavedPlaceListItemProps
         }}
         prefetch={false}
       >
-        <PlaceGridItemContent
-          badge={
-            recordCount > 0 ? (
-              <Badge className="absolute -top-1.25 -right-1.25 h-4.5 min-w-4.5 items-center justify-center rounded-full bg-surface px-1 py-0 text-[10px] text-dark-weak-foreground tabular-nums leading-none ring-2 ring-background">
-                {recordCount > 99 ? "99+" : recordCount}
-              </Badge>
-            ) : null
-          }
-          place={place}
-        />
+        <PlaceGridItemContent place={place} />
       </PressLink>
     </li>
   );
@@ -117,7 +107,7 @@ export function SavedPlaceList() {
           className="flex flex-col gap-4 pb-[calc(var(--toolbar-height)+--spacing(4))]"
         >
           {!query && <h2 className="font-semibold text-base">저장한 장소</h2>}
-          <ul className="grid grid-cols-3 items-start gap-x-3 gap-y-6">
+          <ul className="grid grid-cols-3 items-start gap-x-3 gap-y-5">
             {visiblePlaces.map((place) => (
               <SavedPlaceListItem key={place.id} onDetailPrefetch={prefetchDetail} place={place} />
             ))}

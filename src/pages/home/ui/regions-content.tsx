@@ -10,7 +10,6 @@ import { DotLandMap } from "@/entities/region/ui/dot-land";
 import { FOCUS_RING, PRESS_FEEDBACK } from "@/shared/lib/interaction";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
-import { Chip } from "@/shared/ui/chip";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "@/shared/ui/empty";
 import { PageHeader, PageShell } from "@/shared/ui/layouts";
 import { OverscrollBack } from "@/shared/ui/overscroll-back";
@@ -19,6 +18,7 @@ import { SegmentedControl, SegmentedControlItem } from "@/shared/ui/segmented-co
 
 import { countSubregions, getSubregions, rankPlaces, summarizeRegions, toVisitPoints } from "../model/retrospect";
 import type { HomeRecord, RegionSummary } from "../model/types";
+import { TopPlaces } from "./home-sections";
 import styles from "./regions.module.css";
 
 const renderRecord = (record: HomeRecord) => <RecordCard hideRegion record={record} />;
@@ -39,81 +39,56 @@ function RegionDetail({ records, region }: { records: HomeRecord[]; region: Regi
   const entries = getSubregions(region.records, region.code);
   const subregions = countSubregions(entries);
   const visible = subregion ? entries.filter(({ subregions }) => subregions.includes(subregion)) : entries;
-  const [top, second] = subregions;
-  const favorite = entries.length > 1 && top && top[1] > (second?.[1] ?? 0) ? top : null;
-  const places = rankPlaces(region.records);
+  const visibleRecords = visible.map(({ record }) => record);
+  const places = rankPlaces(visibleRecords);
 
   return (
-    <OverscrollBack fallbackHref="/">
+    <OverscrollBack fallbackHref="/regions">
       <PageShell>
-        <PageHeader back="/" />
-        <section className={styles.glow}>
-          <h1 className="font-extrabold text-2xl leading-[1.3] tracking-[-0.035em]">
-            {favorite ? (
-              <>
-                {region.label}에서는
-                <br />
-                {favorite[0]}에 제일 자주 갔어요
-              </>
-            ) : entries.length > 0 ? (
-              `${region.label}에서 함께한 기록 ${entries.length}건`
-            ) : (
-              `${region.label}에는 아직 함께 오지 않았어요`
-            )}
-          </h1>
-          {favorite && (
-            <p className="mt-1.5 font-medium text-muted-foreground text-sm">
-              전체 기록 {entries.length}건 중 {favorite[1]}건
-            </p>
-          )}
-          {map && (
-            <div className="mx-auto mt-2 aspect-14/13 w-full max-w-40">
-              <RegionMiniMap className={styles.miniMap} label={`${region.name} 미니 지도`} map={map} />
+        <PageHeader back="/regions" title="지역 상세" />
+        <section>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-bold text-2xl">{region.label}</h2>
+              {map && (
+                <p className="mt-1 text-muted-foreground text-sm">
+                  {entries.length ? `${map.totalCount}곳 중 ${map.visitedCount}곳을 다녀왔어요` : "아직 기록이 없어요"}
+                </p>
+              )}
             </div>
-          )}
+            {map && (
+              <div className="aspect-14/13 w-28 shrink-0">
+                <RegionMiniMap className={styles.miniMap} label={`${region.name} 미니 지도`} map={map} />
+              </div>
+            )}
+          </div>
           {subregions.length > 1 && (
             <div
               aria-label="시·군·구"
-              className="-mx-5 mt-4 flex gap-2 overflow-x-auto overflow-y-hidden px-5 [scrollbar-width:none]"
+              role="group"
+              className="mt-4 flex justify-between gap-3 overflow-x-auto border-b [scrollbar-width:none]"
             >
               {[null, ...subregions.map(([name]) => name)].map((name) => (
-                <Chip aria-pressed={subregion === name} key={name ?? "all"} onClick={() => setSubregion(name)}>
+                <button
+                  type="button"
+                  className="min-h-11 shrink-0 border-transparent border-b-2 px-1 font-medium text-muted-foreground text-sm aria-pressed:border-foreground aria-pressed:font-semibold aria-pressed:text-foreground"
+                  aria-pressed={subregion === name}
+                  key={name ?? "all"}
+                  onClick={() => setSubregion(name)}
+                >
                   {name ?? "전체"}
-                </Chip>
+                </button>
               ))}
             </div>
           )}
         </section>
-        {places.length > 0 && (
-          <section>
-            <h2 className="mb-2 font-semibold text-muted-foreground text-sm">자주 간 장소</h2>
-            <ul className="grid grid-cols-3 gap-2">
-              {places.map((place) => (
-                <li key={place.id}>
-                  <PressLink
-                    className={cn(
-                      "flex h-24 flex-col justify-between rounded-2xl bg-muted p-3",
-                      PRESS_FEEDBACK,
-                      FOCUS_RING,
-                    )}
-                    href={`/places/${place.id}`}
-                  >
-                    <span className="font-extrabold text-[20px] tabular-nums tracking-[-0.03em]">
-                      {place.count}
-                      <span className="ml-px font-semibold text-[13px] text-muted-foreground">번</span>
-                    </span>
-                    <span className="line-clamp-2 font-semibold text-[13px] leading-[1.3] tracking-[-0.02em]">
-                      {place.name}
-                    </span>
-                  </PressLink>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {places.length > 0 && <TopPlaces places={places} />}
         <div>
           {visible.length > 0 ? (
-            <RecordDateGroups records={visible.map(({ record }) => record)} renderRecord={renderRecord} />
+            <>
+              <h2 className="mb-3 font-semibold text-[17px]">{subregion ?? region.label}에서 남긴 기록</h2>
+              <RecordDateGroups records={visibleRecords} renderRecord={renderRecord} />
+            </>
           ) : (
             <Empty className="py-12">
               <EmptyHeader>
@@ -137,28 +112,9 @@ function RegionDetail({ records, region }: { records: HomeRecord[]; region: Regi
   );
 }
 
-function ProgressRing({ value }: { value: number }) {
-  const length = 2 * Math.PI * 12;
-  return (
-    <svg aria-hidden="true" className="size-7.5 -rotate-90" viewBox="0 0 30 30">
-      <circle className="stroke-background" cx="15" cy="15" fill="none" r="12" strokeWidth="4" />
-      <circle
-        className="stroke-primary"
-        cx="15"
-        cy="15"
-        fill="none"
-        r="12"
-        strokeDasharray={`${length * value} ${length}`}
-        strokeLinecap="round"
-        strokeWidth="4"
-      />
-    </svg>
-  );
-}
-
 export function RegionCard({ map, region }: { map?: RegionActivityMap; region: RegionSummary }) {
   const visited = region.records.length > 0;
-  const complete = map && map.visitedCount >= map.totalCount;
+
   return (
     <li>
       <PressLink
@@ -170,22 +126,18 @@ export function RegionCard({ map, region }: { map?: RegionActivityMap; region: R
         )}
         href={`/regions/${region.code}`}
       >
-        {visited && complete && (
-          <span className="absolute top-3 right-3 rounded-full bg-primary px-2 py-0.5 font-bold text-[11px] text-primary-foreground">
-            완료
-          </span>
-        )}
-        <span className={cn("mx-auto block aspect-14/13 h-24", !visited && "opacity-45")}>
+        <span className={cn("mx-auto block aspect-14/13 h-22", !visited && "opacity-45")}>
           {map && <RegionMiniMap className={cn(styles.miniMap, "size-full")} map={map} />}
         </span>
         <span className={cn("mt-2 block font-bold text-[15px]", !visited && "text-muted-foreground")}>
           {region.label}
         </span>
-        <span className="mt-0.5 flex items-center justify-between text-muted-foreground text-xs tabular-nums">
-          <span>
-            {map?.visitedCount ?? 0}/{map?.totalCount ?? 0}곳{visited && ` · ${region.records.length}건`}
-          </span>
-          {visited && map && <ProgressRing value={map.visitedCount / map.totalCount} />}
+        <span className="mt-0.5 block text-[13px] text-muted-foreground tabular-nums">
+          {visited && map
+            ? `${map.totalCount}곳 중 ${map.visitedCount}곳`
+            : visited
+              ? "방문 기록 있음"
+              : "아직 기록이 없어요"}
         </span>
       </PressLink>
     </li>
@@ -202,15 +154,15 @@ function RegionList({ records, regions }: { records: HomeRecord[]; regions: Regi
   return (
     <OverscrollBack fallbackHref="/">
       <PageShell>
-        <PageHeader back="/" />
+        <PageHeader back="/" title="지역별 보기" />
         <section className="flex items-center gap-3">
-          <h1 className="min-w-0 flex-1 font-extrabold text-[28px] leading-[1.3] tracking-[-0.035em]">
+          <h2 className="min-w-0 flex-1 font-extrabold text-[28px] leading-[1.3] tracking-[-0.035em]">
             {regions.length}개 지역 중
             <br />
             <span className="text-accent-text">{visited.length}곳</span>을 함께
             <br />
             다녀왔어요
-          </h1>
+          </h2>
           <div className="w-28 shrink-0">
             <DotLandMap visits={visits} />
           </div>

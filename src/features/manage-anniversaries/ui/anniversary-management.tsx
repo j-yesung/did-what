@@ -2,15 +2,15 @@
 
 import { type ReactNode, useState } from "react";
 
-import { PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
 
+import { getFeaturedAnniversary } from "@/entities/anniversary/model/anniversary";
 import type { Anniversary, AnniversaryActionResult, AnniversaryDraft } from "@/entities/anniversary/model/types";
 import { formatMonthDay } from "@/shared/lib/date/format-date";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog, ConfirmDialogCancelButton } from "@/shared/ui/confirm-dialog";
 import { Empty, EmptyHeader, EmptyTitle } from "@/shared/ui/empty";
-import { IconButton } from "@/shared/ui/icon-button";
-import { ListRowTexts } from "@/shared/ui/list-row";
+import { ListRow } from "@/shared/ui/list-row";
 
 import { AnniversarySheet } from "./anniversary-sheet";
 
@@ -63,49 +63,52 @@ export function AnniversaryManagement({
           </EmptyHeader>
         </Empty>
       ) : (
-        <ul className="divide-y divide-border">
-          {anniversaries.map((anniversary) => (
-            <li className="flex items-center gap-3 py-1" key={anniversary.id}>
-              {renderListLabel ? (
-                renderListLabel(anniversary)
-              ) : (
-                <ListRowTexts
-                  className="flex-1"
-                  description={<time dateTime={anniversary.date.slice(5)}>{formatMonthDay(anniversary.date)}</time>}
-                  title={anniversary.name}
-                />
-              )}
-              <div className="-mr-3 flex shrink-0">
+        <ul className="-mx-3">
+          {anniversaries.map((anniversary) => {
+            const dday = getFeaturedAnniversary([anniversary], today)?.dday;
+            return (
+              <li key={anniversary.id}>
                 <AnniversarySheet
                   anniversary={anniversary}
                   formStyle={formStyle}
                   onSave={onUpdate}
-                  today={today}
-                  trigger={
-                    <IconButton
-                      aria-label={`${anniversary.name} 수정`}
-                      disabled={deleting}
-                      icon={PencilSimpleIcon}
-                      iconSize={18}
-                      type="button"
-                    />
-                  }
-                />
-                <IconButton
-                  aria-label={`${anniversary.name} 삭제`}
-                  disabled={deleting}
-                  icon={TrashIcon}
-                  iconSize={18}
-                  onClick={() => {
+                  onRequestDelete={() => {
                     setError("");
                     setRemoval({ anniversary, open: true });
                   }}
-                  type="button"
-                  variant="danger"
+                  today={today}
+                  trigger={
+                    <ListRow
+                      className="rounded-xl px-3 py-4"
+                      disabled={deleting}
+                      type="button"
+                      right={
+                        <span className="flex items-center gap-2">
+                          {dday !== undefined && (
+                            <span className="text-accent-text text-sm tabular-nums">
+                              {dday === 0 ? "D-DAY" : `D-${dday}`}
+                            </span>
+                          )}
+                          <CaretRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+                        </span>
+                      }
+                    >
+                      {renderListLabel ? (
+                        <span className="flex min-w-0 items-center gap-3">{renderListLabel(anniversary)}</span>
+                      ) : (
+                        <span className="flex flex-col gap-0.5">
+                          <span className="break-all font-semibold text-base">{anniversary.name}</span>
+                          <time className="text-[13px] text-muted-foreground" dateTime={anniversary.date.slice(5)}>
+                            {formatMonthDay(anniversary.date)}
+                          </time>
+                        </span>
+                      )}
+                    </ListRow>
+                  }
                 />
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
       <div aria-hidden="true" className="h-16 shrink-0" />

@@ -10,9 +10,10 @@ import { Input } from "@/shared/ui/input";
 
 type EmailFieldProps = {
   error?: string;
+  isSignup: boolean;
 };
 
-export function EmailField({ error }: EmailFieldProps) {
+export function EmailField({ error, isSignup }: EmailFieldProps) {
   const emailInputRef = useRef<HTMLInputElement>(null);
   const [hasEmail, setHasEmail] = useState(false);
 
@@ -20,7 +21,7 @@ export function EmailField({ error }: EmailFieldProps) {
     <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor="email">이메일</FieldLabel>
       <Input
-        className="h-11"
+        className={isSignup ? "h-11" : "h-12 rounded-xl border-transparent bg-muted pl-3"}
         id="email"
         name="email"
         type="email"
@@ -52,7 +53,7 @@ export function EmailField({ error }: EmailFieldProps) {
         onChange={(event) => setHasEmail(Boolean(event.target.value))}
         placeholder="이메일을 입력해 주세요"
         ref={emailInputRef}
-        variant="underline"
+        variant={isSignup ? "underline" : "default"}
       />
       <FieldError id="email-error">{error}</FieldError>
     </Field>

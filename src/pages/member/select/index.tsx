@@ -5,7 +5,6 @@ import { MemberSelect } from "@/features/member/select-member";
 import { requireUser } from "@/shared/api/supabase/require-user";
 import { toSafeReturnTo } from "@/shared/lib/navigation/return-to";
 import { PageHeader, PageShell } from "@/shared/ui/layouts";
-import { ListHeader } from "@/shared/ui/list-header";
 
 type MemberSelectPageProps = {
   searchParams: Promise<{ returnTo?: string }>;
@@ -21,14 +20,13 @@ export async function MemberSelectPage({ searchParams }: MemberSelectPageProps) 
 
   return (
     <PageShell className="gap-8">
-      {destination === "/settings" ? (
-        <div className="flex flex-col gap-5">
-          <PageHeader back="/settings" title="누가 사용 중인가요?" />
-        </div>
-      ) : (
-        <ListHeader title="누가 사용 중인가요?" />
-      )}
+      {destination === "/settings" && <PageHeader back="/settings" />}
+      <div className="flex flex-col items-center gap-3 pt-[10svh] text-center">
+        <h1 className="font-bold text-2xl">누가 사용하나요?</h1>
+        <p className="text-muted-foreground text-sm">이 휴대폰에서 사용할 사람을 선택해 주세요.</p>
+      </div>
       <MemberSelect
+        confirmSelection
         currentMemberId={currentMemberId}
         destination={destination}
         members={members.filter((member) => member.is_active)}
