@@ -26,18 +26,3 @@
       0 0 4px color-mix(in srgb, var(--map-glow) calc(var(--mini-map-glow) * var(--map-halo) * 100%), transparent)
     );
 }
-
-.glow {
-  position: relative;
-  isolation: isolate;
-}
-.glow::before {
-  content: "";
-  position: absolute;
-  inset: -4rem -1.25rem -1rem;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 50% at 50% 62%, color-mix(in srgb, var(--map-glow) 22%, transparent), transparent 75%),
-    radial-gradient(40% 30% at 22% 25%, color-mix(in srgb, var(--map-glow) 10%, transparent), transparent 70%);
-}
