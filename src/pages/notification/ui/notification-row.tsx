@@ -1,5 +1,3 @@
-import { CaretRightIcon } from "@phosphor-icons/react";
-
 import { getNotificationHref, type NotificationItem } from "@/entities/notification";
 import { RecordDetailLink } from "@/entities/record";
 import { formatCommentTime } from "@/entities/record-comment";
@@ -26,7 +24,7 @@ export function NotificationRow({ group, onOpen }: NotificationRowProps) {
       aria-label={`${unread ? "읽지 않은 알림, " : ""}${summary}, ${notification.record_title}, ${
         deleted ? "삭제된 기록" : "기록 보기"
       }`}
-      className="items-start py-4"
+      className="items-start py-3"
       disabled={!href}
       nativeButton={!href}
       onClick={() => onOpen(notification)}
@@ -38,8 +36,17 @@ export function NotificationRow({ group, onOpen }: NotificationRowProps) {
           aria-hidden="true"
           className={cn("mt-2 size-1.5 shrink-0 rounded-full", unread ? "bg-primary" : "bg-transparent")}
         />
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-foreground text-sm leading-5">{summary}</span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex items-start justify-between gap-2 font-normal text-sm leading-5">
+            <span>{summary}</span>
+            <time
+              className="shrink-0 text-muted-foreground text-xs leading-5"
+              dateTime={notification.created_at}
+              suppressHydrationWarning
+            >
+              {formatCommentTime(notification.created_at)}
+            </time>
+          </span>
           <span
             className={cn(
               "line-clamp-2 text-base text-foreground leading-normal",
@@ -48,15 +55,10 @@ export function NotificationRow({ group, onOpen }: NotificationRowProps) {
           >
             {notification.record_title}
           </span>
-          <span className="flex items-center gap-2 text-muted-foreground text-xs">
-            <time dateTime={notification.created_at} suppressHydrationWarning>
-              {formatCommentTime(notification.created_at)}
-            </time>
-            {deleted ? <span>삭제된 기록이에요</span> : null}
-            {!deleted && commentDeleted ? <span>삭제된 댓글이에요</span> : null}
-          </span>
+          {(deleted || commentDeleted) && (
+            <span className="text-muted-foreground text-xs">{deleted ? "삭제된 기록이에요" : "삭제된 댓글이에요"}</span>
+          )}
         </span>
-        {deleted ? null : <CaretRightIcon aria-hidden="true" className="mt-1 shrink-0 text-muted-foreground" />}
       </span>
     </ListRow>
   );
