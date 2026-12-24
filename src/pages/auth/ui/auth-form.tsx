@@ -46,53 +46,68 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
 
   const state = submit.data ?? INITIAL_AUTH_STATE;
 
+  const form = (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit.mutate(new FormData(event.currentTarget));
+      }}
+    >
+      <FieldGroup>
+        {state.message ? (
+          <Alert variant={state.status === "error" ? "destructive" : "default"}>
+            {state.status === "error" ? (
+              <WarningCircleIcon aria-hidden="true" />
+            ) : (
+              <EnvelopeSimpleOpenIcon aria-hidden="true" />
+            )}
+            <AlertTitle>{state.status === "error" ? "확인해 주세요" : "메일을 확인해 주세요"}</AlertTitle>
+            <AlertDescription>{state.message}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        {returnTo ? <input name="returnTo" type="hidden" value={returnTo} /> : null}
+        <EmailField isSignup={isSignup} error={state.fieldErrors?.email} />
+        <PasswordField error={state.fieldErrors?.password} isSignup={isSignup} />
+        {isSignup ? <PasswordConfirmField error={state.fieldErrors?.passwordConfirm} /> : null}
+        {isSignup ? <NicknameField error={state.fieldErrors?.displayName} /> : null}
+
+        <Button className="mt-1" fullWidth loading={submit.isPending} size="large" type="submit">
+          {config.submitLabel}
+        </Button>
+      </FieldGroup>
+    </form>
+  );
+  const link = (
+    <TextButton nativeButton={false} render={<PressLink href={config.linkHref} />} tone="muted">
+      {config.linkLabel}
+    </TextButton>
+  );
   return (
     <main className="flex min-h-(--screen-height) items-center justify-center bg-background px-5 pt-[calc(40px+env(safe-area-inset-top))] pb-[calc(40px+env(safe-area-inset-bottom))]">
       <section className="flex w-full max-w-(--app-width) flex-col gap-6" aria-labelledby="auth-title">
-        <h1 className="text-center font-bold text-2xl text-foreground tracking-[-0.04em]" id="auth-title">
+        <h1
+          className={
+            isSignup
+              ? "text-center font-bold text-2xl text-foreground tracking-[-0.04em]"
+              : "text-center font-bold text-3xl tracking-[-0.04em]"
+          }
+          id="auth-title"
+        >
           뭐했지?
         </h1>
 
-        <Card>
-          <CardContent>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                submit.mutate(new FormData(event.currentTarget));
-              }}
-            >
-              <FieldGroup>
-                {state.message ? (
-                  <Alert variant={state.status === "error" ? "destructive" : "default"}>
-                    {state.status === "error" ? (
-                      <WarningCircleIcon aria-hidden="true" />
-                    ) : (
-                      <EnvelopeSimpleOpenIcon aria-hidden="true" />
-                    )}
-                    <AlertTitle>{state.status === "error" ? "확인해 주세요" : "메일을 확인해 주세요"}</AlertTitle>
-                    <AlertDescription>{state.message}</AlertDescription>
-                  </Alert>
-                ) : null}
-
-                {returnTo ? <input name="returnTo" type="hidden" value={returnTo} /> : null}
-                <EmailField error={state.fieldErrors?.email} />
-                <PasswordField error={state.fieldErrors?.password} isSignup={isSignup} />
-                {isSignup ? <PasswordConfirmField error={state.fieldErrors?.passwordConfirm} /> : null}
-                {isSignup ? <NicknameField error={state.fieldErrors?.displayName} /> : null}
-
-                <Button className="mt-1" fullWidth loading={submit.isPending} size="large" type="submit">
-                  {config.submitLabel}
-                </Button>
-              </FieldGroup>
-            </form>
-          </CardContent>
-
-          <CardFooter className="justify-center py-3">
-            <TextButton nativeButton={false} render={<PressLink href={config.linkHref} />} tone="muted">
-              {config.linkLabel}
-            </TextButton>
-          </CardFooter>
-        </Card>
+        {isSignup ? (
+          <Card>
+            <CardContent>{form}</CardContent>
+            <CardFooter className="justify-center py-3">{link}</CardFooter>
+          </Card>
+        ) : (
+          <>
+            {form}
+            <div className="flex justify-center">{link}</div>
+          </>
+        )}
       </section>
     </main>
   );
