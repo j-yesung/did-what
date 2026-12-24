@@ -33,7 +33,8 @@ const MotionGlass = motion.create(Glass);
 export function Toolbar({ memberId, createInNavigation = false }: { memberId: string; createInNavigation?: boolean }) {
   const reduceMotion = useReducedMotion();
   const search = useRecordSearch();
-  const { open, searchable } = search;
+  const { open, searchable, places } = search;
+  const searchLabel = places ? "저장한 장소 검색" : "기록 검색";
 
   const transition = (openTransition: Transition, closeTransition: Transition) =>
     reduceMotion ? INSTANT : open ? openTransition : closeTransition;
@@ -52,7 +53,7 @@ export function Toolbar({ memberId, createInNavigation = false }: { memberId: st
           >
             <LiquidGlassButton
               aria-expanded={open}
-              aria-label={open ? "검색 닫기" : "기록 검색"}
+              aria-label={open ? "검색 닫기" : searchLabel}
               className="relative shrink-0"
               onClick={open ? search.closeSearch : search.openSearch}
               ref={search.triggerRef}
@@ -64,7 +65,7 @@ export function Toolbar({ memberId, createInNavigation = false }: { memberId: st
             <motion.input
               animate={{ opacity: open ? 1 : 0 }}
               inert={!open}
-              aria-label="기록 검색어"
+              aria-label={searchLabel + "어"}
               className={cn(
                 "absolute inset-x-12 inset-y-0 min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none",
                 !open && "pointer-events-none",
@@ -74,7 +75,7 @@ export function Toolbar({ memberId, createInNavigation = false }: { memberId: st
               maxLength={100}
               onChange={(event) => search.setDraft(event.target.value)}
               onKeyDown={search.handleKeyDown}
-              placeholder="활동, 메모, 장소, 지역으로 검색"
+              placeholder={places ? "저장한 장소 이름 또는 주소" : "활동, 메모, 장소, 지역으로 검색"}
               ref={search.inputRef}
               tabIndex={open ? 0 : -1}
               transition={transition({ duration: 0.18, delay: 0.05 }, { duration: 0.08 })}
