@@ -16,14 +16,14 @@ const LONG_PRESS_MOVE_LIMIT = 10;
 type CommentRowProps = {
   comment: RecordComment;
   continued: boolean;
+  lastByAuthor: boolean;
   currentMemberId: string;
   onDelete: (comment: RecordComment) => void;
 };
 
-export function CommentRow({ comment, continued, currentMemberId, onDelete }: CommentRowProps) {
+export function CommentRow({ comment, continued, lastByAuthor, currentMemberId, onDelete }: CommentRowProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const mine = comment.author_member_id === currentMemberId;
-  const showName = !mine && !continued;
   const canDelete = mine && !comment.pending;
   const press = useRef<{ timer: number; x: number; y: number } | null>(null);
 
@@ -52,9 +52,9 @@ export function CommentRow({ comment, continued, currentMemberId, onDelete }: Co
     <>
       <li
         className={cn(
-          "flex scroll-mt-24 first:mt-0",
+          "flex scroll-mt-24 flex-col first:mt-0",
           continued ? "mt-1.5" : "mt-5",
-          mine ? "justify-end" : "justify-start",
+          mine ? "items-end" : "items-start",
         )}
         id={`comment-${comment.id}`}
       >
@@ -69,11 +69,7 @@ export function CommentRow({ comment, continued, currentMemberId, onDelete }: Co
             />
           )}
           <div className="flex min-w-0 flex-col">
-            {showName ? (
-              <p className="mb-1 ml-1 truncate font-semibold text-muted-foreground text-xs">{comment.author.name}</p>
-            ) : (
-              <span className="sr-only">{mine ? "내 댓글" : comment.author.name}</span>
-            )}
+            <span className="sr-only">{mine ? "내 댓글" : comment.author.name}</span>
             <div
               className={cn("relative rounded-[20px]", canDelete && [PRESS_FEEDBACK, "after:hidden"])}
               {...(canDelete && {
@@ -118,6 +114,11 @@ export function CommentRow({ comment, continued, currentMemberId, onDelete }: Co
             {formatCommentTime(comment.created_at)}
           </time>
         </article>
+        {!mine && lastByAuthor && (
+          <p aria-hidden="true" className="mt-1 ml-10 max-w-[70%] truncate font-semibold text-muted-foreground text-xs">
+            {comment.author.name}
+          </p>
+        )}
       </li>
 
       <ConfirmDialog
