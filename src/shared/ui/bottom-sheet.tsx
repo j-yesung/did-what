@@ -107,10 +107,10 @@ function BottomSheetContent({
           className={cn(
             "group/bottom-sheet-popup transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] pointer-events-auto fixed z-50 flex min-h-0 select-none flex-col overflow-clip rounded-t-(--bottom-sheet-radius) rounded-b-(--bottom-sheet-bottom-radius) bg-surface text-foreground text-sm outline-none transition-[transform,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [interpolate-size:allow-keywords] motion-reduce:transition-none",
             "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
-            "[--bottom-sheet-bar-top:--spacing(7)] [--bottom-sheet-bottom-radius:min(calc(var(--bottom-sheet-radius)+env(safe-area-inset-bottom)),48px)] [--bottom-sheet-gap:8px] [--bottom-sheet-inset:calc(var(--drawer-keyboard-inset,0px)+var(--bottom-sheet-gap))] [--bottom-sheet-radius:calc(var(--radius)+--spacing(5))]",
+            "[--bottom-sheet-bar-top:--spacing(7)] [--bottom-sheet-bottom-radius:min(calc(var(--bottom-sheet-radius)+env(safe-area-inset-bottom)),48px)] [--bottom-sheet-gap:8px] [--bottom-sheet-inset:max(calc(var(--drawer-keyboard-inset,0px)+var(--bottom-sheet-gap)),min(env(safe-area-inset-bottom),20px))] [--bottom-sheet-radius:calc(var(--radius)+--spacing(5))]",
             "[--sheet-available:calc(100%-env(safe-area-inset-top)-16px-var(--bottom-sheet-inset))]",
             fullScreen &&
-              "[--bottom-sheet-bar-top:calc(env(safe-area-inset-top)+--spacing(2))] [--bottom-sheet-bottom-radius:0px] [--bottom-sheet-gap:0px] [--bottom-sheet-radius:clamp(0px,calc((env(safe-area-inset-top)-20px)*2),calc(var(--radius)+--spacing(5)))] [--sheet-available:calc(100%-var(--bottom-sheet-inset))]",
+              "[--bottom-sheet-bar-top:calc(env(safe-area-inset-top)+--spacing(2))] [--bottom-sheet-bottom-radius:0px] [--bottom-sheet-gap:0px] [--bottom-sheet-inset:var(--drawer-keyboard-inset,0px)] [--bottom-sheet-radius:clamp(0px,calc((env(safe-area-inset-top)-20px)*2),calc(var(--radius)+--spacing(5)))] [--sheet-available:calc(100%-var(--bottom-sheet-inset))]",
             fullHeight || fullScreen || hasSnapPoints
               ? "h-(--sheet-available) max-h-(--sheet-available)"
               : "h-(--drawer-height,auto) max-h-[min(var(--sheet-available),calc(75dvh-var(--bottom-sheet-inset)))]",
