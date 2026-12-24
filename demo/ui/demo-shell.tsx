@@ -226,9 +226,14 @@ export function DemoShell({ initialPath }: { initialPath: string }) {
 
   const selected = ENTRIES.find((entry) => entry.id === selectedId) ?? ENTRIES[0];
   const ready = snapshot !== null;
-  const anniversaryStyle = getAnniversaryCardStyle(
-    new URL(snapshot?.path ?? initialPath, "http://demo.invalid").searchParams.get(ANNIVERSARY_CARD_STYLE_PARAM),
-  );
+  const homeParams = new URL(snapshot?.path ?? initialPath, "http://demo.invalid").searchParams;
+  const anniversaryStyle = getAnniversaryCardStyle(homeParams.get(ANNIVERSARY_CARD_STYLE_PARAM));
+  const selectHomeStyle = (key: string, value: string) => {
+    const params = new URLSearchParams(homeParams);
+    params.set(key, value);
+    if (key === "tabStyle") params.set("homeStyle", "maps");
+    send({ name: "navigate", path: "/?" + params.toString() });
+  };
 
   return (
     <div className="min-h-dvh bg-muted/50 text-foreground">
@@ -291,34 +296,82 @@ export function DemoShell({ initialPath }: { initialPath: string }) {
               {selected.guide}
             </p>
             {selected.id === "home" && (
-              <div aria-label="기념일 카드 시안" className="mt-3 flex flex-wrap gap-1.5" role="group">
-                {ANNIVERSARY_CARD_STYLES.map(({ label, value }) => (
-                  <ChoiceButton
-                    disabled={!ready}
-                    key={value}
-                    onClick={() =>
-                      send({
-                        name: "navigate",
-                        path: value === "night" ? "/" : `/?${ANNIVERSARY_CARD_STYLE_PARAM}=${value}`,
-                      })
-                    }
-                    pressed={anniversaryStyle === value}
-                  >
-                    {label}
-                  </ChoiceButton>
-                ))}
-              </div>
+              <>
+                <h3 className="mt-3 font-semibold text-xs">탭 바 시안</h3>
+                <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="탭 바 시안">
+                  {Object.entries({ plain: "중앙 기본", soft: "중앙 음영", separate: "우측 분리" }).map(
+                    ([value, label]) => (
+                      <ChoiceButton
+                        key={value}
+                        disabled={!ready}
+                        pressed={
+                          homeParams.get("homeStyle") === "maps" && (homeParams.get("tabStyle") ?? "plain") === value
+                        }
+                        onClick={() => selectHomeStyle("tabStyle", value)}
+                      >
+                        {label}
+                      </ChoiceButton>
+                    ),
+                  )}
+                </div>
+                <h3 className="mt-3 font-semibold text-xs">작성 버튼 · 함께 다녀온 곳</h3>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {Object.entries({
+                    original: "현재",
+                    maps: "A 하단 작성",
+                    cards: "B 가로 카드",
+                    bars: "C 기록 수",
+                  }).map(([value, label]) => (
+                    <ChoiceButton
+                      key={value}
+                      disabled={!ready}
+                      pressed={(homeParams.get("homeStyle") ?? "original") === value}
+                      onClick={() => selectHomeStyle("homeStyle", value)}
+                    >
+                      {label}
+                    </ChoiceButton>
+                  ))}
+                </div>
+                <h3 className="mt-3 font-semibold text-xs">기념일 카드</h3>
+                <div aria-label="기념일 카드 시안" className="mt-3 flex flex-wrap gap-1.5" role="group">
+                  {ANNIVERSARY_CARD_STYLES.map(({ label, value }) => (
+                    <ChoiceButton
+                      disabled={!ready}
+                      key={value}
+                      onClick={() => selectHomeStyle(ANNIVERSARY_CARD_STYLE_PARAM, value)}
+                      pressed={anniversaryStyle === value}
+                    >
+                      {label}
+                    </ChoiceButton>
+                  ))}
+                </div>
+              </>
             )}
           </section>
         </nav>
 
         <section aria-label="실제로 조작하는 앱 화면" className="flex min-w-0 justify-center">
-          <iframe
-            className="h-[max(560px,calc(100dvh-7rem))] w-full max-w-[430px] rounded-2xl border bg-background shadow-sm lg:h-[calc(100dvh-6rem)] lg:min-h-[560px]"
-            ref={iframeRef}
-            src={src}
-            title="뭐했지 체험용 앱"
-          />
+          <div className="flex aspect-[402/874] w-full max-w-[402px] flex-col overflow-hidden rounded-[3rem] border-[6px] border-zinc-900 bg-background shadow-lg ring-1 ring-zinc-500">
+            <div
+              aria-hidden="true"
+              className="relative flex h-12 shrink-0 items-center px-6 pt-1 font-semibold text-xs tabular-nums"
+            >
+              <span>9:41</span>
+              <span className="absolute top-2 left-1/2 h-7 w-25 -translate-x-1/2 rounded-full bg-black" />
+              <span className="ml-auto flex h-3 w-5 items-center rounded-[4px] border border-current p-0.5">
+                <span className="h-full w-full rounded-[2px] bg-current" />
+              </span>
+            </div>
+            <iframe
+              className="min-h-0 w-full flex-1 bg-background"
+              ref={iframeRef}
+              src={src}
+              title="다이내믹 아일랜드가 있는 iPhone 프레임의 뭐했지 PWA"
+            />
+            <div aria-hidden="true" className="grid h-6 shrink-0 place-items-center">
+              <span className="h-1 w-28 rounded-full bg-foreground" />
+            </div>
+          </div>
         </section>
 
         <aside

@@ -156,7 +156,7 @@ function ProgressRing({ value }: { value: number }) {
   );
 }
 
-function RegionCard({ map, region }: { map?: RegionActivityMap; region: RegionSummary }) {
+export function RegionCard({ map, region }: { map?: RegionActivityMap; region: RegionSummary }) {
   const visited = region.records.length > 0;
   const complete = map && map.visitedCount >= map.totalCount;
   return (

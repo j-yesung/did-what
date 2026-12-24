@@ -2,7 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { AppLoading } from "@/app/ui/app-loading";
 import { AppNotFound } from "@/app/ui/app-not-found";
@@ -37,7 +37,7 @@ import { RecordRouteSheet } from "@/widgets/record-detail";
 import { toRecordEditValues } from "@/widgets/record-form/model/record-edit-values";
 import { createRecordFormDraft } from "@/widgets/record-form/model/record-form-draft";
 import { RecordForm } from "@/widgets/record-form/ui/record-form";
-import { Toolbar } from "@/widgets/toolbar/ui/toolbar";
+import { HeaderActions, Toolbar, ToolbarProvider } from "@/widgets/toolbar/ui/toolbar";
 
 import { toDemoHref, toDemoRecordSheetHref } from "../lib/demo-href";
 import {
@@ -49,14 +49,28 @@ import { getDemoHomeRecords, toDetailRow } from "../model/queries";
 import { demoStore, useDemoState } from "../model/store";
 import { DemoAnniversariesPage, DemoAnniversaryLink } from "./demo-anniversaries";
 import { useDemo } from "./demo-context";
+import { DemoActions, DemoRegions, useHomeStyle } from "./demo-home";
 
 export function DemoAppFrame({ children, member }: { children: ReactNode; member: MemberProfile }) {
+  const style = useHomeStyle();
+  const home = usePathname() === "/";
+  const tabStyle = useSearchParams()?.get("tabStyle");
+  const createStyle = tabStyle === "soft" || tabStyle === "separate" ? tabStyle : "plain";
   return (
     <RecordSearchProvider>
-      <Toolbar memberId={member.id} />
-      <PageBackSlot />
-      {children}
-      <BottomNavigation initialLoading={<AppLoading />} />
+      <ToolbarProvider
+        actions={home && style ? <DemoActions memberId={member.id} style={style} /> : <Toolbar memberId={member.id} />}
+      >
+        <PageBackSlot />
+        {children}
+      </ToolbarProvider>
+      <BottomNavigation
+        createHref={
+          home && style === "maps" ? `/records/new?from=tab-bar&homeStyle=maps&tabStyle=${createStyle}` : undefined
+        }
+        createStyle={createStyle}
+        initialLoading={<AppLoading />}
+      />
       <RecordRouteSheet member={member} />
     </RecordSearchProvider>
   );
@@ -69,6 +83,7 @@ export function DemoRegionsScreen({ code }: { code?: RegionCode }) {
 }
 
 export function DemoHomeScreen() {
+  const layout = useHomeStyle();
   const state = useDemoState();
   const searchParams = useSearchParams();
   const records = useMemo(() => getDemoHomeRecords(state), [state]);
@@ -76,6 +91,9 @@ export function DemoHomeScreen() {
 
   return (
     <HomeDashboard
+      renderRegions={
+        layout ? (regions) => <DemoRegions records={records} regions={regions} style={layout} /> : undefined
+      }
       anniversaryCard={<DemoAnniversaryLink style={style} />}
       metOn={state.metOn}
       records={records}
@@ -105,6 +123,7 @@ export function DemoRecordsScreen() {
 
 export function DemoRecordNewScreen() {
   const searchParams = useSearchParams();
+  const fromTab = searchParams?.get("from") === "tab-bar";
   const { createRecord } = useDemo();
   const [props] = useState(() => {
     const state = demoStore.get();
@@ -128,8 +147,13 @@ export function DemoRecordNewScreen() {
   });
 
   return (
-    <PageShell className="h-(--screen-height) min-h-0 gap-0 overflow-hidden px-0 pt-0 pb-0">
-      <RecordForm action={createRecord} fallbackHref={toDemoHref("/")} mode="create" {...props} />
+    <PageShell tabEntrance={fromTab} className="h-(--screen-height) min-h-0 gap-0 overflow-hidden px-0 pt-0 pb-0">
+      <RecordForm
+        action={createRecord}
+        fallbackHref={toDemoHref(fromTab ? "/?homeStyle=maps" : "/")}
+        mode="create"
+        {...props}
+      />
     </PageShell>
   );
 }
@@ -180,7 +204,8 @@ export function DemoPlacesScreen() {
   return (
     <>
       <PageShell className="gap-4" withBottomNavigation>
-        <header className="min-h-13">
+        <header className="relative min-h-13">
+          <HeaderActions />
           <h1 className="sr-only">내 장소</h1>
         </header>
         <SavedPlaceList />
@@ -208,7 +233,8 @@ export function DemoSettingsScreen({ member }: { member: MemberProfile }) {
 
   return (
     <PageShell className="gap-4" withBottomNavigation>
-      <header className="min-h-13">
+      <header className="relative min-h-13">
+        <HeaderActions />
         <h1 className="sr-only">설정</h1>
       </header>
 
